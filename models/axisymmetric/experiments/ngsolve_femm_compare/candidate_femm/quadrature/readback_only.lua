@@ -1,0 +1,35 @@
+open("C:/dev/ngsolve_femm_compare/candidate_femm/femm_steel_iabc_L192_h0.125_n7_H25_air1_roi0.015625/model.ans")
+mo_smooth("on")
+fi=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/points_24.txt","r")
+fo=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/field_24.csv","w")
+write(fo,"Br_T,Bz_T\n")
+for k=1,576 do
+r=read(fi,"*n");z=read(fi,"*n")
+aa,br,bz=mo_getpointvalues(r,z)
+write(fo,format("%.17g,%.17g\n",br,bz))
+end
+closefile(fi);closefile(fo)
+fi=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/points_96.txt","r")
+fo=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/field_96.csv","w")
+write(fo,"Br_T,Bz_T\n")
+for k=1,9216 do
+r=read(fi,"*n");z=read(fi,"*n")
+aa,br,bz=mo_getpointvalues(r,z)
+write(fo,format("%.17g,%.17g\n",br,bz))
+end
+closefile(fi);closefile(fo)
+fi=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/points_192.txt","r")
+fo=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/field_192.csv","w")
+write(fo,"Br_T,Bz_T\n")
+for k=1,36864 do
+r=read(fi,"*n");z=read(fi,"*n")
+aa,br,bz=mo_getpointvalues(r,z)
+write(fo,format("%.17g,%.17g\n",br,bz))
+end
+closefile(fi);closefile(fo)
+fo=openfile("C:/dev/ngsolve_femm_compare/candidate_femm/quadrature/center.csv","w")
+aa,br,bz=mo_getpointvalues(0,25)
+write(fo,format("%.17g,%.17g\n",br,bz))
+closefile(fo)
+mo_close()
+quit()

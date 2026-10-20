@@ -1,0 +1,80 @@
+"""Bounded experiment with fatal invalid-shape handling and isolated run output."""
+import json,time,uuid
+from datetime import datetime,timezone
+from pathlib import Path
+import numpy as np
+from scipy.optimize import minimize
+from shape_adjoint import Model,face_map
+from shape_safety import inspect_shape,ShapeSafetyError
+from optimization_run import RunRecorder,write_json
+import axisym as a
+
+DEST=a.BASE/'adjoint'
+
+def run(method,maxiter=6,*,initial_p=None,output_dir=None,model_factory=Model,optimizer=minimize):
+    if method not in ['adjoint','fd']:raise ValueError('method must be adjoint or fd')
+    start=time.perf_counter();u,M=face_map();initial=np.zeros(10) if initial_p is None else np.asarray(initial_p,float)
+    directory=Path(output_dir) if output_dir is not None else DEST/'runs'/(datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')+'_'+method+'_'+uuid.uuid4().hex[:8])
+    record=RunRecorder(directory,u,M,method);history=[];calls=[];cache={};gradcalls=[]
+    try:
+        record.prepare(initial,'initial_pre_mesh')
+        validation=json.loads((DEST/'taylor_validation.json').read_text())
+        assert max(row['J']['relative_error'] for row in validation['rows'])<1e-3
+        m=model_factory()
+
+        def forward(p,phase,initial_vec=None):
+            record.prepare(p,phase)
+            try:
+                if hasattr(m,'det_basis'):
+                    safety=inspect_shape(p,m.M49,m.u49,m.det_basis)
+                    if safety['action']!='solve':raise ShapeSafetyError(safety)
+                if initial_vec is not None:m.g.vec.FV().NumPy()[:]=initial_vec
+                met=m.solve(p);record.valid(met);calls.append({'p_mm':list(map(float,p)),'phase':phase,**met});return met
+            except Exception as error:record.fail(error);raise
+
+        def evaluate(p,phase='objective'):
+            record.prepare(p,phase);key=tuple(p)
+            if cache.get('key')!=key:
+                met=forward(p,phase);cache.clear();cache.update(key=key,metrics=met.copy(),vec=m.g.vec.FV().NumPy().copy())
+            return cache['metrics']
+
+        def jac(p):
+            evaluate(p,'objective_jacobian')
+            if 'gradient' in cache:return cache['gradient']
+            ts=time.perf_counter();state=cache.copy();basevec=cache['vec'].copy()
+            if method=='adjoint':gr,tm=m.adjoints();g=np.array(gr['J'])
+            else:
+                g=[];eps=.0025
+                for j in range(10):
+                    step=np.eye(10)[j]*eps
+                    plus=forward(p+step,f'fd_plus_{j}',basevec);minus=forward(p-step,f'fd_minus_{j}',basevec)
+                    g.append((plus['J']-minus['J'])/(2*eps))
+                forward(p,'fd_restore',basevec);g=np.array(g);tm={'central_step_mm':eps}
+            record.raise_if_failed();cache.update(state);cache['gradient']=g;gradcalls.append({'time_s':time.perf_counter()-ts,'p_mm':list(p),'gradient':g.tolist(),'details':tm});return g
+
+        def gjac(p):
+            evaluate(p,'gradient_constraint_jacobian')
+            if 'ggradient' not in cache:cache['ggradient']=np.array(m.adjoints()[0]['gradient_T_m'])
+            return -cache['ggradient']
+
+        def thickness(p):record.prepare(p,'thickness_constraint');return 5+M@p
+        def thickness_jac(p):record.prepare(p,'thickness_constraint_jacobian');return M
+
+        def callback(p):
+            met=evaluate(p,'iteration_callback');history.append({'p_mm':list(map(float,p)),**met});print(method,'ITER',len(history),'P',met['rms_ppm'],flush=True)
+            write_json(directory/'progress.json',{'history':history,'calls':calls,'gradient_calls':gradcalls})
+
+        result=optimizer(lambda p:evaluate(p)['J'],initial,jac=jac,method='SLSQP',bounds=[(-1.,1.)]*10,constraints=[{'type':'ineq','fun':thickness,'jac':thickness_jac},{'type':'ineq','fun':lambda p:1e-10-evaluate(p,'gradient_constraint')['gradient_T_m'],'jac':gjac}],callback=callback,options={'maxiter':maxiter,'ftol':1e-9,'disp':False})
+        # A caught callback error cannot be converted to an optimizer success.
+        record.raise_if_failed();final=evaluate(result.x,'final')
+        out={'method':method,'run_directory':str(directory),'p_mm':result.x.tolist(),'final':final,'history':history,'calls':calls,'gradient_calls':gradcalls,'optimizer_success':bool(result.success),'message':str(result.message),'wall_s':time.perf_counter()-start,'setup_s':m.setup_s,'settings':{'h':m.h,'order':m.order,'L_m':m.L,'n':24,'tol':m.tol,'maxiter':maxiter,'trust_box_mm':[-1,1],'physical_constraints':'5+M49*p >=0; gradient<=1e-10 T/m; no slope penalty or field lower bound','zero_thickness_policy':'Fatal whole-run failure, including finite-difference and constraint evaluations; roundoff rule stored per candidate.'},'limitation':'The +/-1 mm box limits this experiment, not the physical thickness constraint. Historical comparison artifacts are never overwritten.'}
+        record.finish(out);print('DONE',method,out['wall_s'],final,flush=True);return out
+    except Exception as error:
+        record.fail(error);write_json(directory/'progress.json',{'history':history,'calls':calls,'gradient_calls':gradcalls});raise
+
+if __name__=='__main__':
+    import sys
+    try:run(sys.argv[1] if len(sys.argv)>1 else 'adjoint')
+    except Exception as error:
+        print('OPTIMIZATION FAILED:',error,'saved at',getattr(error,'run_directory','initialization'),file=sys.stderr)
+        raise

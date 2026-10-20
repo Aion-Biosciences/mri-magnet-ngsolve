@@ -1,0 +1,1514 @@
+{
+  "condition": {
+    "diameter_mm": 100,
+    "H_mm": 25.0,
+    "H_reference": "Outer front z=0, identical reference convention to D80/H25; fixed ROI does not move with the shape",
+    "magnet_z_mm": [
+      -18.0,
+      -8.0
+    ],
+    "magnet_thickness_mm": 10,
+    "pole_back_z_mm": -8.0,
+    "initial_pole_thickness_mm": 8.0,
+    "ROI_D_mm": 10,
+    "ROI_T_mm": 3,
+    "parameter_count": 10,
+    "render_vertices": 49,
+    "actual_face_segments": 48,
+    "coefficient_box_mm": [
+      -4.5,
+      4.5
+    ],
+    "physical_min_thickness_mm": 0,
+    "zero_or_negative_thickness": "Fatal whole-run stop, never clipping or penalty continuation",
+    "center_field_lower_bound": null,
+    "slope_magnitude_penalty": false,
+    "slope_upper_bound_T_m": 1e-10,
+    "objective": "Weighted |B| height-linear residual RMS / own candidate center |B|, ppm; J=(RMS_ppm/100)^2",
+    "sampling_n": [
+      24,
+      96,
+      192
+    ],
+    "quadrature": "Gauss t in [-1,1], q in [0,1]; r=5sqrt((1-t^2)q), z=25+1.5t, w=pi*25*1.5*(1-t^2)*wt*wq",
+    "near_air_radius_m": 0.1125,
+    "finite_air_L_m": [
+      4.8,
+      9.6
+    ],
+    "mesh": "Absolute material/ROI sizes retained, near/outer air extents scaled 1.25 with diameter. ROI stays D10/T3. Geometry regenerated.",
+    "Kelvin_equivalence_claim": false,
+    "materials": {
+      "sensors2024": {
+        "id": "sensors2024",
+        "url": "https://www.mdpi.com/1424-8220/24/11/3689",
+        "table": "Table 2",
+        "grade": "No. 45 steel",
+        "H": [
+          0,
+          245.8,
+          414.6,
+          550.5,
+          673.6,
+          818.6,
+          996.4,
+          1239.6,
+          1723.8,
+          2375,
+          3078.8,
+          4245.2,
+          6495.1,
+          9429.7,
+          11910.6,
+          16018.6,
+          19201.7
+        ],
+        "B": [
+          0,
+          0.089,
+          0.185,
+          0.287,
+          0.402,
+          0.571,
+          0.748,
+          0.897,
+          1.091,
+          1.259,
+          1.378,
+          1.497,
+          1.632,
+          1.747,
+          1.813,
+          1.866,
+          1.87
+        ],
+        "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+        "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+        "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+        "tail": "vacuum_c1",
+        "tail_transition_T": 0.05,
+        "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+        "endpoint_slope_A_m_T": 846179.6011254536,
+        "last_secant_A_m_T": 795774.9999999994,
+        "natural_cubic_min_dH_dB": -177197.3144470351,
+        "pchip_min_dH_dB": 815.3660315856964,
+        "source_points_modified": false,
+        "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+      },
+      "ma2015": {
+        "id": "ma2015",
+        "url": "https://www.extrica.com/article/16015/pdf",
+        "table": "Table 3, printed page 3602; table 2 is NOT 45#",
+        "grade": "45# steel",
+        "H": [
+          0,
+          500,
+          1000,
+          2500,
+          5000,
+          7500,
+          10000,
+          15000
+        ],
+        "B": [
+          0,
+          0.8,
+          1.16,
+          1.67,
+          1.73,
+          1.75,
+          1.81,
+          1.91
+        ],
+        "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+        "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+        "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+        "tail": "vacuum_c1",
+        "tail_transition_T": 0.05,
+        "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+        "endpoint_slope_A_m_T": 55208.33333333347,
+        "last_secant_A_m_T": 50000.000000000065,
+        "natural_cubic_min_dH_dB": 383.17886043899733,
+        "pchip_min_dH_dB": 98.18007662835213,
+        "source_points_modified": false,
+        "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+      }
+    },
+    "heat_treatment": "Unknown; two public inputs are sensitivity cases, NOT bounds or matched-lot data",
+    "Python": "3.11.9",
+    "NGSolve": "6.2.2608",
+    "CAD_modified": false,
+    "regularization": {
+      "definition": "uniform dr/R piecewise-linear thickness variance / (1 mm)^2",
+      "area_weight": false,
+      "fixed_lambda_by_phase": {
+        "10": 0.0012309266893507417,
+        "30": 0.003692780068052225
+      },
+      "mean_penalty": false,
+      "slope_or_curvature_penalty": false
+    },
+    "initialization": {
+      "10": "latest unregularized H25 selected candidate",
+      "30": "completed phase 10 best feasible by total objective"
+    },
+    "sequence": [
+      "10",
+      "30"
+    ],
+    "baseline_flat_initial_p_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "actual_initial_coefficients_mm": {
+      "10": [
+        -4.5,
+        2.1011922335202184,
+        4.499999999999999,
+        -1.0798653310096376,
+        -4.499999999999997,
+        -4.499999999999999,
+        -4.499999999999947,
+        4.499999999999981,
+        4.499999999999998,
+        4.5
+      ],
+      "30": [
+        -2.1728544091171957,
+        2.783813858670775,
+        4.5,
+        -0.3695766132093982,
+        -4.0259382799178525,
+        -1.6309602028411752,
+        -3.491663376548523,
+        4.5,
+        4.5,
+        4.5
+      ]
+    }
+  },
+  "comparison": [
+    {
+      "case": "unregularized",
+      "material": "sensors2024",
+      "fixed_lambda": 0.0,
+      "active_bound_count": 8,
+      "rms_ppm": 36.1167329635493,
+      "center_T": 0.04358893050300052,
+      "gradient_T_m": -0.8087685130629305,
+      "J_t": 10.597042685682581,
+      "thickness_mean_mm": 7.800709560088153,
+      "thickness_std_mm": 3.2553099216023322,
+      "thickness_variance_mm2": 10.597042685682581,
+      "min_thickness_mm": 3.5,
+      "max_thickness_mm": 12.498901367187496,
+      "center_thickness_mm": 3.5,
+      "outer_thickness_mm": 8.0,
+      "J_B": 0.13044183999603287,
+      "J_regularization": 0.0,
+      "J_total": 0.13044183999603287
+    },
+    {
+      "case": "unregularized",
+      "material": "ma2015",
+      "fixed_lambda": 0.0,
+      "active_bound_count": 8,
+      "rms_ppm": 45.18831382290586,
+      "center_T": 0.04335286170835903,
+      "gradient_T_m": -0.7942753953194732,
+      "J_t": 10.597042685682581,
+      "thickness_mean_mm": 7.800709560088153,
+      "thickness_std_mm": 3.2553099216023322,
+      "thickness_variance_mm2": 10.597042685682581,
+      "min_thickness_mm": 3.5,
+      "max_thickness_mm": 12.498901367187496,
+      "center_thickness_mm": 3.5,
+      "outer_thickness_mm": 8.0,
+      "J_B": 0.2041983706157425,
+      "J_regularization": 0.0,
+      "J_total": 0.2041983706157425
+    },
+    {
+      "case": "phase10",
+      "material": "sensors2024",
+      "fixed_lambda": 0.0012309266893507417,
+      "active_bound_count": 4,
+      "rms_ppm": 36.51180978767205,
+      "center_T": 0.04392939822149115,
+      "gradient_T_m": -0.8200617423943817,
+      "J_t": 7.009315060952552,
+      "thickness_mean_mm": 8.613939761077267,
+      "thickness_std_mm": 2.6475111068610366,
+      "thickness_variance_mm2": 7.009315060952552,
+      "min_thickness_mm": 4.947702811379335,
+      "max_thickness_mm": 12.4989013671875,
+      "center_thickness_mm": 5.827145590882804,
+      "outer_thickness_mm": 8.0,
+      "J_B": 0.13331122539711446,
+      "J_regularization": 0.008627952982594618,
+      "J_total": 0.14193917837970907
+    },
+    {
+      "case": "phase10",
+      "material": "ma2015",
+      "fixed_lambda": 0.0012309266893507417,
+      "active_bound_count": 4,
+      "rms_ppm": 44.270227216098064,
+      "center_T": 0.0437035050155196,
+      "gradient_T_m": -0.8063351344194967,
+      "J_t": 7.009315060952552,
+      "thickness_mean_mm": 8.613939761077267,
+      "thickness_std_mm": 2.6475111068610366,
+      "thickness_variance_mm2": 7.009315060952552,
+      "min_thickness_mm": 4.947702811379335,
+      "max_thickness_mm": 12.4989013671875,
+      "center_thickness_mm": 5.827145590882804,
+      "outer_thickness_mm": 8.0,
+      "J_B": 0.19598530177649495,
+      "J_regularization": 0.008627952982594618,
+      "J_total": 0.20461325475908956
+    },
+    {
+      "case": "phase30",
+      "material": "sensors2024",
+      "fixed_lambda": 0.003692780068052225,
+      "active_bound_count": 5,
+      "rms_ppm": 37.49815236515566,
+      "center_T": 0.0447625461165184,
+      "gradient_T_m": -0.8465732498465943,
+      "J_t": 3.3422382526218533,
+      "thickness_mean_mm": 9.946007242784477,
+      "thickness_std_mm": 1.8281789443656367,
+      "thickness_variance_mm2": 3.3422382526218533,
+      "min_thickness_mm": 7.41334624865806,
+      "max_thickness_mm": 12.4989013671875,
+      "center_thickness_mm": 8.185797235054041,
+      "outer_thickness_mm": 8.0,
+      "J_B": 0.1406111430800429,
+      "J_regularization": 0.012342150801963677,
+      "J_total": 0.1529532938820066
+    },
+    {
+      "case": "phase30",
+      "material": "ma2015",
+      "fixed_lambda": 0.003692780068052225,
+      "active_bound_count": 5,
+      "rms_ppm": 43.087108330763876,
+      "center_T": 0.04455450760381088,
+      "gradient_T_m": -0.8341772904953711,
+      "J_t": 3.3422382526218533,
+      "thickness_mean_mm": 9.946007242784477,
+      "thickness_std_mm": 1.8281789443656367,
+      "thickness_variance_mm2": 3.3422382526218533,
+      "min_thickness_mm": 7.41334624865806,
+      "max_thickness_mm": 12.4989013671875,
+      "center_thickness_mm": 8.185797235054041,
+      "outer_thickness_mm": 8.0,
+      "J_B": 0.18564989043069816,
+      "J_regularization": 0.012342150801963677,
+      "J_total": 0.19799204123266184
+    }
+  ],
+  "cross_objective": [
+    {
+      "case": "unregularized",
+      "material": "sensors2024",
+      "J_B": 0.13044183999603287,
+      "J_t": 10.597042685682581,
+      "total_at_lambda0": 0.13044183999603287,
+      "total_at_lambda10": 0.1434860226660286,
+      "total_at_lambda30": 0.16957438800602012
+    },
+    {
+      "case": "unregularized",
+      "material": "ma2015",
+      "J_B": 0.2041983706157425,
+      "J_t": 10.597042685682581,
+      "total_at_lambda0": 0.2041983706157425,
+      "total_at_lambda10": 0.21724255328573824,
+      "total_at_lambda30": 0.24333091862572975
+    },
+    {
+      "case": "phase10",
+      "material": "sensors2024",
+      "J_B": 0.13331122539711446,
+      "J_t": 7.009315060952552,
+      "total_at_lambda0": 0.13331122539711446,
+      "total_at_lambda10": 0.14193917837970907,
+      "total_at_lambda30": 0.15919508434489832
+    },
+    {
+      "case": "phase10",
+      "material": "ma2015",
+      "J_B": 0.19598530177649495,
+      "J_t": 7.009315060952552,
+      "total_at_lambda0": 0.19598530177649495,
+      "total_at_lambda10": 0.20461325475908956,
+      "total_at_lambda30": 0.2218691607242788
+    },
+    {
+      "case": "phase30",
+      "material": "sensors2024",
+      "J_B": 0.1406111430800429,
+      "J_t": 3.3422382526218533,
+      "total_at_lambda0": 0.1406111430800429,
+      "total_at_lambda10": 0.14472519334736414,
+      "total_at_lambda30": 0.1529532938820066
+    },
+    {
+      "case": "phase30",
+      "material": "ma2015",
+      "J_B": 0.18564989043069816,
+      "J_t": 3.3422382526218533,
+      "total_at_lambda0": 0.18564989043069816,
+      "total_at_lambda10": 0.18976394069801938,
+      "total_at_lambda30": 0.19799204123266184
+    }
+  ],
+  "phase_summaries": {
+    "10": {
+      "phase": "10",
+      "fixed_lambda": 0.0012309266893507417,
+      "initial_source": "latest unregularized selected H25 solution",
+      "initial_p_mm": [
+        -4.5,
+        2.1011922335202184,
+        4.499999999999999,
+        -1.0798653310096376,
+        -4.499999999999997,
+        -4.499999999999999,
+        -4.499999999999947,
+        4.499999999999981,
+        4.499999999999998,
+        4.5
+      ],
+      "initial_metrics": {
+        "p_mm": [
+          -4.5,
+          2.1011922335202184,
+          4.499999999999999,
+          -1.0798653310096376,
+          -4.499999999999997,
+          -4.499999999999999,
+          -4.499999999999947,
+          4.499999999999981,
+          4.499999999999998,
+          4.5
+        ],
+        "phase": "gradient_constraint",
+        "elapsed_s": 4.097887300013099,
+        "J": 0.1434985241967441,
+        "rms_ppm": 36.1184636338187,
+        "center_T": 0.043593848619361684,
+        "gradient_T_m": -0.8088754260399755,
+        "min_thickness_mm": 3.5,
+        "min_det": 0.36337539804817787,
+        "iterations": [
+          1.0,
+          0.0011689191788488255,
+          8.970523334235509e-06,
+          6.889036827293658e-08,
+          3.628222717903246e-12
+        ],
+        "solve_s": 3.6604137999820523,
+        "J_t": 10.597042685682581,
+        "thickness_mean_mm": 7.800709560088153,
+        "thickness_std_mm": 3.2553099216023322,
+        "thickness_variance_mm2": 10.597042685682581,
+        "max_thickness_mm": 12.498901367187496,
+        "center_thickness_mm": 3.5,
+        "outer_thickness_mm": 8.0,
+        "J_B": 0.13045434152674837,
+        "lambda": 0.0012309266893507417,
+        "J_regularization": 0.013044182669995751,
+        "J_total": 0.1434985241967441
+      },
+      "selected_p_mm": [
+        -2.1728544091171957,
+        2.783813858670775,
+        4.5,
+        -0.3695766132093982,
+        -4.0259382799178525,
+        -1.6309602028411752,
+        -3.491663376548523,
+        4.5,
+        4.5,
+        4.5
+      ],
+      "selection": "lowest total objective among successfully solved feasible candidates in this run",
+      "optimizer_success": true,
+      "stop_reason": "Optimization terminated successfully",
+      "callback_iterations": 49,
+      "objective_evaluations": 50,
+      "RMS_threshold_stop": false,
+      "optimization_settings": {
+        "h": 1,
+        "order": 3,
+        "L_m": 4.8,
+        "n": 24,
+        "tol": 1e-11,
+        "maxiter": 120,
+        "trust_box_mm": [
+          -4.5,
+          4.5
+        ],
+        "physical_constraints": "8+M49*p >=0; gradient<=1e-10 T/m; no slope penalty or field lower bound",
+        "zero_thickness_policy": "Fatal whole-run failure, including finite-difference and constraint evaluations; roundoff rule stored per candidate.",
+        "validation_path": "C:\\dev\\ngsolve_h25_radial_variance_regularized\\verification\\combined_gradient_validation.json",
+        "steel_material": {
+          "id": "sensors2024",
+          "url": "https://www.mdpi.com/1424-8220/24/11/3689",
+          "table": "Table 2",
+          "grade": "No. 45 steel",
+          "H": [
+            0,
+            245.8,
+            414.6,
+            550.5,
+            673.6,
+            818.6,
+            996.4,
+            1239.6,
+            1723.8,
+            2375,
+            3078.8,
+            4245.2,
+            6495.1,
+            9429.7,
+            11910.6,
+            16018.6,
+            19201.7
+          ],
+          "B": [
+            0,
+            0.089,
+            0.185,
+            0.287,
+            0.402,
+            0.571,
+            0.748,
+            0.897,
+            1.091,
+            1.259,
+            1.378,
+            1.497,
+            1.632,
+            1.747,
+            1.813,
+            1.866,
+            1.87
+          ],
+          "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+          "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+          "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+          "tail": "vacuum_c1",
+          "tail_transition_T": 0.05,
+          "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+          "endpoint_slope_A_m_T": 846179.6011254536,
+          "last_secant_A_m_T": 795774.9999999994,
+          "natural_cubic_min_dH_dB": -177197.3144470351,
+          "pchip_min_dH_dB": 815.3660315856964,
+          "source_points_modified": false,
+          "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+        },
+        "diameter_mm": 100,
+        "H_mm": 25,
+        "initial_thickness_mm": 8,
+        "back_z_mm": -8,
+        "initial_p_mm": [
+          -4.5,
+          2.1011922335202184,
+          4.499999999999999,
+          -1.0798653310096376,
+          -4.499999999999997,
+          -4.499999999999999,
+          -4.499999999999947,
+          4.499999999999981,
+          4.499999999999998,
+          4.5
+        ],
+        "objective": "J_total=J_B+fixed_lambda*exact_uniform_radial_thickness_variance/(1mm)^2",
+        "fixed_lambda": 0.0012309266893507417,
+        "RMS_threshold_stop": false,
+        "ftol": 1e-09,
+        "initial_source": "latest unregularized selected H25 solution"
+      },
+      "shape": {
+        "J_t": 7.009315060952552,
+        "thickness_mean_mm": 8.613939761077267,
+        "thickness_std_mm": 2.6475111068610366,
+        "thickness_variance_mm2": 7.009315060952552,
+        "min_thickness_mm": 4.947702811379335,
+        "max_thickness_mm": 12.4989013671875,
+        "center_thickness_mm": 5.827145590882804,
+        "outer_thickness_mm": 8.0
+      },
+      "fine_primary": {
+        "center_T": 0.04392939822149115,
+        "intercept_T": 0.04393243183059195,
+        "gradient_T_m": -0.8200617423943817,
+        "rms_ppm": 36.51180978767205,
+        "rms_T": 1.6039418319499837e-06,
+        "max_ppm": 131.61064379563214
+      },
+      "fine_primary_J_B": 0.13331122539711446,
+      "J_t": 7.009315060952552,
+      "J_regularization": 0.008627952982594618,
+      "fine_primary_J_total": 0.14193917837970907,
+      "optimizer_selected_metrics": {
+        "J": 0.14195197663290746,
+        "rms_ppm": 36.51356236390978,
+        "center_T": 0.04393441368507435,
+        "gradient_T_m": -0.8201738093328546,
+        "min_thickness_mm": 4.947702811379335,
+        "min_det": 0.5408588562261472,
+        "iterations": [
+          3.3741085808529107e-06,
+          2.0148581072707418e-12
+        ],
+        "solve_s": 1.4478653000551276,
+        "J_t": 7.009315060952552,
+        "thickness_mean_mm": 8.613939761077267,
+        "thickness_std_mm": 2.6475111068610366,
+        "thickness_variance_mm2": 7.009315060952552,
+        "max_thickness_mm": 12.4989013671875,
+        "center_thickness_mm": 5.827145590882804,
+        "outer_thickness_mm": 8.0,
+        "J_B": 0.13332402365031285,
+        "lambda": 0.0012309266893507417,
+        "J_regularization": 0.008627952982594618,
+        "J_total": 0.14195197663290746
+      },
+      "stationarity": {
+        "p_mm": [
+          -2.1728544091171957,
+          2.783813858670775,
+          4.5,
+          -0.3695766132093982,
+          -4.0259382799178525,
+          -1.6309602028411752,
+          -3.491663376548523,
+          4.5,
+          4.5,
+          4.5
+        ],
+        "metrics": {
+          "J": 0.14195197663212283,
+          "rms_ppm": 36.51356236380233,
+          "center_T": 0.04393441368478394,
+          "gradient_T_m": -0.8201738093138994,
+          "min_thickness_mm": 4.947702811379335,
+          "min_det": 0.5408588562261472,
+          "iterations": [
+            1.0,
+            0.0010431946337421635,
+            8.965015199605973e-06,
+            6.920512914034668e-08,
+            3.660358594735203e-12
+          ],
+          "solve_s": 4.938161599973682,
+          "J_t": 7.009315060952552,
+          "thickness_mean_mm": 8.613939761077267,
+          "thickness_std_mm": 2.6475111068610366,
+          "thickness_variance_mm2": 7.009315060952552,
+          "max_thickness_mm": 12.4989013671875,
+          "center_thickness_mm": 5.827145590882804,
+          "outer_thickness_mm": 8.0,
+          "J_B": 0.13332402364952822,
+          "lambda": 0.0012309266893507417,
+          "J_regularization": 0.008627952982594618,
+          "J_total": 0.14195197663212283
+        },
+        "gradient": {
+          "J": [
+            -1.4806897005964481e-05,
+            6.5683676605699935e-06,
+            -0.0014528416882312418,
+            1.1938868464688476e-06,
+            -1.7139902653022098e-05,
+            1.146201815610114e-05,
+            4.09487908980909e-06,
+            -0.000930696237427206,
+            -0.0035386903374293975,
+            -0.004145557833314749
+          ],
+          "center_T": [
+            3.116756526074094e-05,
+            0.00025604246336396964,
+            0.0004726251886144453,
+            0.00016560100456024793,
+            2.3681199307501142e-05,
+            7.516196750915108e-06,
+            -1.8714134861721495e-05,
+            -0.00015379025078114,
+            -0.0003276834889410636,
+            -0.0003821858912098917
+          ],
+          "gradient_T_m": [
+            -0.0035447822555415873,
+            -0.024663093522372073,
+            -0.035397844571697534,
+            -0.005825487083395867,
+            0.002310757926195966,
+            0.00376635859882402,
+            0.006073831898835003,
+            0.02030950342870045,
+            0.02586437783110687,
+            0.02065560281897196
+          ],
+          "J_B": [
+            0.0002480786787173255,
+            -0.0002819370797749052,
+            -0.0019675198071078927,
+            0.00017914869913254137,
+            0.0007967569154156998,
+            0.0008500878088256741,
+            0.0004366751138041965,
+            -0.001431234335074909,
+            -0.004255020468266151,
+            -0.004560876435906574
+          ],
+          "J_t": [
+            -0.21356720753365926,
+            0.23438069052483446,
+            0.4181224790471644,
+            -0.1445697894323306,
+            -0.6612065731534473,
+            -0.6812962932113449,
+            -0.35142648092434653,
+            0.40663518142718497,
+            0.5819437802706067,
+            0.33740319889471826
+          ]
+        },
+        "timing": {
+          "factor_s": 0.8276787999784574,
+          "adjoint_and_contractions_s": {
+            "J": 0.9295799999963492,
+            "center_T": 0.932850299985148,
+            "gradient_T_m": 0.9520534999901429
+          },
+          "total_s": 3.6421727999695577,
+          "regularization_gradient": "analytic exact radial line integral, per mm",
+          "fixed_lambda": 0.0012309266893507417
+        },
+        "projected_gradient_inf_per_mm": 1.7139902653022098e-05,
+        "active_bound_count": 4
+      },
+      "numerical_convergence": {
+        "sensors2024": {
+          "RMS_change_ppm": 4.005937049100794e-05,
+          "weighted_field_difference_RMS": {
+            "Br_T": 7.796208682733655e-09,
+            "Bz_T": 2.392988089281928e-07,
+            "Bmag_T": 2.3942465813034727e-07,
+            "residual_ppm": 4.796668561599779e-05
+          }
+        },
+        "ma2015": {
+          "RMS_change_ppm": -9.156964581791271e-05,
+          "weighted_field_difference_RMS": {
+            "Br_T": 9.290178822155239e-09,
+            "Bz_T": 2.8163822423932475e-07,
+            "Bmag_T": 2.8178936831951737e-07,
+            "residual_ppm": 0.0002411349017656411
+          }
+        }
+      },
+      "validation_passed": true,
+      "independent_fine_primary": {
+        "center_T": 0.04392939346168232,
+        "intercept_T": 0.04393242707622852,
+        "gradient_T_m": -0.8200615802194924,
+        "rms_ppm": 36.5118067117177,
+        "rms_T": 1.6039415230359402e-06,
+        "max_ppm": 131.6104099580162
+      },
+      "common_precision_checks": {
+        "sensors2024": {
+          "rms_change_ppm": 3.0759543463432237e-06,
+          "residual_distribution_RMS_difference_ppm": 0.00011167760130447238
+        },
+        "ma2015": {
+          "rms_change_ppm": -6.398743031610366e-05,
+          "residual_distribution_RMS_difference_ppm": 0.00011632067440951844
+        }
+      },
+      "common_precision": {
+        "sensors2024": {
+          "case": "phase10",
+          "material": "sensors2024",
+          "p_mm": [
+            -2.1728544091171957,
+            2.783813858670775,
+            4.5,
+            -0.3695766132093982,
+            -4.0259382799178525,
+            -1.6309602028411752,
+            -3.491663376548523,
+            4.5,
+            4.5,
+            4.5
+          ],
+          "reference_mesh_sha256": "7ba2cff1f753c140342801aeafc7084712d39ef2e26267c5cf76d59cd6576857",
+          "metrics": {
+            "192": {
+              "center_T": 0.04392939822149115,
+              "intercept_T": 0.04393243183059195,
+              "gradient_T_m": -0.8200617423943817,
+              "rms_ppm": 36.51180978767205,
+              "rms_T": 1.6039418319499837e-06,
+              "max_ppm": 131.61064379563214
+            }
+          },
+          "model_metrics": {
+            "J": 0.13331122539714804,
+            "rms_ppm": 36.511809787676654,
+            "center_T": 0.04392939822149115,
+            "gradient_T_m": -0.8200617423943883,
+            "min_thickness_mm": 4.947702811379335,
+            "min_det": 0.5529174468801357,
+            "iterations": [
+              1.0,
+              0.025456189704986223,
+              0.0009462826343968836,
+              0.00012252971415796957,
+              2.586538215961452e-05,
+              5.2977225344949086e-06,
+              1.7878361383356903e-07,
+              2.3862322061056183e-10,
+              2.16662128055678e-14
+            ],
+            "solve_s": 151.1931426000083
+          },
+          "setup_s": 10.837670400040224,
+          "wall_s": 151.40400999999838,
+          "h_factor": 0.25,
+          "order": 4,
+          "L_m": 4.8,
+          "tol": 1e-11,
+          "ne": 48361,
+          "ndof": 387663,
+          "coordinate_convention": "Solution on identical flat reference mesh. Physical field uses nonlinear mesh pullback. ROI deformation is zero, so stored ROI coordinates are physical.",
+          "solution_warning": "Outside fixed ROI, use Model.Bp and inverse deformation; plain axisym.B on this reference solution is not the physical field."
+        },
+        "ma2015": {
+          "case": "phase10",
+          "material": "ma2015",
+          "p_mm": [
+            -2.1728544091171957,
+            2.783813858670775,
+            4.5,
+            -0.3695766132093982,
+            -4.0259382799178525,
+            -1.6309602028411752,
+            -3.491663376548523,
+            4.5,
+            4.5,
+            4.5
+          ],
+          "reference_mesh_sha256": "7ba2cff1f753c140342801aeafc7084712d39ef2e26267c5cf76d59cd6576857",
+          "metrics": {
+            "192": {
+              "center_T": 0.0437035050155196,
+              "intercept_T": 0.04370788914429413,
+              "gradient_T_m": -0.8063351344194967,
+              "rms_ppm": 44.270227216098064,
+              "rms_T": 1.934764097176934e-06,
+              "max_ppm": 100.65792487867765
+            }
+          },
+          "model_metrics": {
+            "J": 0.19598530177648668,
+            "rms_ppm": 44.27022721609713,
+            "center_T": 0.0437035050155196,
+            "gradient_T_m": -0.8063351344195129,
+            "min_thickness_mm": 4.947702811379335,
+            "min_det": 0.5529174468801357,
+            "iterations": [
+              1.0,
+              0.022996730335776993,
+              0.0010119356414363641,
+              0.00025202075190895425,
+              2.9322832114561536e-05,
+              2.6816071590720746e-06,
+              8.215174037145256e-08,
+              3.57482107332223e-11,
+              2.1046403409392096e-14
+            ],
+            "solve_s": 150.45582140004262
+          },
+          "setup_s": 10.883694100019056,
+          "wall_s": 150.646483599965,
+          "h_factor": 0.25,
+          "order": 4,
+          "L_m": 4.8,
+          "tol": 1e-11,
+          "ne": 48361,
+          "ndof": 387663,
+          "coordinate_convention": "Solution on identical flat reference mesh. Physical field uses nonlinear mesh pullback. ROI deformation is zero, so stored ROI coordinates are physical.",
+          "solution_warning": "Outside fixed ROI, use Model.Bp and inverse deformation; plain axisym.B on this reference solution is not the physical field."
+        }
+      },
+      "timing_s": {
+        "optimization_including_setup": 323.69416780001484,
+        "model_setup": 0.4141960999695584,
+        "first_forward": 3.6604137999820523,
+        "subsequent_forward_median": 2.7107864000136033,
+        "validation": 949.7546824999736,
+        "phase_wall": 1282.9922951000044
+      },
+      "limitations": [
+        "Local constrained solution, not a global optimum",
+        "Identical h=.25/order4/L4.8/n192 reference mesh across every shape and material, cross-checked against independent physical remeshing",
+        "Material sensitivity is not a guaranteed uncertainty bound"
+      ]
+    },
+    "30": {
+      "phase": "30",
+      "fixed_lambda": 0.003692780068052225,
+      "initial_source": "completed phase10 best feasible total-objective shape",
+      "initial_p_mm": [
+        -2.1728544091171957,
+        2.783813858670775,
+        4.5,
+        -0.3695766132093982,
+        -4.0259382799178525,
+        -1.6309602028411752,
+        -3.491663376548523,
+        4.5,
+        4.5,
+        4.5
+      ],
+      "initial_metrics": {
+        "p_mm": [
+          -2.1728544091171957,
+          2.783813858670775,
+          4.5,
+          -0.3695766132093982,
+          -4.0259382799178525,
+          -1.6309602028411752,
+          -3.491663376548523,
+          4.5,
+          4.5,
+          4.5
+        ],
+        "phase": "gradient_constraint",
+        "elapsed_s": 4.108358900004532,
+        "J": 0.15920788259731208,
+        "rms_ppm": 36.51356236380233,
+        "center_T": 0.04393441368478394,
+        "gradient_T_m": -0.8201738093138994,
+        "min_thickness_mm": 4.947702811379335,
+        "min_det": 0.5408588562261472,
+        "iterations": [
+          1.0,
+          0.0010431946337421635,
+          8.965015199605973e-06,
+          6.920512914034668e-08,
+          3.660358594735203e-12
+        ],
+        "solve_s": 3.686010300007183,
+        "J_t": 7.009315060952552,
+        "thickness_mean_mm": 8.613939761077267,
+        "thickness_std_mm": 2.6475111068610366,
+        "thickness_variance_mm2": 7.009315060952552,
+        "max_thickness_mm": 12.4989013671875,
+        "center_thickness_mm": 5.827145590882804,
+        "outer_thickness_mm": 8.0,
+        "J_B": 0.13332402364952822,
+        "lambda": 0.003692780068052225,
+        "J_regularization": 0.02588385894778385,
+        "J_total": 0.15920788259731208
+      },
+      "selected_p_mm": [
+        0.1857972350540415,
+        4.5,
+        4.5,
+        0.9408658102688272,
+        -1.141614306685192,
+        0.22392417873548912,
+        -0.6088703374358237,
+        4.5,
+        4.5,
+        4.5
+      ],
+      "selection": "lowest total objective among successfully solved feasible candidates in this run",
+      "optimizer_success": true,
+      "stop_reason": "Optimization terminated successfully",
+      "callback_iterations": 52,
+      "objective_evaluations": 55,
+      "RMS_threshold_stop": false,
+      "optimization_settings": {
+        "h": 1,
+        "order": 3,
+        "L_m": 4.8,
+        "n": 24,
+        "tol": 1e-11,
+        "maxiter": 120,
+        "trust_box_mm": [
+          -4.5,
+          4.5
+        ],
+        "physical_constraints": "8+M49*p >=0; gradient<=1e-10 T/m; no slope penalty or field lower bound",
+        "zero_thickness_policy": "Fatal whole-run failure, including finite-difference and constraint evaluations; roundoff rule stored per candidate.",
+        "validation_path": "C:\\dev\\ngsolve_h25_radial_variance_regularized\\verification\\combined_gradient_validation.json",
+        "steel_material": {
+          "id": "sensors2024",
+          "url": "https://www.mdpi.com/1424-8220/24/11/3689",
+          "table": "Table 2",
+          "grade": "No. 45 steel",
+          "H": [
+            0,
+            245.8,
+            414.6,
+            550.5,
+            673.6,
+            818.6,
+            996.4,
+            1239.6,
+            1723.8,
+            2375,
+            3078.8,
+            4245.2,
+            6495.1,
+            9429.7,
+            11910.6,
+            16018.6,
+            19201.7
+          ],
+          "B": [
+            0,
+            0.089,
+            0.185,
+            0.287,
+            0.402,
+            0.571,
+            0.748,
+            0.897,
+            1.091,
+            1.259,
+            1.378,
+            1.497,
+            1.632,
+            1.747,
+            1.813,
+            1.866,
+            1.87
+          ],
+          "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+          "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+          "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+          "tail": "vacuum_c1",
+          "tail_transition_T": 0.05,
+          "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+          "endpoint_slope_A_m_T": 846179.6011254536,
+          "last_secant_A_m_T": 795774.9999999994,
+          "natural_cubic_min_dH_dB": -177197.3144470351,
+          "pchip_min_dH_dB": 815.3660315856964,
+          "source_points_modified": false,
+          "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+        },
+        "diameter_mm": 100,
+        "H_mm": 25,
+        "initial_thickness_mm": 8,
+        "back_z_mm": -8,
+        "initial_p_mm": [
+          -2.1728544091171957,
+          2.783813858670775,
+          4.5,
+          -0.3695766132093982,
+          -4.0259382799178525,
+          -1.6309602028411752,
+          -3.491663376548523,
+          4.5,
+          4.5,
+          4.5
+        ],
+        "objective": "J_total=J_B+fixed_lambda*exact_uniform_radial_thickness_variance/(1mm)^2",
+        "fixed_lambda": 0.003692780068052225,
+        "RMS_threshold_stop": false,
+        "ftol": 1e-09,
+        "initial_source": "completed phase10 best feasible total-objective shape"
+      },
+      "shape": {
+        "J_t": 3.3422382526218533,
+        "thickness_mean_mm": 9.946007242784477,
+        "thickness_std_mm": 1.8281789443656367,
+        "thickness_variance_mm2": 3.3422382526218533,
+        "min_thickness_mm": 7.41334624865806,
+        "max_thickness_mm": 12.4989013671875,
+        "center_thickness_mm": 8.185797235054041,
+        "outer_thickness_mm": 8.0
+      },
+      "fine_primary": {
+        "center_T": 0.0447625461165184,
+        "intercept_T": 0.04476569513249021,
+        "gradient_T_m": -0.8465732498465943,
+        "rms_ppm": 37.49815236515566,
+        "rms_T": 1.6785127745295138e-06,
+        "max_ppm": 137.19902693765107
+      },
+      "fine_primary_J_B": 0.1406111430800429,
+      "J_t": 3.3422382526218533,
+      "J_regularization": 0.012342150801963677,
+      "fine_primary_J_total": 0.1529532938820066,
+      "optimizer_selected_metrics": {
+        "J": 0.15296674951081546,
+        "rms_ppm": 37.4999464944754,
+        "center_T": 0.04476772821645638,
+        "gradient_T_m": -0.846690543644059,
+        "min_thickness_mm": 7.41334624865806,
+        "min_det": 0.5408588562261472,
+        "iterations": [
+          2.1951185127484122e-06,
+          9.636970857942956e-13
+        ],
+        "solve_s": 1.420765199989546,
+        "J_t": 3.3422382526218533,
+        "thickness_mean_mm": 9.946007242784477,
+        "thickness_std_mm": 1.8281789443656367,
+        "thickness_variance_mm2": 3.3422382526218533,
+        "max_thickness_mm": 12.4989013671875,
+        "center_thickness_mm": 8.185797235054041,
+        "outer_thickness_mm": 8.0,
+        "J_B": 0.14062459870885177,
+        "lambda": 0.003692780068052225,
+        "J_regularization": 0.012342150801963677,
+        "J_total": 0.15296674951081546
+      },
+      "stationarity": {
+        "p_mm": [
+          0.1857972350540415,
+          4.5,
+          4.5,
+          0.9408658102688272,
+          -1.141614306685192,
+          0.22392417873548912,
+          -0.6088703374358237,
+          4.5,
+          4.5,
+          4.5
+        ],
+        "metrics": {
+          "J": 0.15296674951083097,
+          "rms_ppm": 37.49994649447746,
+          "center_T": 0.04476772821625824,
+          "gradient_T_m": -0.8466905436311307,
+          "min_thickness_mm": 7.41334624865806,
+          "min_det": 0.5408588562261472,
+          "iterations": [
+            1.0,
+            0.0009385500364116273,
+            8.942095329824979e-06,
+            6.874176034927804e-08,
+            3.6238996620508508e-12
+          ],
+          "solve_s": 4.998503600014374,
+          "J_t": 3.3422382526218533,
+          "thickness_mean_mm": 9.946007242784477,
+          "thickness_std_mm": 1.8281789443656367,
+          "thickness_variance_mm2": 3.3422382526218533,
+          "max_thickness_mm": 12.4989013671875,
+          "center_thickness_mm": 8.185797235054041,
+          "outer_thickness_mm": 8.0,
+          "J_B": 0.1406245987088673,
+          "lambda": 0.003692780068052225,
+          "J_regularization": 0.012342150801963677,
+          "J_total": 0.15296674951083097
+        },
+        "gradient": {
+          "J": [
+            -7.132584640114829e-06,
+            -0.0005378240154181751,
+            -0.002359500235578744,
+            -7.94913271193095e-06,
+            5.057835175608077e-06,
+            -8.923424259448844e-06,
+            2.363576305613492e-06,
+            -0.00041241704897712747,
+            -0.002838349719787775,
+            -0.003887718802856526
+          ],
+          "center_T": [
+            5.45377551447182e-05,
+            0.0003025443603847846,
+            0.0004511216788870704,
+            0.0001635213380585422,
+            3.8911126951758046e-05,
+            1.001458804262695e-05,
+            -2.9592325816878726e-05,
+            -0.0001730998484752312,
+            -0.00033392094710511555,
+            -0.0003891358762143205
+          ],
+          "gradient_T_m": [
+            -0.006431122012484869,
+            -0.030397323298519904,
+            -0.034250978102816916,
+            -0.004236657799875232,
+            0.0039045517729740667,
+            0.0062025937322728155,
+            0.008685191409610524,
+            0.02079346154770036,
+            0.02461815260389588,
+            0.020323000153118498
+          ],
+          "J_B": [
+            0.00031597069228243315,
+            -0.0014085739136799973,
+            -0.0035139014124169797,
+            0.00047233912981729396,
+            0.00173927920460698,
+            0.0017277129746315304,
+            0.0008481430713855132,
+            -0.001420233742518869,
+            -0.004226700508407692,
+            -0.004597580914754768
+          ],
+          "J_t": [
+            -0.08749594369777088,
+            0.23579793061467197,
+            0.31261032489463425,
+            -0.13006143167972506,
+            -0.4696248727171276,
+            -0.4702788595279048,
+            -0.22903597817727883,
+            0.2729154390375919,
+            0.37596357298153676,
+            0.19222972904331723
+          ]
+        },
+        "timing": {
+          "factor_s": 0.8045169999822974,
+          "adjoint_and_contractions_s": {
+            "J": 0.9181687000091188,
+            "center_T": 0.9127166999969631,
+            "gradient_T_m": 0.9199568000040017
+          },
+          "total_s": 3.555369400011841,
+          "regularization_gradient": "analytic exact radial line integral, per mm",
+          "fixed_lambda": 0.003692780068052225
+        },
+        "projected_gradient_inf_per_mm": 8.923424259448844e-06,
+        "active_bound_count": 5
+      },
+      "numerical_convergence": {
+        "sensors2024": {
+          "RMS_change_ppm": 5.262113850079686e-05,
+          "weighted_field_difference_RMS": {
+            "Br_T": 9.279665834548656e-09,
+            "Bz_T": 2.8139668058419793e-07,
+            "Bmag_T": 2.815483280216669e-07,
+            "residual_ppm": 0.00017491172295250665
+          }
+        },
+        "ma2015": {
+          "RMS_change_ppm": 2.425869340072495e-05,
+          "weighted_field_difference_RMS": {
+            "Br_T": 1.0849253947537218e-08,
+            "Bz_T": 3.2506752363592285e-07,
+            "Bmag_T": 3.25246222252366e-07,
+            "residual_ppm": 9.171235218290135e-05
+          }
+        }
+      },
+      "validation_passed": true,
+      "independent_fine_primary": {
+        "center_T": 0.04476254256141866,
+        "intercept_T": 0.0447656915825522,
+        "gradient_T_m": -0.84657312443102,
+        "rms_ppm": 37.49814953941214,
+        "rms_T": 1.678512514732377e-06,
+        "max_ppm": 137.19879858831163
+      },
+      "common_precision_checks": {
+        "sensors2024": {
+          "rms_change_ppm": 2.8257435218392857e-06,
+          "residual_distribution_RMS_difference_ppm": 0.00010004085626952361
+        },
+        "ma2015": {
+          "rms_change_ppm": -4.9670241445198826e-05,
+          "residual_distribution_RMS_difference_ppm": 0.00010445091568718344
+        }
+      },
+      "common_precision": {
+        "sensors2024": {
+          "case": "phase30",
+          "material": "sensors2024",
+          "p_mm": [
+            0.1857972350540415,
+            4.5,
+            4.5,
+            0.9408658102688272,
+            -1.141614306685192,
+            0.22392417873548912,
+            -0.6088703374358237,
+            4.5,
+            4.5,
+            4.5
+          ],
+          "reference_mesh_sha256": "7ba2cff1f753c140342801aeafc7084712d39ef2e26267c5cf76d59cd6576857",
+          "metrics": {
+            "192": {
+              "center_T": 0.0447625461165184,
+              "intercept_T": 0.04476569513249021,
+              "gradient_T_m": -0.8465732498465943,
+              "rms_ppm": 37.49815236515566,
+              "rms_T": 1.6785127745295138e-06,
+              "max_ppm": 137.19902693765107
+            }
+          },
+          "model_metrics": {
+            "J": 0.1406111430800267,
+            "rms_ppm": 37.498152365153494,
+            "center_T": 0.0447625461165184,
+            "gradient_T_m": -0.8465732498466065,
+            "min_thickness_mm": 7.41334624865806,
+            "min_det": 0.5529174468801357,
+            "iterations": [
+              1.0,
+              0.025340910597128466,
+              0.0009397633414019745,
+              0.00012369946320082875,
+              2.59284889158645e-05,
+              5.315008450224548e-06,
+              1.8025041336219484e-07,
+              2.4825298225901354e-10,
+              2.1159514814409094e-14
+            ],
+            "solve_s": 148.07326239999384
+          },
+          "setup_s": 10.93212280003354,
+          "wall_s": 148.25807049998548,
+          "h_factor": 0.25,
+          "order": 4,
+          "L_m": 4.8,
+          "tol": 1e-11,
+          "ne": 48361,
+          "ndof": 387663,
+          "coordinate_convention": "Solution on identical flat reference mesh. Physical field uses nonlinear mesh pullback. ROI deformation is zero, so stored ROI coordinates are physical.",
+          "solution_warning": "Outside fixed ROI, use Model.Bp and inverse deformation; plain axisym.B on this reference solution is not the physical field."
+        },
+        "ma2015": {
+          "case": "phase30",
+          "material": "ma2015",
+          "p_mm": [
+            0.1857972350540415,
+            4.5,
+            4.5,
+            0.9408658102688272,
+            -1.141614306685192,
+            0.22392417873548912,
+            -0.6088703374358237,
+            4.5,
+            4.5,
+            4.5
+          ],
+          "reference_mesh_sha256": "7ba2cff1f753c140342801aeafc7084712d39ef2e26267c5cf76d59cd6576857",
+          "metrics": {
+            "192": {
+              "center_T": 0.04455450760381088,
+              "intercept_T": 0.04455882176101066,
+              "gradient_T_m": -0.8341772904953711,
+              "rms_ppm": 43.087108330763876,
+              "rms_T": 1.9197248957492424e-06,
+              "max_ppm": 97.20556851389173
+            }
+          },
+          "model_metrics": {
+            "J": 0.1856498904306992,
+            "rms_ppm": 43.087108330763996,
+            "center_T": 0.04455450760381088,
+            "gradient_T_m": -0.8341772904953934,
+            "min_thickness_mm": 7.41334624865806,
+            "min_det": 0.5529174468801357,
+            "iterations": [
+              1.0,
+              0.022863979261178266,
+              0.001009355561304357,
+              0.00025241580790727404,
+              2.9802896444507815e-05,
+              2.8298606169365674e-06,
+              1.08988150806914e-07,
+              5.4618897039674385e-11,
+              2.129923152801584e-14
+            ],
+            "solve_s": 148.03913500002818
+          },
+          "setup_s": 10.937269799993373,
+          "wall_s": 148.2518238000339,
+          "h_factor": 0.25,
+          "order": 4,
+          "L_m": 4.8,
+          "tol": 1e-11,
+          "ne": 48361,
+          "ndof": 387663,
+          "coordinate_convention": "Solution on identical flat reference mesh. Physical field uses nonlinear mesh pullback. ROI deformation is zero, so stored ROI coordinates are physical.",
+          "solution_warning": "Outside fixed ROI, use Model.Bp and inverse deformation; plain axisym.B on this reference solution is not the physical field."
+        }
+      },
+      "timing_s": {
+        "optimization_including_setup": 336.69979609997245,
+        "model_setup": 0.4041350000188686,
+        "first_forward": 3.686010300007183,
+        "subsequent_forward_median": 2.641829250002047,
+        "validation": 653.3654279999901,
+        "phase_wall": 999.5767193000065
+      },
+      "limitations": [
+        "Local constrained solution, not a global optimum",
+        "Identical h=.25/order4/L4.8/n192 reference mesh across every shape and material, cross-checked against independent physical remeshing",
+        "Material sensitivity is not a guaranteed uncertainty bound"
+      ]
+    }
+  },
+  "timing": [
+    {
+      "phase": "10",
+      "initial_source": "latest unregularized selected H25 solution",
+      "iterations": 49,
+      "stop_reason": "Optimization terminated successfully",
+      "optimization_including_setup": 323.69416780001484,
+      "model_setup": 0.4141960999695584,
+      "first_forward": 3.6604137999820523,
+      "subsequent_forward_median": 2.7107864000136033,
+      "validation": 949.7546824999736,
+      "phase_wall": 1282.9922951000044
+    },
+    {
+      "phase": "30",
+      "initial_source": "completed phase10 best feasible total-objective shape",
+      "iterations": 52,
+      "stop_reason": "Optimization terminated successfully",
+      "optimization_including_setup": 336.69979609997245,
+      "model_setup": 0.4041350000188686,
+      "first_forward": 3.686010300007183,
+      "subsequent_forward_median": 2.641829250002047,
+      "validation": 653.3654279999901,
+      "phase_wall": 999.5767193000065
+    }
+  ],
+  "identical_reference_mesh_sha256": "7ba2cff1f753c140342801aeafc7084712d39ef2e26267c5cf76d59cd6576857",
+  "tests": {
+    "phase_checks": [
+      {
+        "phase": "10",
+        "fixed_lambda": 0.0012309266893507417,
+        "iterations": 49,
+        "physical_profile_gauss_mean_error_mm": 0.0,
+        "physical_profile_gauss_variance_error_mm2": 0.0,
+        "all_objective_decompositions_match": true,
+        "best_feasible_selected_by_total": true,
+        "RMS_below_100_did_not_short_circuit": true,
+        "exact_outer_thickness_mm": 8.0,
+        "optimizer_stop_reason": "Optimization terminated successfully",
+        "common_mesh_validation_passed": true
+      },
+      {
+        "phase": "30",
+        "fixed_lambda": 0.003692780068052225,
+        "iterations": 52,
+        "physical_profile_gauss_mean_error_mm": 1.7763568394002505e-15,
+        "physical_profile_gauss_variance_error_mm2": 0.0,
+        "all_objective_decompositions_match": true,
+        "best_feasible_selected_by_total": true,
+        "RMS_below_100_did_not_short_circuit": true,
+        "exact_outer_thickness_mm": 8.0,
+        "optimizer_stop_reason": "Optimization terminated successfully",
+        "common_mesh_validation_passed": true
+      }
+    ],
+    "sequential_initialization_verified": true,
+    "same_reference_mesh_for_all_six_evaluations": "7ba2cff1f753c140342801aeafc7084712d39ef2e26267c5cf76d59cd6576857",
+    "all_common_precision_vs_independent_fields": [
+      {
+        "case": "unregularized",
+        "material": "sensors2024",
+        "weighted_RMS_differences": {
+          "Br_T": 9.599064612440332e-11,
+          "Bz_T": 1.0973991358045497e-09,
+          "Bmag_T": 1.0941000574262578e-09,
+          "residual_ppm": 0.00022783746495187615
+        }
+      },
+      {
+        "case": "unregularized",
+        "material": "ma2015",
+        "weighted_RMS_differences": {
+          "Br_T": 1.2241635580112597e-10,
+          "Bz_T": 2.3903282985407996e-10,
+          "Bmag_T": 2.354006942074511e-10,
+          "residual_ppm": 0.00022504920434741633
+        }
+      },
+      {
+        "case": "phase10",
+        "material": "sensors2024",
+        "weighted_RMS_differences": {
+          "Br_T": 2.563212636147251e-10,
+          "Bz_T": 4.750118214295511e-09,
+          "Bmag_T": 4.755610481225918e-09,
+          "residual_ppm": 0.00011167760130447238
+        }
+      },
+      {
+        "case": "phase10",
+        "material": "ma2015",
+        "weighted_RMS_differences": {
+          "Br_T": 2.5379258145172346e-10,
+          "Bz_T": 4.711605498185164e-09,
+          "Bmag_T": 4.717000051046903e-09,
+          "residual_ppm": 0.00011632067440951844
+        }
+      },
+      {
+        "case": "phase30",
+        "material": "sensors2024",
+        "weighted_RMS_differences": {
+          "Br_T": 1.9820769186199315e-10,
+          "Bz_T": 3.5466001536692282e-09,
+          "Bmag_T": 3.550937643947308e-09,
+          "residual_ppm": 0.00010004085626952361
+        }
+      },
+      {
+        "case": "phase30",
+        "material": "ma2015",
+        "weighted_RMS_differences": {
+          "Br_T": 1.9322164393317055e-10,
+          "Bz_T": 3.4237146836159536e-09,
+          "Bmag_T": 3.4279304134132857e-09,
+          "residual_ppm": 0.00010445091568718344
+        }
+      }
+    ],
+    "tests": {
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "combined_adjoint_max_relative_error": 8.289768284362362e-07,
+    "source_preservation": {
+      "original_project": "C:\\dev\\ngsolve_d100_h25_t8_box45_45steel",
+      "available": true,
+      "file_count": 270,
+      "all_file_hashes_unchanged": true,
+      "exact_file_set_unchanged": true
+    },
+    "zero_negative_thickness_failure_policy_tested": true,
+    "manufacturing_CAD_modified": false,
+    "FEMM_or_ClassE_environment_modified": false
+  },
+  "report_generation_s": 7.516744400025345,
+  "note": "Sequential local constrained solutions with distinct starting shapes. Not global optima; percent labels describe calibration at the original shape, not a dynamically maintained objective fraction."
+}

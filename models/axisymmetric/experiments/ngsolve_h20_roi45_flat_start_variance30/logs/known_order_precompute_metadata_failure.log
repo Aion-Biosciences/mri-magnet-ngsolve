@@ -1,0 +1,22 @@
+flat_initial L=4.8 h=0.25 p=6 iter=0 residual=1.000e+00
+flat_initial L=4.8 h=0.25 p=6 iter=1 residual=3.079e-02
+flat_initial L=4.8 h=0.25 p=6 iter=2 residual=1.154e-03
+flat_initial L=4.8 h=0.25 p=6 iter=3 residual=1.822e-04
+flat_initial L=4.8 h=0.25 p=6 iter=4 residual=2.927e-05
+flat_initial L=4.8 h=0.25 p=6 iter=5 residual=1.299e-06
+flat_initial L=4.8 h=0.25 p=6 iter=6 residual=2.770e-09
+flat_initial L=4.8 h=0.25 p=6 iter=7 residual=5.311e-14
+Traceback (most recent call last):
+  File "C:\dev\ngsolve_h20_roi45_flat_start_variance30\precompute_known_orders_d45.py", line 12, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\dev\ngsolve_h20_roi45_flat_start_variance30\precompute_known_orders_d45.py", line 8, in main
+    jobs.append(physical(label,mat,prefix,order=6,L=4.8,name=prefix+'_order6',fixed_tag=label+'_'+prefix+'_fine'))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\ngsolve_h20_roi45_flat_start_variance30\validate_d45.py", line 33, in physical
+    try:r=load(dest/'result.json') if complete(tag) else a.solve(label,L=L,h=h,order=order,tol=tol,tag=tag,steel_law=SteelLaw(mat),sample_sizes=NS)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\ngsolve_h20_roi45_flat_start_variance30\axisym.py", line 142, in solve
+    out={'case':case_name,'L_m':L,'h_factor':h,'order':order,'tol':tol,'ngsolve':ng.__version__,'ne':mesh.ne,'ndof':fes.ndof,'nonlinear':hist,'metrics':results,'axis_probe':axis,'times_s':{'mesh':tmesh,'nonlinear':nonlinear_s,'sampling':time.perf_counter()-sample_t,'wall':time.perf_counter()-t0},'material':{'mu0':MU0,'mur':mur,'Hc_A_m':hc,'Br_T':MU0*mur*hc,'BH_points':len(bh),'interpolation':CURVE_NAME},'boundary':boundary,'kelvin_ri_m':ref['kelvin_ri_m'],'kelvin_ro_m':ref['kelvin_ro_m']}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                         ~~~^^^^^^^^^^^^^^^
+KeyError: 'kelvin_ri_m'

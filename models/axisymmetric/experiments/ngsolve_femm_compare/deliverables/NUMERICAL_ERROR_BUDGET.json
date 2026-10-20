@@ -1,0 +1,68 @@
+{
+  "status": "Empirical working allowance for scalar detrended RMS ppm, not a certified bound",
+  "working_allowance_ppm": 5,
+  "prior_budget": {
+    "status": "empirical numerical working budget, not a rigorous confidence bound or material-data uncertainty",
+    "target_ppm": 100,
+    "working_margin_ppm": 5,
+    "acceptance": "P+5 <=100 only after independent candidate remeshing and domain checks; near-threshold candidates require stronger verification. A native FEMM100ppm pass is a separate claim and is not inferred from harmonic recovery.",
+    "components_ppm": {
+      "NG_spatial_discretization": 1.0,
+      "far_domain": 0.05,
+      "nonlinear_solver": 0.01,
+      "ROI_quadrature": 0.01,
+      "cross_solver_smooth_discrepancy_and_recovery": 3.0,
+      "center_normalization_at_100ppm": 0.1
+    },
+    "basis": {
+      "NG_flat_h1p3_to_fine_metric_ppm": 0.241904,
+      "NG_flat_fine_mesh_change_ppm": 0.000185,
+      "NG_flat_domain_L3_84_to7_68_metric_ppm": 0.004327,
+      "FEMM_H25_harmonic_max_over_windows_degrees_ppm": 2.349712,
+      "FEMM_H40_fine_harmonic_max_ppm": 0.65637,
+      "analytic_recovery_test_bound_ppm": 0.002,
+      "center_error_effect": "A600ppm relative center error changes a100ppm metric by about0.06ppm; center offsets remain separately reported."
+    },
+    "not_covered": [
+      "measurement uncertainty in B-H/Hc/mur",
+      "manufacturing tolerances",
+      "zero-thickness topology change",
+      "global optimality",
+      "native FEMM pointwise readback for the new candidate"
+    ]
+  },
+  "observed_candidate": {
+    "NG_metric_ppm": 82.6959786307681,
+    "native_finest_metric_ppm": 84.44905992063912,
+    "native_minus_NG_metric_ppm": 1.7530812898710195,
+    "native_residual_distribution_difference_ppm": 16.913616296237812,
+    "native_max_minus_NG_max_ppm": 55.32445599532031,
+    "harmonic_metric_ppm": 82.73878359685652,
+    "harmonic_residual_difference_ppm": 0.11881836446588205,
+    "harmonic_sweep": {
+      "max_residual_difference_ppm": 0.38500545298960176,
+      "min_metric_ppm": 82.71228868623047,
+      "max_metric_ppm": 82.88296841145541
+    },
+    "last_native_ROI_refinement_change_ppm": 5.167869785591364,
+    "native_quadrature_n24_minus_n192_ppm": -0.10389085411195254
+  },
+  "interpretation": "5 ppm is consistent with observed finest candidate scalar RMS difference only. It does not bound native pointwise residuals, maximum residual, center or slope errors. Coarser native results exceed5 ppm. No claim that all future designs obey it.",
+  "not_covered": [
+    "BH/Hc/mur measurement uncertainty",
+    "manufacturing uncertainty",
+    "all possible shapes",
+    "pointwise and maximum residual convergence",
+    "rigorous continuum error guarantee"
+  ],
+  "proposed_components_ppm": {
+    "NG_spatial": 1.0,
+    "far_domain": 0.05,
+    "nonlinear": 0.01,
+    "NG_quadrature": 0.01,
+    "native_quadrature": 0.2,
+    "finest_native_scalar_interpolation_plus_cross_solver": 3.0,
+    "center_normalization": 0.1
+  },
+  "strict_native_convergence_status": "Last native mesh step changes scalar RMS by more than5 ppm. A standalone successive-native-mesh <5 ppm criterion has not been met; allowance remains provisional, supported by independent NG and potential-recovery checks."
+}

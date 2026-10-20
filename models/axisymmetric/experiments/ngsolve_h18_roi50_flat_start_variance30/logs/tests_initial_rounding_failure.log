@@ -1,0 +1,32 @@
+......F................................................................. [ 87%]
+..........                                                               [100%]
+================================== FAILURES ===================================
+____________________ test_d50_h18_fixed_ROI_and_refinement ____________________
+
+    def test_d50_h18_fixed_ROI_and_refinement():
+        m=make_model(weights()['30']).base;d=m.data;points=m.mesh(d['r_mm']*.001,d['z_mm']*.001)
+        for shape in m.shapes:assert np.max(abs(np.asarray(shape(points))))==0
+        for r in [.001,.015,.02499,.02549]:assert m.mesh[a.ng.ElementId(a.ng.VOL,m.mesh(r,.018).nr)].mat=='roi'
+        assert m.mesh[a.ng.ElementId(a.ng.VOL,m.mesh(.02551,.018).nr)].mat=='air'
+>       np.testing.assert_array_equal(m.X[:,1],d['z_mm']*.001-.018)
+E       AssertionError: 
+E       Arrays are not equal
+E       
+E       Mismatched elements: 9216 / 9216 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: -0.0014995342558248477 (ACTUAL), -0.0014995342558248442 (DESIRED)
+E        [1]: -0.0014995342558248477 (ACTUAL), -0.0014995342558248442 (DESIRED)
+E        [2]: -0.0014995342558248477 (ACTUAL), -0.0014995342558248442 (DESIRED)
+E        [3]: -0.0014995342558248477 (ACTUAL), -0.0014995342558248442 (DESIRED)
+E        [4]: -0.0014995342558248477 (ACTUAL), -0.0014995342558248442 (DESIRED)
+E       Max absolute difference among violations: 3.46944695e-18
+E       Max relative difference among violations: 1.42102408e-13
+E        ACTUAL: array([-0.0015, -0.0015, -0.0015, ...,  0.0015,  0.0015,  0.0015],
+E             shape=(9216,))
+E        DESIRED: array([-0.0015, -0.0015, -0.0015, ...,  0.0015,  0.0015,  0.0015],
+E             shape=(9216,))
+
+test_d50_h18.py:23: AssertionError
+=========================== short test summary info ===========================
+FAILED test_d50_h18.py::test_d50_h18_fixed_ROI_and_refinement - AssertionError: 
+1 failed, 81 passed in 5.87s

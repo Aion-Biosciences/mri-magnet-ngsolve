@@ -1,0 +1,71 @@
+45# steel provisional material study - D80/H25
+
+Project: C:\dev\ngsolve_femm_compare
+Environment: .venv\Scripts\python.exe, Python 3.11, NGSolve 6.2.2608.
+The existing isolated environment is reused. FEMM and ClassE are not modified.
+
+Materials:
+  sensors2024: Sensors 24(11),3689, Table 2 (17 points).
+    https://www.mdpi.com/1424-8220/24/11/3689
+  ma2015: Journal of Vibroengineering 17(7), Table 3, printed page 3602
+    https://www.extrica.com/article/16015/pdf
+Both are published analysis inputs, not matched purchase-lot measurements.
+Heat treatment and measurement conditions are unknown. They are NOT guaranteed
+uncertainty bounds. No unconditional identity to S45C or AISI1045 is assumed.
+The 29-point generic annealed FEMM material is retained for the old comparison.
+
+Exact source points are retained. The 2024 natural cubic H(B) has a negative
+tangent, so this study uses monotone PCHIP H(B) for both published tables.
+NGSolve automatic differentiation differentiates the same curve in the forward
+Newton tangent and the shape adjoint. Above the final B point, H(B) is C1 with
+its PCHIP endpoint tangent and approaches vacuum differential reluctivity.
+The transition scale 0.05 T is an explicit modeling assumption. Endpoint-linear
+and 0.1 T transition alternatives are evaluated separately on the final shape.
+
+Geometry and objective:
+  80 mm diameter; N40 magnet z=-15 to -5 mm; pole back z=-5 mm.
+  ROI center H=25 mm from the outer front reference z=0.
+  ROI ellipsoid D=10 mm, T=3 mm; fixed physical samples and weights.
+  10 coefficients generate 49 vertices / 48 actual straight segments.
+  Weighted residual RMS after height-linear detrending of |B| is divided by
+  each candidate's actual center |B|. J=(RMS_ppm/100)^2.
+  Gradient <= 1e-10 T/m numerical tolerance; no magnitude penalty or B floor.
+  Physical thickness >=0 mm; zero/roundoff-ambiguous/negative thickness causes
+  fatal whole-run failure. Failed, last-valid and best-valid shapes are saved.
+  The experimental coefficient box is expanded from +/-1 to +/-3 mm and the
+  iteration cap from 6 to 60. This is not a change of physical thickness bound.
+  The 60-iteration run hit its cap. A separate run from the identical candidate,
+  with the same box/physics and maximum 10 iterations, confirmed convergence in
+  one iteration without changing the shape. Both original stop reasons remain.
+
+Fresh reproduction (requires a fresh destination; never overwrites):
+  powershell -File reproduce_45steel.ps1 -Destination C:\dev\ngsolve_45steel_replay
+Use -Python to specify an existing environment with requirements-lock installed.
+The script runs unit tests, baselines, gradient checks, optimization and
+independent remesh verification. Run directories cannot be reused silently.
+
+Individual steps in a fresh project:
+  .venv\Scripts\python.exe -m pytest test_material_law.py test_axisym.py test_shape_safety.py test_optimization_stop.py -q
+  .venv\Scripts\python.exe -u study_45steel.py init
+  .venv\Scripts\python.exe -u study_45steel.py optimize sensors2024_box3_iter60 3 60
+  .venv\Scripts\python.exe -u study_45steel.py optimize sensors2024_box3_confirm_iter10 3 10 material45_study\sensors2024_box3_iter60\result.json
+  .venv\Scripts\python.exe -u validate_45steel.py material45_study\sensors2024_box3_confirm_iter10\result.json
+
+Independent tests regenerate geometry/mesh and compare h, polynomial order,
+outer-air size, nonlinear tolerance and ROI quadrature. They do not merely
+check center field. No equivalence of finite air and Kelvin boundaries is assumed.
+
+Recorded optimization timing includes mesh/setup but excludes Python startup,
+installation, source retrieval, derivative validation, independent remeshing,
+report generation and packaging. All are single runs, not statistical timings.
+The executed-code snapshot under the optimization run records the actual timed
+version. Later code caches the same adjoints between objective and constraint
+callbacks; this avoids duplicate work without changing the equations. Its speed
+has not been separately benchmarked, so do not interpret old timings as a new
+cache benchmark.
+
+Maximum steel B is sampled at seven interior points per element. Near ideal
+sharp corners it is mesh dependent; it is not a certified supremum.
+
+No manufacturing CAD is replaced. No ordering or upload is performed.
+Previous Library IDs and reports remain unchanged.

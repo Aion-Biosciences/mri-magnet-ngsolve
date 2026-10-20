@@ -1,0 +1,1971 @@
+......FFFFFFFFFFFFFFF..........FFFFFFFFFFFFFFF.F.............FFFFFFFFFFF [ 91%]
+FF.F.F.                                                                  [100%]
+================================== FAILURES ===================================
+_ test_all_t8_callbacks_fail_entire_run[objective--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent0')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED', route = 'objective'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__ test_all_t8_callbacks_fail_entire_run[objective--8.1-NEGATIVE_THICKNESS] ___
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent1')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'objective'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[jac--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent2')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED', route = 'jac'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_____ test_all_t8_callbacks_fail_entire_run[jac--8.1-NEGATIVE_THICKNESS] ______
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent3')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'jac'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[thickness_fun--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent4')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'
+route = 'thickness_fun'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[thickness_fun--8.1-NEGATIVE_THICKNESS] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent5')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'thickness_fun'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[thickness_jac--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent6')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'
+route = 'thickness_jac'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[thickness_jac--8.1-NEGATIVE_THICKNESS] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent7')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'thickness_jac'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[gradient_fun--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent8')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'
+route = 'gradient_fun'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[gradient_fun--8.1-NEGATIVE_THICKNESS] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent9')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'gradient_fun'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[gradient_jac--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent10')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'
+route = 'gradient_jac'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[gradient_jac--8.1-NEGATIVE_THICKNESS] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent11')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'gradient_jac'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_all_t8_callbacks_fail_entire_run[callback--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent12')
+bad = -8.0, reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED', route = 'callback'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+___ test_all_t8_callbacks_fail_entire_run[callback--8.1-NEGATIVE_THICKNESS] ___
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_all_t8_callbacks_fail_ent13')
+bad = -8.1, reason = 'NEGATIVE_THICKNESS', route = 'callback'
+
+    @pytest.mark.parametrize('bad,reason',[(-8.,'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(-8.1,'NEGATIVE_THICKNESS')])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_all_t8_callbacks_fail_entire_run(tmp_path,bad,reason,route):
+        model=Fake8();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](np.full(10,bad));pytest.fail('Invalid candidate returned normally')
+>       with pytest.raises(ShapeSafetyError) as err:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+______________ test_t8_constraints_snapshot_and_success_metadata ______________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_t8_constraints_snapshot_a0')
+
+    def test_t8_constraints_snapshot_and_success_metadata(tmp_path):
+        model=Fake8();p=np.full(10,-4.5)
+        def optimizer(fun,x,**kw):
+            assert kw['bounds']==[(-4.5,4.5)]*10
+            t=kw['constraints'][0]['fun'](p);assert t.min()==pytest.approx(3.5) and t[-1]==8
+            fun(p);return SimpleNamespace(x=p,success=True,message='synthetic')
+>       out=run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=40,initial_thickness_mm=8)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_t8_parameterization.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____ test_below_100ppm_does_not_short_circuit_total_objective_convergence _____
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_below_100ppm_does_not_sho0')
+
+    def test_below_100ppm_does_not_short_circuit_total_objective_convergence(tmp_path):
+        base=SmallMagnetic();model=RegularizedModel(base,weights()['10'])
+        initial=np.zeros(10);first=model.solve(initial)
+        assert first['rms_ppm']<100
+>       result=run('adjoint',maxiter=120,initial_p=initial,output_dir=tmp_path/'run',model_factory=lambda:model,
+                   trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[objective--8.0] __
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick0')
+bad = -8.0, route = 'objective'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[objective--8.1] __
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick1')
+bad = -8.1, route = 'objective'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____ test_regularized_invalid_thickness_is_fatal_every_callback[jac--8.0] _____
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick2')
+bad = -8.0, route = 'jac'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____ test_regularized_invalid_thickness_is_fatal_every_callback[jac--8.1] _____
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick3')
+bad = -8.1, route = 'jac'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[thickness_fun--8.0] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick4')
+bad = -8.0, route = 'thickness_fun'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[thickness_fun--8.1] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick5')
+bad = -8.1, route = 'thickness_fun'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[thickness_jac--8.0] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick6')
+bad = -8.0, route = 'thickness_jac'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[thickness_jac--8.1] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick7')
+bad = -8.1, route = 'thickness_jac'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[gradient_fun--8.0] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick8')
+bad = -8.0, route = 'gradient_fun'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[gradient_fun--8.1] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick9')
+bad = -8.1, route = 'gradient_fun'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[gradient_jac--8.0] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick10')
+bad = -8.0, route = 'gradient_jac'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_regularized_invalid_thickness_is_fatal_every_callback[gradient_jac--8.1] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick11')
+bad = -8.1, route = 'gradient_jac'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__ test_regularized_invalid_thickness_is_fatal_every_callback[callback--8.0] __
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick12')
+bad = -8.0, route = 'callback'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__ test_regularized_invalid_thickness_is_fatal_every_callback[callback--8.1] __
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_regularized_invalid_thick13')
+bad = -8.1, route = 'callback'
+
+    @pytest.mark.parametrize('bad',[-8.,-8.1])
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_regularized_invalid_thickness_is_fatal_every_callback(tmp_path,bad,route):
+        model=RegularizedModel(SmallMagnetic(),weights()['10'])
+        def optimizer(fun,p,**kw):
+            fun(p)
+            routes={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],
+                    'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],
+                    'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            routes[route](np.full(10,bad));pytest.fail('Invalid thickness returned normally')
+        with pytest.raises(ShapeSafetyError):
+>           run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer,trust_box=(-4.5,4.5),radius_mm=50,H_mm=25,initial_thickness_mm=8)
+
+test_radial_regularization.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+________________ test_expanded_search_box_and_shared_adjoints _________________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_expanded_search_box_and_s0')
+
+    def test_expanded_search_box_and_shared_adjoints(tmp_path):
+        model=FakeModel();counter=[];original=model.adjoints
+        def counted():counter.append(True);return original()
+        model.adjoints=counted
+        def optimizer(fun,p,**kw):
+            assert kw['bounds']==[(-3.,3.)]*10 and kw['options']['maxiter']==60
+            fun(p);kw['jac'](p);kw['constraints'][1]['jac'](p)
+            assert len(counter)==1
+            return SimpleNamespace(x=p,success=True,message='Synthetic success')
+>       out=run('adjoint',maxiter=60,trust_box=(-3,3),initial_p=np.full(10,2.),output_dir=tmp_path/'expanded',model_factory=lambda:model,optimizer=optimizer)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_fatal_stop_preserves_failed_last_and_best_candidates[bad0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_fatal_stop_preserves_fail0')
+bad = array([-5., -5., -5., -5., -5., -5., -5., -5., -5., -5.])
+reason = 'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'
+
+    @pytest.mark.parametrize('bad,reason',[(np.full(10,-5.),'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(np.full(10,-5.1),'NEGATIVE_THICKNESS')])
+    def test_fatal_stop_preserves_failed_last_and_best_candidates(tmp_path,bad,reason):
+        model=FakeModel();p1=np.full(10,.2);p2=np.full(10,.5);path=tmp_path/'run';continued=[]
+        def optimizer(fun,p,**kw):
+            fun(p1);fun(p2);fun(bad);continued.append(True)
+            return SimpleNamespace(x=p,success=True,message='must not return')
+>       with pytest.raises(ShapeSafetyError) as caught:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_ test_fatal_stop_preserves_failed_last_and_best_candidates[bad1-NEGATIVE_THICKNESS] _
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_fatal_stop_preserves_fail1')
+bad = array([-5.1, -5.1, -5.1, -5.1, -5.1, -5.1, -5.1, -5.1, -5.1, -5.1])
+reason = 'NEGATIVE_THICKNESS'
+
+    @pytest.mark.parametrize('bad,reason',[(np.full(10,-5.),'ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED'),(np.full(10,-5.1),'NEGATIVE_THICKNESS')])
+    def test_fatal_stop_preserves_failed_last_and_best_candidates(tmp_path,bad,reason):
+        model=FakeModel();p1=np.full(10,.2);p2=np.full(10,.5);path=tmp_path/'run';continued=[]
+        def optimizer(fun,p,**kw):
+            fun(p1);fun(p2);fun(bad);continued.append(True)
+            return SimpleNamespace(x=p,success=True,message='must not return')
+>       with pytest.raises(ShapeSafetyError) as caught:run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________ test_every_optimizer_callback_fails_closed[objective] ____________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_0')
+route = 'objective'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_______________ test_every_optimizer_callback_fails_closed[jac] _______________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_1')
+route = 'jac'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_every_optimizer_callback_fails_closed[thickness_fun] __________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_2')
+route = 'thickness_fun'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_every_optimizer_callback_fails_closed[thickness_jac] __________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_3')
+route = 'thickness_jac'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_every_optimizer_callback_fails_closed[gradient_fun] ___________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_4')
+route = 'gradient_fun'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_every_optimizer_callback_fails_closed[gradient_jac] ___________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_5')
+route = 'gradient_jac'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________ test_every_optimizer_callback_fails_closed[callback] _____________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_every_optimizer_callback_6')
+route = 'callback'
+
+    @pytest.mark.parametrize('route',['objective','jac','thickness_fun','thickness_jac','gradient_fun','gradient_jac','callback'])
+    def test_every_optimizer_callback_fails_closed(tmp_path,route):
+        model=FakeModel();bad=np.full(10,-5.)
+        def optimizer(fun,p,**kw):
+            fun(p)
+            actions={'objective':fun,'jac':kw['jac'],'thickness_fun':kw['constraints'][0]['fun'],'thickness_jac':kw['constraints'][0]['jac'],'gradient_fun':kw['constraints'][1]['fun'],'gradient_jac':kw['constraints'][1]['jac'],'callback':kw['callback']}
+            actions[route](bad);pytest.fail('Returned a penalty or continued after invalid candidate')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_fd_probe_failure_stops_without_restore_or_next_probe __________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_fd_probe_failure_stops_wi0')
+
+    def test_fd_probe_failure_stops_without_restore_or_next_probe(tmp_path):
+        model=FakeModel();p=np.zeros(10);p[0]=-4.9975
+        def optimizer(fun,initial,**kw):fun(p);kw['jac'](p);pytest.fail('FD continued')
+        path=tmp_path/'run'
+>       with pytest.raises(ShapeSafetyError):run('fd',output_dir=path,model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+___________ test_swallowed_callback_exception_cannot_become_success ___________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_swallowed_callback_except0')
+
+    def test_swallowed_callback_exception_cannot_become_success(tmp_path):
+        model=FakeModel();path=tmp_path/'run'
+        def optimizer(fun,p,**kw):
+            fun(p)
+            try:fun(np.full(10,-5.))
+            except ShapeSafetyError:pass
+            return SimpleNamespace(x=p,success=True,message='falsely recovered')
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=path,model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________ test_solver_exception_identity_is_preserved_and_saved ____________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_solver_exception_identity0')
+
+    def test_solver_exception_identity_is_preserved_and_saved(tmp_path):
+        model=FakeModel();error=RuntimeError('sentinel nonlinear failure')
+        def failing(p):raise error
+        model.solve=failing
+        def optimizer(fun,p,**kw):fun(p)
+>       with pytest.raises(RuntimeError) as caught:run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_____ test_positive_tiny_candidate_is_not_a_zero_or_clipped_by_lifecycle ______
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_positive_tiny_candidate_i0')
+
+    def test_positive_tiny_candidate_is_not_a_zero_or_clipped_by_lifecycle(tmp_path):
+        model=FakeModel();p=np.full(10,-5+1e-10)
+        def optimizer(fun,initial,**kw):fun(p);return SimpleNamespace(x=p,success=True,message='synthetic success')
+>       out=run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_real_slsqp_wiring_with_positive_synthetic_objective ___________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_real_slsqp_wiring_with_po0')
+
+    def test_real_slsqp_wiring_with_positive_synthetic_objective(tmp_path):
+        # Exercise scipy's real constraint/Jacobian callbacks without a PDE solve.
+>       out=run('adjoint',maxiter=2,output_dir=tmp_path/'run',model_factory=FakeModel)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_____________ test_best_valid_and_best_feasible_are_not_conflated _____________
+
+tmp_path = WindowsPath('C:/Users/shiro/AppData/Local/Temp/pytest-of-shiro/pytest-1311/test_best_valid_and_best_feasi0')
+
+    def test_best_valid_and_best_feasible_are_not_conflated(tmp_path):
+        model=FakeModel();original=model.solve
+        def solve(p):
+            met=original(p);met['gradient_T_m']=1. if np.all(p==0) else -1.;return met
+        model.solve=solve
+        def optimizer(fun,p,**kw):fun(np.full(10,.2));fun(np.zeros(10));fun(np.full(10,-5.))
+>       with pytest.raises(ShapeSafetyError):run('adjoint',output_dir=tmp_path/'run',model_factory=lambda:model,optimizer=optimizer)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_optimization_stop.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+optimize_small.py:24: in run
+    validation=json.loads((Path(validation_path) if validation_path is not None else DEST/'taylor_validation.json').read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/dev/ngsolve_h40_roi25_flat_start_variance30/adjoint/taylor_validation.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h40_roi25_flat_start_variance30\\adjoint\\taylor_validation.json'
+
+C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[objective--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[objective--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[jac--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[jac--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[thickness_fun--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[thickness_fun--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[thickness_jac--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[thickness_jac--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[gradient_fun--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[gradient_fun--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[gradient_jac--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[gradient_jac--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[callback--8.0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_t8_parameterization.py::test_all_t8_callbacks_fail_entire_run[callback--8.1-NEGATIVE_THICKNESS]
+FAILED test_t8_parameterization.py::test_t8_constraints_snapshot_and_success_metadata
+FAILED test_radial_regularization.py::test_below_100ppm_does_not_short_circuit_total_objective_convergence
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[objective--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[objective--8.1]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[jac--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[jac--8.1]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[thickness_fun--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[thickness_fun--8.1]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[thickness_jac--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[thickness_jac--8.1]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[gradient_fun--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[gradient_fun--8.1]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[gradient_jac--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[gradient_jac--8.1]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[callback--8.0]
+FAILED test_radial_regularization.py::test_regularized_invalid_thickness_is_fatal_every_callback[callback--8.1]
+FAILED test_optimization_stop.py::test_expanded_search_box_and_shared_adjoints
+FAILED test_optimization_stop.py::test_fatal_stop_preserves_failed_last_and_best_candidates[bad0-ZERO_THICKNESS_TOPOLOGY_UNSUPPORTED]
+FAILED test_optimization_stop.py::test_fatal_stop_preserves_failed_last_and_best_candidates[bad1-NEGATIVE_THICKNESS]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[objective]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[jac]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[thickness_fun]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[thickness_jac]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[gradient_fun]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[gradient_jac]
+FAILED test_optimization_stop.py::test_every_optimizer_callback_fails_closed[callback]
+FAILED test_optimization_stop.py::test_fd_probe_failure_stops_without_restore_or_next_probe
+FAILED test_optimization_stop.py::test_swallowed_callback_exception_cannot_become_success
+FAILED test_optimization_stop.py::test_solver_exception_identity_is_preserved_and_saved
+FAILED test_optimization_stop.py::test_positive_tiny_candidate_is_not_a_zero_or_clipped_by_lifecycle
+FAILED test_optimization_stop.py::test_real_slsqp_wiring_with_positive_synthetic_objective
+FAILED test_optimization_stop.py::test_best_valid_and_best_feasible_are_not_conflated
+46 failed, 33 passed in 4.29s

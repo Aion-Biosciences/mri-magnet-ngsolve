@@ -1,0 +1,25 @@
+import json
+import numpy as np
+import pytest
+import axisym as a
+from run_h40 import CASE
+from run_regularized import weights,make_model,shape_metrics
+@pytest.mark.parametrize('n',[24,96,192])
+def test_h40_d25_quadrature(n):
+    d=np.genfromtxt(a.BASE/'inputs'/CASE/f'femm_{n}.csv',names=True,delimiter=',');r=d['r_mm'];z=d['z_mm']-40;w=d['weight_mm3'];v=w.sum();w=w/v
+    assert len(w)==n*n and np.all(w>0) and 12.3<r.max()<12.5 and abs(z).max()<1.5
+    assert np.max((r/12.5)**2+(z/1.5)**2)<1
+    assert v==pytest.approx(312.5*np.pi,rel=1e-13)
+    assert w@r**2==pytest.approx(62.5,rel=1e-13) and w@z**2==pytest.approx(.45,rel=1e-13) and abs(w@z)<1e-14
+def test_fixed_lambda_exact_flat():
+    c=json.loads((a.BASE/'study/conditions.json').read_text());assert c['H_mm']==40 and c['ROI_D_mm']==25
+    assert weights()['30']==c['fixed_lambda']==.003692780068052225 and not c['lambda_recalibrated']
+    np.testing.assert_array_equal(c['initial_p_mm'],np.zeros(10));s=shape_metrics(np.zeros(10));assert s['J_t']==0 and s['min_thickness_mm']==s['max_thickness_mm']==8
+def test_h40_fixed_ROI_and_refinement():
+    m=make_model(weights()['30']).base;d=m.data;points=m.mesh(d['r_mm']*.001,d['z_mm']*.001)
+    for s in m.shapes:assert np.max(abs(np.asarray(s(points))))==0
+    for r in [.001,.0079,.01249,.01299]:
+        mp=m.mesh(r,.040);assert m.mesh[a.ng.ElementId(a.ng.VOL,mp.nr)].mat=='roi'
+    mp=m.mesh(.01301,.040);assert m.mesh[a.ng.ElementId(a.ng.VOL,mp.nr)].mat=='air'
+    np.testing.assert_array_equal(m.X[:,1],d['z_mm']*.001-.040)
+    assert m.H_mm==40 and (1-4.5*abs(m.det_basis).sum(axis=-1)).min()>.2

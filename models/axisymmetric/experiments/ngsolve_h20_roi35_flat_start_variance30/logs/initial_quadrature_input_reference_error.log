@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "C:\dev\ngsolve_h20_roi35_flat_start_variance30\preflight_h20.py", line 21, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\dev\ngsolve_h20_roi35_flat_start_variance30\preflight_h20.py", line 9, in main
+    start=time.perf_counter();m=Model(case_name=CASE,L=4.8,h=1,order=3,n=24,tol=1e-11,steel_law=SteelLaw('sensors2024'));base=m.solve(np.zeros(10),zero=True);rows=[]
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\ngsolve_h20_roi35_flat_start_variance30\shape_adjoint.py", line 36, in __init__
+    ts=time.perf_counter();self.steel_law=steel_law;self.n=n;self.case=a.BASE/'inputs'/case_name;self.mesh,self.ref=a.geometry(self.case,L,h,order=order);self.h=h;self.order=order;self.L=L;self.tol=tol
+                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\ngsolve_h20_roi35_flat_start_variance30\axisym.py", line 45, in geometry
+    ref=json.loads((case/'reference.json').read_text());R=ref['radius_mm']*.001;H=ref['H_mm']*.001
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\dev\\ngsolve_h20_roi35_flat_start_variance30\\inputs\\D100_H20_T8_ROI25_flat\\reference.json'
