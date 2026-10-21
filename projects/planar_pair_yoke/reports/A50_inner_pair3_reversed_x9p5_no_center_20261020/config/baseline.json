@@ -1,0 +1,166 @@
+{
+  "geometry_mm": {
+    "A": 50,
+    "B": 10,
+    "C": 10,
+    "D": 5,
+    "physical_depth_y": 50,
+    "yoke_x": [
+      -25,
+      25
+    ],
+    "yoke_z": [
+      -5,
+      0
+    ],
+    "left_x": [
+      -25,
+      -15
+    ],
+    "right_x": [
+      15,
+      25
+    ],
+    "magnets_z": [
+      0,
+      10
+    ],
+    "inner_left_x": [
+      -11,
+      -8
+    ],
+    "inner_right_x": [
+      8,
+      11
+    ],
+    "inner_magnets_z": [
+      0,
+      3
+    ],
+    "former_center_region_air": {
+      "x_mm": [
+        -2.5,
+        2.5
+      ],
+      "z_mm": [
+        0,
+        5
+      ]
+    },
+    "main_inner_air_gaps": [
+      {
+        "x_mm": [
+          -15,
+          -11
+        ],
+        "z_mm": [
+          0,
+          3
+        ]
+      },
+      {
+        "x_mm": [
+          11,
+          15
+        ],
+        "z_mm": [
+          0,
+          3
+        ]
+      }
+    ],
+    "inner_size_mm": [
+      3,
+      3
+    ],
+    "inner_horizontal_centers_mm": [
+      -9.5,
+      9.5
+    ]
+  },
+  "coordinates": "x horizontal, z up, y out of x-z plane; all solver coordinates in metres",
+  "magnetization": {
+    "left": "+z",
+    "inner_left": "-z",
+    "right": "-z",
+    "inner_right": "+z"
+  },
+  "reference_point_mm": [
+    0,
+    8
+  ],
+  "ROI": {
+    "width_mm": 8,
+    "thickness_mm": 0.5,
+    "center": "own smooth upper-air centerline maximum, if one exists",
+    "ppm_normalization": "own Bpeak",
+    "RMS_normalization": "ROI uniform-area mean"
+  },
+  "unresolved": [
+    "Carbon steel grade/heat treatment/lot",
+    "Magnet lot and temperature",
+    "Finite-depth 3D effects"
+  ],
+  "source_image": {
+    "library_file_id": "libfile_2b970415929481919501b5d103084145",
+    "parent_visually_confirmed": true,
+    "local_original_image_materialized": false,
+    "geometry_basis": "Explicit human-authorized coordinates in current delegation.",
+    "latest_revision": "Preserve horizontal centers +/-9.5 and yoke contact; shrink inner pair to 3x3 and reverse both magnetizations."
+  },
+  "steel": {
+    "selected": "ma2015",
+    "description": "Provisional published 45# curve, NOT identification of user's carbon steel",
+    "other_available": "sensors2024 (not solved)",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969,
+    "source": "Existing frozen initial_model.fem N40 block; Br computed as mu0*mur*Hc, not intrinsic coercivity"
+  },
+  "formulation": "Planar 2D Ay, Bx=-dAy/dz; Bz=dAy/dx; no 2*pi*r; per-unit-depth energy",
+  "numerics": {
+    "order": 3,
+    "nonlinear_relative_residual": 1e-09,
+    "max_iterations": 55,
+    "near_air_maxh_mm": 1.2,
+    "steel_maxh_mm": 0.65,
+    "magnet_maxh_mm": 0.8,
+    "interface_maxh_mm": 0.45,
+    "baseline_L_mm": 160,
+    "refined_h_factor": 0.65,
+    "expanded_L_mm": 240,
+    "air_boundary": "Ay=0 on outer square; finite truncation, not open boundary",
+    "threads": 1,
+    "priority": "BELOW_NORMAL"
+  },
+  "comparison": {
+    "nucleus": "1H assumed",
+    "gamma_Hz_T": 42577478.92,
+    "half_band_Hz": 5000,
+    "initial_window_mm": [
+      -40,
+      40,
+      -10,
+      40
+    ],
+    "physical_solids_excluded": true,
+    "extra_clearance_mm": 0,
+    "each_model_own_Bpeak": true,
+    "previous_models_reused": 1,
+    "main_reference": "Previous 5x5 pair at horizontal centers +/-9.5, left +z/right -z; no central magnet.",
+    "interpretation": "Joint size reduction and magnetization reversal; not an isolated magnetization effect."
+  },
+  "scope": "Fixed A50, inner pair 3x3 at x centers +/-9.5 on yoke, left -z/right +z. No center, sweep, optimization or 3D.",
+  "no_smooth_maximum_policy": "Report no peak; ROI and peak-tuned area not applicable. Never substitute boundary endpoint.",
+  "assumptions": [
+    "Current position means horizontal centers +/-9.5 mm and z=0 yoke contact; this interpretation was disclosed by the parent.",
+    "Both size and magnetization change together; no single-factor causal attribution."
+  ],
+  "reference_roots": {
+    "previous": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A50_inner_pair5_shift3_no_center_20261020"
+  }
+}

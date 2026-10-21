@@ -1,0 +1,132 @@
+{
+  "geometry_mm": {
+    "A": 50,
+    "B": 10,
+    "C": 10,
+    "D": 5,
+    "physical_depth_y": 50,
+    "yoke_x": [
+      -25,
+      25
+    ],
+    "yoke_z": [
+      -5,
+      0
+    ],
+    "left_x": [
+      -25,
+      -15
+    ],
+    "right_x": [
+      15,
+      25
+    ],
+    "magnets_z": [
+      0,
+      10
+    ],
+    "center_magnet_x": [
+      -2.5,
+      2.5
+    ],
+    "center_magnet_z": [
+      0,
+      5
+    ],
+    "inner_left_x": [
+      -15,
+      -10
+    ],
+    "inner_right_x": [
+      10,
+      15
+    ],
+    "inner_magnets_z": [
+      0,
+      5
+    ]
+  },
+  "coordinates": "x horizontal, z up, y out of x-z plane; all solver coordinates in metres",
+  "magnetization": {
+    "left": "+z",
+    "inner_left": "+z",
+    "right": "-z",
+    "inner_right": "-z",
+    "center": "-x"
+  },
+  "reference_point_mm": [
+    0,
+    8
+  ],
+  "ROI": {
+    "width_mm": 8,
+    "thickness_mm": 0.5,
+    "center": "own smooth upper-air centerline maximum, if one exists",
+    "ppm_normalization": "own Bpeak",
+    "RMS_normalization": "ROI uniform-area mean"
+  },
+  "unresolved": [
+    "ROI position/shape/thickness",
+    "H reference",
+    "carbon steel grade and heat treatment",
+    "magnet lot and temperature",
+    "A sweep endpoints"
+  ],
+  "source_image": {
+    "library_file_id": "libfile_2b970415929481919501b5d103084145",
+    "parent_visually_confirmed": true,
+    "local_original_image_materialized": false,
+    "geometry_basis": "Exact coordinates in delegation. Latest human correction: central magnet points left (-x)."
+  },
+  "steel": {
+    "selected": "ma2015",
+    "description": "Provisional published 45# curve, NOT identification of user's carbon steel",
+    "other_available": "sensors2024 (not solved)",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969,
+    "source": "Existing frozen initial_model.fem N40 block; Br computed as mu0*mur*Hc, not intrinsic coercivity"
+  },
+  "formulation": "Planar 2D Ay, Bx=-dAy/dz; Bz=dAy/dx; no 2*pi*r; per-unit-depth energy",
+  "numerics": {
+    "order": 3,
+    "nonlinear_relative_residual": 1e-09,
+    "max_iterations": 55,
+    "near_air_maxh_mm": 1.2,
+    "steel_maxh_mm": 0.65,
+    "magnet_maxh_mm": 0.8,
+    "interface_maxh_mm": 0.45,
+    "baseline_L_mm": 160,
+    "refined_h_factor": 0.65,
+    "expanded_L_mm": 240,
+    "air_boundary": "Ay=0 on outer square; finite truncation, not open boundary",
+    "threads": 1,
+    "priority": "BELOW_NORMAL"
+  },
+  "comparison": {
+    "nucleus": "1H assumed",
+    "gamma_Hz_T": 42577478.92,
+    "half_band_Hz": 5000,
+    "initial_window_mm": [
+      -40,
+      40,
+      -10,
+      40
+    ],
+    "physical_solids_excluded": true,
+    "extra_clearance_mm": 0,
+    "each_model_own_Bpeak": true,
+    "previous_models_reused": 8,
+    "main_reference": "A50 central 5x5 -x contact without inner magnets (mx5)"
+  },
+  "scope": "One fixed A50, central 5x5 M=-x, two assumed inner 5x5 magnets +z/-z; all yoke contact. No optimization/sweep/3D.",
+  "no_smooth_maximum_policy": "Report no peak; ROI and peak-tuned area not applicable. Never substitute boundary endpoint.",
+  "assumptions": [
+    "Both inner magnets are assumed 5x5 mm from the attachment drawing; dimension not explicitly annotated. Parent asked user to correct if needed."
+  ],
+  "reference_root": "C:\\dev\\ngsolve-magnet-design\\projects\\planar_pair_yoke\\runs\\center_magnet_5x5_mx_contact_20261020"
+}

@@ -1,6 +1,12 @@
 # NGSolve 磁極設計リポジトリ
 
-軸対称の永久磁石・磁極設計に関するコード、条件、材料曲線、計算結果と検証記録を集約した **Deer 上のローカル Git リポジトリ**です。作成先は `C:\dev\ngsolve-magnet-design`。リモートは設定していません。
+NGSolveによる磁石・磁極設計のコード、条件、材料曲線、軽量レポートと検証記録を管理します。ローカルは `C:\dev\ngsolve-magnet-design`、GitHubの非公開リポジトリは [Aion-Biosciences/mri-magnet-ngsolve](https://github.com/Aion-Biosciences/mri-magnet-ngsolve) です。
+
+- [日々のGit操作（初心者向け）](docs/GIT_WORKFLOW.md)
+- [平面2Dの最新コード・図・結果索引](projects/planar_pair_yoke/GIT_README.md)
+- [今回のGit移行範囲と検査](docs/GIT_PUBLICATION_20261021.md)
+
+軸対称と平面2Dは別モデルとして保管し、既存履歴を維持します。
 
 既存のモデルの表示名は、指定どおり **「NGsolve軸対象磁極最適化プロジェクト」** です。物理的な分類は軸対称（r-z）モデルで、`models/axisymmetric/` に独立させました。同じ定式化の寸法・ROI違いはその中の実験として保持し、新しい平面2D・3Dの定式化は別モデルとして追加できます。
 
@@ -26,7 +32,7 @@ ngsolve-magnet-design/
     planar2d/        別定式化の案内。実装先は下記の別タスク領域
     3d/              将来の別定式化。説明のみ、未実装
   projects/
-    planar_pair_yoke/ 別タスク専用の平面2Dモデル作業場所（今回の編集対象外）
+    planar_pair_yoke/ 平面2D。snapshots/reports/catalogを追跡、元の生データはローカル保持
   tools/             新規実験の準備・実行、ハッシュ確認、時間集計
   environment/       Python/NGSolve情報と固定依存版
   catalog/           実験索引、全ファイルSHA-256、共通コードの版別対応
@@ -54,7 +60,7 @@ $py = 'C:\dev\ngsolve_femm_compare\.venv\Scripts\python.exe'
 
 ソース、条件、材料表、小さい集計・ログをGitで管理します。大きいCSV、メッシュ、解、NPZ、画像、HTML、ZIP等は同じリポジトリフォルダ内に保管し、Gitには内容のSHA-256と場所を記録します。`catalog/tracking_policy.json` が初回分類規則、`.gitignore` が対象一覧です。
 
-**Gitだけをコピーしても大きい結果データは復元されません。** バックアップ時は `models/axisymmetric/experiments/` の無視対象も含むフォルダ全体を保存してください。Git LFS、クラウド保管、リモート公開は今回設定していません。
+**Gitだけをコピーしても大きい結果データは復元されません。** バックアップ時は `models/axisymmetric/experiments/` の無視対象も含むフォルダ全体を保存してください。GitHubにはコード・条件・選択した軽量レポートを保存します。Git LFSと生データのクラウド保管は設定していません。
 
 ```powershell
 & $py -B tools\verify_repository.py
@@ -65,4 +71,4 @@ git status --short
 
 元のコード・物理条件・結果の変更はありません。FEMM、ClassE、CAD、KiCadの別プロジェクトにも書き込みません。
 
-`C:\dev\ngsolve-magnet-design\projects\planar_pair_yoke` は、新しい平面2Dモデルの単発解析を担当する別タスク専用です。この整理作業からは内部を作成・変更・コミットしません。軸対称の条件違いとは分離します。
+`projects/planar_pair_yoke` は別定式化の平面2Dモデルです。2026-10-21の明示承認に基づき、原本を維持して最新コード・条件・軽量レポートと索引を追加しました。過去のREADMEや移行記録の「未公開」は当時の状態です。今回の移行では再計算していません。

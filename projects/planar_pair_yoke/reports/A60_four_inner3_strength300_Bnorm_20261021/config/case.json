@@ -1,0 +1,158 @@
+{
+  "status": "four_magnet_strength_0_to_3p00_continuation",
+  "formulation": "planar_2D_Ay_infinite_depth",
+  "physical_depth_mm": 60.0,
+  "geometry_mm": {
+    "A": 60.0,
+    "yoke": [
+      -30.0,
+      -5.0,
+      30.0,
+      0.0
+    ],
+    "main_left": [
+      -30.0,
+      0.0,
+      -20.0,
+      10.0
+    ],
+    "main_right": [
+      20.0,
+      0.0,
+      30.0,
+      10.0
+    ],
+    "inner_count": 4,
+    "inner_size": 3.0,
+    "inner_center_z": 5.0,
+    "include_main_magnet_gaps": true,
+    "inner_neighbor_gap_mm_if_excluding_main": null,
+    "inner_centers_x_mm": [
+      -14.333333333333334,
+      -7.166666666666667,
+      7.166666666666667,
+      14.333333333333334
+    ],
+    "removed_center_region_mm": [
+      -1.5,
+      3.5,
+      1.5,
+      6.5
+    ],
+    "redistribute_after_removal": false,
+    "initial_five_magnet_gap_mm": 4.166666666666667
+  },
+  "angles": {
+    "mode": "magnetization_only",
+    "allowed_modes": [
+      "magnetization_only"
+    ],
+    "initial_deg_left_to_right": [
+      -71.40719190443173,
+      29.965336783489697,
+      -30.580577198346816,
+      71.41603208360524
+    ],
+    "convention": "0 degrees is +x; positive rotation is from +x toward +z",
+    "independent_variables": 4,
+    "symmetry_constraint": null,
+    "equal_gap_constraint_after_rotation": false,
+    "shape_angles_deg_initial": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "magnetization_angles_deg_initial": [
+      -71.40719190443173,
+      29.965336783489697,
+      -30.580577198346816,
+      71.41603208360524
+    ],
+    "stages": {
+      "stage1": {
+        "shape": "zeros(4)",
+        "magnetization": "theta[4]",
+        "nonlinear_resolve_required": true
+      },
+      "stage2": {
+        "authorized": false
+      }
+    },
+    "stage_transition_note": "Same theta may give a different objective after rotating the square bodies; retain and compare the original all-zero initial condition."
+  },
+  "ROI": {
+    "shape": "ellipse",
+    "allowed_shapes": [
+      "ellipse",
+      "rectangle"
+    ],
+    "center_mm": [
+      0.0,
+      18.0
+    ],
+    "width_mm": 5.0,
+    "thickness_mm": 2.0,
+    "weighting": "uniform physical area",
+    "field_quantity": "|B|",
+    "normalization": "ROI area mean",
+    "remove_linear_trend": false,
+    "optimize_equivalent_objective": "variance(|B|) / mean(|B|)^2"
+  },
+  "steel": {
+    "selected": "ma2015",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05,
+    "provenance": "Unchanged provisional published 45# steel input; not a measured material identification"
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969.0,
+    "main_left_direction_xz": [
+      0.0,
+      1.0
+    ],
+    "main_right_direction_xz": [
+      0.0,
+      -1.0
+    ]
+  },
+  "numerics": {
+    "order": 3,
+    "nonlinear_relative_residual": 2e-14,
+    "max_iterations": 55,
+    "linear_inverse": "sparsecholesky",
+    "baseline_L_mm": 960,
+    "refined_h_factor": 0.65,
+    "expanded_L_mm": 1920,
+    "threads": 1,
+    "priority": "BELOW_NORMAL"
+  },
+  "execution": {
+    "stage1_authorized": true,
+    "stage2_authorized": false,
+    "optimization_authorized": true,
+    "initial_solve_released": true
+  },
+  "image_basis": "Geometry was visually confirmed by the parent; this preparation uses its explicit coordinates.",
+  "strengths": {
+    "inner_initial": [
+      2.599999008740295,
+      0.7623725794652798,
+      0.7645490632356661,
+      2.6
+    ],
+    "inner_bounds": [
+      0.0,
+      3.0
+    ],
+    "main_fixed": [
+      1.0,
+      1.0
+    ],
+    "mur_fixed": 1.05,
+    "interpretation": "Nonnegative absolute base-N40 Br/Hc multiplier; reversal represented by the independent magnetic angle",
+    "zero_strength_material": "Keep magnet domain and mur=1.05; only the remanence/coercive source becomes zero"
+  }
+}
