@@ -1,0 +1,175 @@
+{
+  "status": "angle_height8_preparation",
+  "formulation": "planar_2D_Ay_infinite_depth",
+  "physical_depth_mm": 60.0,
+  "geometry_mm": {
+    "A": 60.0,
+    "yoke": [
+      -30.0,
+      -5.0,
+      30.0,
+      0.0
+    ],
+    "main_left": [
+      -30.0,
+      0.0,
+      -20.0,
+      10.0
+    ],
+    "main_right": [
+      20.0,
+      0.0,
+      30.0,
+      10.0
+    ],
+    "inner_count": 4,
+    "inner_centers_x_mm": [
+      -15.333333333333334,
+      -7.166666666666667,
+      7.166666666666667,
+      15.333333333333334
+    ],
+    "redistribute_after_removal": false,
+    "position_update": "Four independent center heights in [3,7] mm. Horizontal centers fixed; no stage1 strength variables.",
+    "inner_sizes_mm": [
+      5.0,
+      3.0,
+      3.0,
+      5.0
+    ],
+    "initial_centers_z_mm": [
+      5.0,
+      5.0,
+      5.0,
+      5.0
+    ],
+    "height_bounds_mm": [
+      3.0,
+      7.0
+    ]
+  },
+  "angles": {
+    "mode": "body_and_magnetization",
+    "allowed_modes": [
+      "body_and_magnetization"
+    ],
+    "initial_deg_left_to_right": [
+      -105.80574401529391,
+      58.305616500273345,
+      -58.307924537241306,
+      105.80342122180411
+    ],
+    "convention": "0 degrees is +x; positive rotation is from +x toward +z",
+    "independent_variables": 4,
+    "symmetry_constraint": null,
+    "equal_gap_constraint_after_rotation": false,
+    "shape_angles_deg_initial": [
+      -105.80574401529391,
+      58.305616500273345,
+      -58.307924537241306,
+      105.80342122180411
+    ],
+    "magnetization_angles_deg_initial": [
+      -105.80574401529391,
+      58.305616500273345,
+      -58.307924537241306,
+      105.80342122180411
+    ],
+    "stages": {
+      "stage2": {
+        "shape": "theta[4]",
+        "magnetization": "theta[4]",
+        "initial_evaluation_authorized": true,
+        "optimization_authorized": true
+      }
+    },
+    "stage_transition_note": "Four coupled body/magnetization angles plus four independent physical heights; all source coefficients 1."
+  },
+  "ROI": {
+    "shape": "ellipse",
+    "allowed_shapes": [
+      "ellipse",
+      "rectangle"
+    ],
+    "center_mm": [
+      0.0,
+      18.0
+    ],
+    "width_mm": 10.0,
+    "thickness_mm": 2.0,
+    "weighting": "uniform physical area",
+    "field_quantity": "|B|",
+    "normalization": "ROI area mean",
+    "remove_linear_trend": false,
+    "optimize_equivalent_objective": "variance(|B|) / mean(|B|)^2"
+  },
+  "steel": {
+    "selected": "ma2015",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05,
+    "provenance": "Unchanged provisional published 45# steel input; not a measured material identification"
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969.0,
+    "main_left_direction_xz": [
+      0.0,
+      1.0
+    ],
+    "main_right_direction_xz": [
+      0.0,
+      -1.0
+    ]
+  },
+  "numerics": {
+    "order": 3,
+    "nonlinear_relative_residual": 2e-14,
+    "max_iterations": 55,
+    "linear_inverse": "sparsecholesky",
+    "baseline_L_mm": 960,
+    "refined_h_factor": 0.65,
+    "expanded_L_mm": 1920,
+    "threads": 1,
+    "priority": "BELOW_NORMAL"
+  },
+  "execution": {
+    "stage2_preparation_authorized": true,
+    "initial_solve_released": true,
+    "optimization_authorized": true,
+    "optimizer_accepted_iterations": 0
+  },
+  "image_basis": "Geometry was visually confirmed by the parent; this preparation uses its explicit coordinates.",
+  "strengths": {
+    "inner_fixed": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "main_fixed": [
+      1.0,
+      1.0
+    ],
+    "mur_fixed": 1.05,
+    "optimization_variables": false,
+    "interpretation": "All magnets use the same base N40 Hc/Br; size and angle define sources."
+  },
+  "created_utc": "2026-10-22T05:42:52.186158+00:00",
+  "source_run": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_stage2_shape_adjoint_outer_in1_ROI10x2_opt30_20261021",
+  "design": {
+    "variables": 8,
+    "angle_count": 4,
+    "height_count": 4,
+    "height_bounds_mm": [
+      3.0,
+      7.0
+    ],
+    "yoke_clearance_mm": 0.02,
+    "clearance_reason": "20 micrometres avoids exact contact/zero air gap in a separate-domain conforming FEM; numerical clearance, not a manufacturing requirement. Only angle-dependent bottom clearance is constrained.",
+    "smooth_abs_delta": 1e-06,
+    "smooth_max_eta_mm": 1e-06,
+    "angle_scale_rad": 0.06981317007977318,
+    "height_parameterization": "z = ell(theta) + (7-ell(theta))*u; u in [0,1]; ell is smooth conservative max(3, square half-height + .02 mm)."
+  }
+}

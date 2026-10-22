@@ -1,0 +1,139 @@
+{
+  "passed": true,
+  "exact_geometry_is_piecewise_smooth": true,
+  "exact_one_sided": [
+    {
+      "step_rad": 0.001,
+      "right": -2.559477643444552,
+      "left": -3.5337655498608456
+    },
+    {
+      "step_rad": 0.0001,
+      "right": -2.5633836563088153,
+      "left": -3.5353571234963965
+    },
+    {
+      "step_rad": 1e-05,
+      "right": -2.5637747199880323,
+      "left": -3.5355162282257875
+    },
+    {
+      "step_rad": 1e-06,
+      "right": -2.5638138367867214,
+      "left": -3.5355321301722142
+    }
+  ],
+  "smoothed_derivative_mm_per_rad": -2.342579259004599,
+  "smoothed_rows": [
+    {
+      "step_rad": 0.001,
+      "right": -2.505109626397939,
+      "left": -3.5781690080201045,
+      "central": -3.0416393172090217,
+      "Taylor_plus": 0.00016253036739333985,
+      "Taylor_minus": 0.0012355897490155055
+    },
+    {
+      "step_rad": 0.0001,
+      "right": -2.0174072309142588,
+      "left": -3.953471656741314,
+      "central": -2.9854394438277865,
+      "Taylor_plus": 3.2517202809034026e-05,
+      "Taylor_minus": 0.00016108923977367151
+    },
+    {
+      "step_rad": 1e-05,
+      "right": -1.2408686384191014,
+      "left": -3.6126260861024657,
+      "central": -2.426747362260784,
+      "Taylor_plus": 1.1017106205854976e-05,
+      "Taylor_minus": 1.2700468270978671e-05
+    },
+    {
+      "step_rad": 1e-06,
+      "right": -2.1721793279638746,
+      "left": -2.5153096050445356,
+      "central": -2.343744466504205,
+      "Taylor_plus": 1.7039993104072403e-07,
+      "Taylor_minus": 1.72730346039937e-07
+    },
+    {
+      "step_rad": 1e-07,
+      "right": -2.325335461961231,
+      "left": -2.359846469346394,
+      "central": -2.3425909656538124,
+      "Taylor_plus": 1.7243797043367687e-09,
+      "Taylor_minus": 1.7267210341795197e-09
+    },
+    {
+      "step_rad": 3e-08,
+      "right": -2.3374033671548964,
+      "left": -2.3477572182647086,
+      "central": -2.3425802927098025,
+      "Taylor_plus": 1.5527675549107813e-10,
+      "Taylor_minus": 1.5533877780328907e-10
+    },
+    {
+      "step_rad": 1e-08,
+      "right": -2.3408537330738,
+      "left": -2.3443050167770707,
+      "central": -2.3425793749254353,
+      "Taylor_plus": 1.7255259307991018e-11,
+      "Taylor_minus": 1.725757772471645e-11
+    }
+  ],
+  "Taylor_orders": [
+    0.698821337363562,
+    0.47004564361169276,
+    1.8105981214128786,
+    1.9948365120378748,
+    1.9995581464848782,
+    1.9998793771978216
+  ],
+  "one_sided_gap_order": 1.0000000000000002,
+  "one_sided_Richardson_limits": {
+    "right": -2.342578916033252,
+    "left": -2.342578916033252
+  },
+  "smoothing": {
+    "variables": 12,
+    "angle_count": 4,
+    "height_count": 4,
+    "height_bounds_mm": [
+      3.0,
+      7.0
+    ],
+    "yoke_clearance_mm": 0.02,
+    "clearance_reason": "20 micrometres positive numerical gap for conforming air meshes, not a manufacturing allowance.",
+    "smooth_abs_delta": 1e-06,
+    "smooth_max_eta_mm": 1e-06,
+    "angle_scale_rad": 0.06981317007977318,
+    "height_parameterization": "z = ell(theta) + (7-ell(theta))*u; u in [0,1]; ell is smooth conservative max(3, square half-height + .02 mm).",
+    "horizontal_count": 4,
+    "clearance_mm": 0.02,
+    "smooth_support_delta": 1e-05,
+    "smooth_normal_delta": 1e-05,
+    "smooth_min_eta_mm": 0.0001,
+    "horizontal_parameterization": "Angle-dependent main clearance and smooth separating-support certificates for adjacent pairs; exact polygon distance gate before FEM.",
+    "horizontal_smooth_eta_mm": 0.0001
+  },
+  "extra_conservatism_at_probe_mm": 0.00013162874610017639,
+  "boundary_tests": [
+    {
+      "dx_from_exact_boundary_mm": -0.0001,
+      "accepted": false,
+      "clearance_or_error": "Invalid geometry: mag_inner_0/mag_inner_1 distance 0.0199292893219 mm below 0.02"
+    },
+    {
+      "dx_from_exact_boundary_mm": 0,
+      "accepted": true,
+      "clearance_or_error": 0.01999999999999946
+    },
+    {
+      "dx_from_exact_boundary_mm": 0.0001,
+      "accepted": true,
+      "clearance_or_error": 0.02007071067811795
+    }
+  ],
+  "note": "The support minimum uses a symmetric log-sum-exp upper approximation; absolute values and bounds use positive-width sqrt smoothing. Exact polygon distance is a feasibility gate, not differentiated at a face switch. Raw finite-step one-sided derivatives differ by O(h); extrapolated limits and second-order remainders verify the smooth representation. This does not assert differentiability of the original exact constraint or equate its one-sided derivatives with the surrogate gradient. Neither physical objective nor 0.02 mm clearance was relaxed."
+}

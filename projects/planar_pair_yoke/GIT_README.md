@@ -1,23 +1,18 @@
 # 平面2D・対向主磁石とヨークのGit管理
 
-これは軸対称モデルとは別の平面2D `Ay`・無限奥行きモデルです。実物奥行き60 mmの端効果は未評価です。
+最新保存は2026-10-22 JSTの第二段階12変数（角度4＋高さ4＋横位置4）です。これは軸対称モデルとは別の平面2D Ay・無限奥行きモデルで、実物奥行き60 mmの端効果は未評価です。
 
-- [最新ケースのコード・全条件・検証・図](snapshots/a60_inner_return_roi10_20261021/README.md)
-- [最新の6ページPDF](snapshots/a60_inner_return_roi10_20261021/A60_inner_return_ROI10_optimization_report.pdf)
-- [全体カラー |B| 図](snapshots/a60_inner_return_roi10_20261021/figures/A60_inner_return_ROI10_Bnorm_overview.png)
-- [楕円ROI拡大図](snapshots/a60_inner_return_roi10_20261021/figures/A60_inner_return_ROI10_Bnorm_ROI.png)
-- [19件の保存結果索引](catalog/README.md)
-- [再現・依存関係・未統合部分](../../docs/PLANAR_REPRODUCTION.md)
+- [最新の条件・コード・結果](snapshots/a60_stage2_angle_x_height12_roi10_20261022/README.md)／[保存時の注意](snapshots/a60_stage2_angle_x_height12_roi10_20261022/IMPORT_NOTE.md)
+- [最新の7ページPDF](snapshots/a60_stage2_angle_x_height12_roi10_20261022/figures/angle_x_height12_report.pdf)
+- [全体カラー |B| 図](snapshots/a60_stage2_angle_x_height12_roi10_20261022/figures/field_norm_whole.png)／[ROI ppm図](snapshots/a60_stage2_angle_x_height12_roi10_20261022/figures/ROI_center_normalized_ppm_final.png)
+- [24件の結果索引](catalog/README.md)／[今日の5ケースと再現・Git操作](../../docs/PLANAR_20261022.md)
 
-最新ケースはA60、中央磁石なし、3 mm角4磁石の本体は非回転です。中心x=(-49/3,-43/6,43/6,49/3) mm、z=5 mm。
-角度4＋基準N40比Br強度4 [0,3]、固定楕円ROI中心(0,18) mm・全幅10 mm・全厚2 mm、平均|B|基準RMSで一次傾斜を差し引きません。
-30反復上限で停止（収束成功ではない）。最終cold確認はRMS 2612.995353 ppm、平均52.664281929 mT、中心52.691875461 mT。
-前の全4個外側移動ケースはRMS 2351.810122 ppmで、今回の配置が最良とは断定しません。詳細な精度差と停止条件は保存レポートにあります。
+最新のcold RMSは2543.841190 ppm、平均55.962293621 mT、中心55.995635448 mTです。30反復上限で未収束です。外側5 mm角・内側3 mm角、N40係数1、本体と磁化を同時回転、楕円ROI中心(0,18) mm・全幅10 mm・全厚2 mmを固定しています。高さは元z5基準[3,7] mm、xは基準位置±2 mm、実形状の非干渉を保持。一次傾斜を除かない面積平均基準RMSで、平均場下限は設けていません。
 
-`snapshots/` と `reports/` は計算済み成果のバイト同一コピーです。**その中で求解・後処理・作図スクリプトを実行しないでください。**
-次の計算は一意な `runs/<run-id>/` に準備します。現時点では汎用の準備CLIは未統合で、コード中の寸法固定とパスの確認が必要です。
-ルートの従来 `README.md` はA50の初回解析記録であり、現在の最新ケースを意味しません。歴史的内容は変更していません。
+直前の[第一段階z5原本](snapshots/a60_inner_return_roi10_20261021/README.md)を含む既存成果は保持しています。第一段階は全て3 mm角・本体固定・Br倍率可変であり、第二段階と同じ設計条件ではありません。今日のz7固定第二段階は最終検証途中でユーザー停止し、図/PDF未作成です。詳しい停止理由は日別索引にあります。
 
-原本 `C:\Users\shiro\Documents\Codex\2026-10-20\task-3` の19フォルダと、このフォルダ直下・`runs/` の初期結果は保持しています。
-メッシュ・解・密な配列・ZIP・描画キャッシュ・Library補助ツールはGit対象外です。コピーとSHA-256の対応はcatalogに記録しています。
-Gitだけでは生データを復元できません。別媒体へのフォルダ全体バックアップは未実施です。
+`snapshots/`と`reports/`は凍結コピーです。中で求解・後処理・作図スクリプトを実行しないでください。将来の計算は一意の`runs/<run-id>/`に準備し、ケース固有寸法と元PCへのパス依存を確認してください。汎用run生成CLIは未統合です。
+
+原本のTASK3は`C:\Users\shiro\Documents\Codex\2026-10-20\task-3`です。メッシュ・解・配列・ZIP・キャッシュはGit対象外で、原本を削除していません。コピーと全原本のSHA-256はcatalogに保存します。Gitだけでは生データを復元できず、別媒体バックアップは今回未実施です。rootの旧READMEはA50初回解析の歴史的記録です。
+
+日々の操作は上記の保存手順を参照してください。private originを維持し、force push・履歴改変・他プロジェクトの変更は行いません。

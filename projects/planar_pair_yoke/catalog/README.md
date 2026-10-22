@@ -1,3 +1,17 @@
+# 保存結果索引（2026-10-22 JST 更新）
+
+既存19件を保持し、今回5件を追加しました（計24件）。[日別の条件・状態](daily_20261022.json)、[取り込みと全原本ハッシュ](daily_20261022_import_manifest.json)、[保存・再現手順](../../../docs/PLANAR_20261022.md)を参照してください。
+
+- [第二段階・z5固定](../snapshots/a60_stage2_outer_in1_shape_adjoint_20261021/README.md)：RMS 2825.262 ppm、30反復。
+- [第一段階・z7.5固定](../snapshots/a60_stage1_z7p5_roi10_20261022/README.md)：RMS 1340.819 ppm、30反復。
+- [第二段階・z7固定／検証停止](../snapshots/a60_stage2_z7_paused_20261022/README.md)：RMS 4544.138 ppm、27反復。
+- [第二段階・角度＋高さ8変数](../snapshots/a60_stage2_angle_height8_roi10_20261022/README.md)：RMS 2747.956 ppm、30反復。
+- [第二段階・角度＋高さ＋横位置12変数](../snapshots/a60_stage2_angle_x_height12_roi10_20261022/README.md)：RMS 2543.841 ppm、30反復。
+
+z7固定は検証途中停止・図なし、他の今回4件は30反復上限で未収束です。下記は初回移行時の19件の索引です。
+
+---
+
 # 平面2Dの保存結果索引
 
 原本は削除・変更せずローカルに保持しています。Gitのコードスナップショットは最新1ケースです。

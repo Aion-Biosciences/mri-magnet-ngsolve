@@ -1,0 +1,45 @@
+{
+  "fixed_connectivity_central_difference_4_angle_gradient_s": 505.492559999926,
+  "central_difference_samples": 8,
+  "central_difference_step_deg": 0.05,
+  "samples_each_warm_started_from_same_initial_state": true,
+  "adjoint_gradient_median_s": 34.43546729994705,
+  "adjoint_gradient_range_s": [
+    32.95718089991715,
+    36.51129239995498
+  ],
+  "adjoint_gradient_samples": 42,
+  "optimization_evaluation_total_median_s": 101.46528664999641,
+  "NGSolve_threads": 1,
+  "OMP_OPENBLAS_MKL_environment_threads": 1,
+  "priority": "BELOW_NORMAL",
+  "note": "FD timing is the measured eight validation solves at the initial state; adjoint samples are from optimizer states. This is a gradient-cost comparison, not a matched-state whole-optimizer speedup.",
+  "gradient_cost_ratio_FD_to_median_adjoint": 14.679416300550779,
+  "same_initial_state_comparison": {
+    "comparison": "same initial reference state; 40000 identical area-weighted ROI points; gradients only",
+    "finite_difference": {
+      "method": "four-component central differences on the same connectivity",
+      "step_deg": 0.05,
+      "perturbed_solves": 8,
+      "each_start": "same converged initial state",
+      "total_s": 505.492559999926
+    },
+    "adjoint": {
+      "method": "one consistent Jacobian factorization, one adjoint, four residual AD partials; additionally four tangent RHS for cross-check",
+      "total_s_including_tangent_crosscheck": 33.608498899964616
+    },
+    "measured_gradient_cost_ratio": 15.04061700299439,
+    "initial_state_solve_excluded_from_both": true,
+    "density_or_quadrature_reduced": false,
+    "thread_count": 1,
+    "process_priority": "BELOW_NORMAL",
+    "warmup": "baseline state and operators already constructed; no extra benchmark warmup solves",
+    "repetitions": "one full central-difference gradient and one adjoint/tangent verification at the initial state",
+    "not_a_whole_optimizer_speedup_claim": true
+  },
+  "pre_optimization_validation": {
+    "validation_unique_state_samples": 30,
+    "validation_unique_state_sample_total_s": 2121.386010600021,
+    "physical_mapping_validation_s": 176.66239839990158
+  }
+}
