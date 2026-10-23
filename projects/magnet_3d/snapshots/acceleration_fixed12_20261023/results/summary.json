@@ -1,0 +1,402 @@
+{
+  "utc": "2026-10-23T10:33:26.028463+00:00",
+  "threads": [
+    {
+      "operation": "Original compiled residual median",
+      "threads1_s": 21.10650989995338,
+      "threads8_s": 2.5577185000292957,
+      "CPU_speedup_1_to_8": 8.252084777785996
+    },
+    {
+      "operation": "Split compiled residual median",
+      "threads1_s": 1.8067711000330746,
+      "threads8_s": 0.2355047999881208,
+      "CPU_speedup_1_to_8": 7.671907749329146
+    },
+    {
+      "operation": "Original compiled tangent, matrix only, repeat",
+      "threads1_s": 121.51739850000013,
+      "threads8_s": 14.856083999969997,
+      "CPU_speedup_1_to_8": 8.179638624838521
+    },
+    {
+      "operation": "Split compiled tangent, matrix only, repeat",
+      "threads1_s": 8.397320199990645,
+      "threads8_s": 1.1526492000557482,
+      "CPU_speedup_1_to_8": 7.285234917600694
+    },
+    {
+      "operation": "Split tangent + BDDC, repeat",
+      "threads1_s": 26.78758449992165,
+      "threads8_s": 5.5248496000422165,
+      "CPU_speedup_1_to_8": 4.848563569896448
+    },
+    {
+      "operation": "BDDC increment estimate (difference)",
+      "threads1_s": 18.390264299931005,
+      "threads8_s": 4.372200399986468,
+      "CPU_speedup_1_to_8": 4.206180553843763
+    },
+    {
+      "operation": "State adjoint strict CG",
+      "threads1_s": 20.554425799986348,
+      "threads8_s": 6.428005599998869,
+      "CPU_speedup_1_to_8": 3.197636573308207
+    }
+  ],
+  "forward": [
+    {
+      "case": "Original saved cold",
+      "threads": 8,
+      "DOF": 498093,
+      "Newton_updates": 8,
+      "CG_iterations": 551,
+      "BDDC_refreshes": 8,
+      "residual_s": 45.73223100008909,
+      "tangent_and_preconditioner_s": 141.16311240021605,
+      "linear_CG_s": 52.14230279996991,
+      "common_compute_sum_s": 239.03764620027505,
+      "Python_total_scope_differs_s": 250.67358070006594,
+      "relative_nonlinear_residual": 1.5171930566084881e-15,
+      "peak_RSS_GiB": 2.769298553466797,
+      "peak_private_GiB": 4.659088134765625,
+      "mean_other_busy_cores": 1.9541954716786585
+    },
+    {
+      "case": "Split strict cold",
+      "threads": 8,
+      "DOF": 498093,
+      "Newton_updates": 8,
+      "CG_iterations": 552,
+      "BDDC_refreshes": 8,
+      "residual_s": 5.037935500149615,
+      "tangent_and_preconditioner_s": 42.78574949980248,
+      "linear_CG_s": 50.99003950005863,
+      "common_compute_sum_s": 98.81372450001072,
+      "Python_total_scope_differs_s": 106.52103120007087,
+      "relative_nonlinear_residual": 1.6745882271531244e-15,
+      "peak_RSS_GiB": 2.7750473022460938,
+      "peak_private_GiB": 8.972824096679688,
+      "mean_other_busy_cores": 1.3704746691954441
+    },
+    {
+      "case": "Split reuse2 + inexact cold",
+      "threads": 8,
+      "DOF": 498093,
+      "Newton_updates": 8,
+      "CG_iterations": 317,
+      "BDDC_refreshes": 4,
+      "residual_s": 5.048753099981695,
+      "tangent_and_preconditioner_s": 25.647448899922892,
+      "linear_CG_s": 29.30500089994166,
+      "common_compute_sum_s": 60.00120289984625,
+      "Python_total_scope_differs_s": 67.88496589998249,
+      "relative_nonlinear_residual": 1.630312552513986e-15,
+      "peak_RSS_GiB": 3.158985137939453,
+      "peak_private_GiB": 9.40218734741211,
+      "mean_other_busy_cores": 1.3322169172662621
+    }
+  ],
+  "relative_state_adjoint_difference_1_vs_8": 3.4394737677004657e-15,
+  "state_objective_Taylor_orders": [
+    1.999855345467687,
+    1.9999548643415912,
+    1.99998559955927
+  ],
+  "best_new_common_compute_speedup_vs_saved": 3.9838808998425526,
+  "strict_split_common_compute_speedup_vs_saved": 2.4190733363182675,
+  "combined_trial_speedup_vs_strict_new_solver_loop": 1.6234958724816826,
+  "ROI_cache_construction_s": 0.18466300005093217,
+  "ROI_field_speedup": 146.40984934531184,
+  "GPU_linear_only_infinite_speed_upper_bound_after_CPU_improvements": 1.9546783963707546,
+  "upper_bound_note": "Amdahl arithmetic, not GPU prediction. Assumes the entire linear_CG category, including CPU BDDC applications, becomes free, with no transfers; already optimistic.",
+  "cold_best": {
+    "utc": "2026-10-23T10:31:12.968195+00:00",
+    "complete": true,
+    "arguments": {
+      "tag": "cold_split_reuse2_inexact_8",
+      "threads": 8,
+      "variant": "split",
+      "reuse_every": 2,
+      "inexact": true,
+      "model": "depth60_boundary480_p4",
+      "mode": "forward"
+    },
+    "DOF": 498093,
+    "elements": 46462,
+    "order": 4,
+    "cold_initial_state": "all phi DOFs exactly zero; loaded reference used only for comparison",
+    "Newton_updates": 8,
+    "CG_iterations_total": 317,
+    "BDDC_refreshes": 4,
+    "nonlinear_relative_residual": 1.4581339771284767e-15,
+    "original_form_relative_residual": 1.630312552513986e-15,
+    "timing_s": {
+      "imports": 0.49563960009254515,
+      "mesh_load": 0.1290517000015825,
+      "FES_and_state_load": 0.19091000000480562,
+      "material_and_forms_setup": 0.010759100085124373,
+      "ROI_element_search": 0.040752500062808394,
+      "ROI_sparse_matrix_build": 0.14346449996810406,
+      "ROI_native_field_check": 0.005923499935306609,
+      "cold_initial_residual": 0.23428239999338984,
+      "nonlinear_residual": 2.5182627998292446,
+      "tangent_and_BDDC_refresh": 20.957770499866456,
+      "linear_CG": 29.30500089994166,
+      "nonlinear_line_search_residual": 2.296207900159061,
+      "checkpoint_output": 1.7522339997813106,
+      "tangent_only_reuse_BDDC": 4.689678400056437,
+      "final_ROI_and_center": 0.0054608999053016305,
+      "independent_original_residual_check": 2.5601655000355095,
+      "identical_state_warm_residual_check": 0.2818049000343308,
+      "final_output": 0.17113519995473325
+    },
+    "solver_loop_wall_s": 61.852593099931255,
+    "Python_entry_total_s": 67.88496589998249,
+    "unattributed_s": 2.096461600274779,
+    "history": [
+      {
+        "iteration": 0,
+        "relative_nonlinear_residual": 1.0,
+        "CG_tolerance": 0.0001,
+        "CG_iterations": 24,
+        "linear_relative_residual": 2.12207423907978e-05,
+        "BDDC_refreshed": true,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 1,
+        "relative_nonlinear_residual": 0.3095989225260567,
+        "CG_tolerance": 0.0001,
+        "CG_iterations": 60,
+        "linear_relative_residual": 3.3726154469977806e-05,
+        "BDDC_refreshed": false,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 2,
+        "relative_nonlinear_residual": 0.10608884337980051,
+        "CG_tolerance": 0.0001,
+        "CG_iterations": 24,
+        "linear_relative_residual": 3.611491480434609e-05,
+        "BDDC_refreshed": true,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 3,
+        "relative_nonlinear_residual": 0.017240908219434057,
+        "CG_tolerance": 0.0001,
+        "CG_iterations": 39,
+        "linear_relative_residual": 3.5171750472342425e-05,
+        "BDDC_refreshed": false,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 4,
+        "relative_nonlinear_residual": 0.0024082824222738234,
+        "CG_tolerance": 0.0001,
+        "CG_iterations": 24,
+        "linear_relative_residual": 3.7062196801656845e-05,
+        "BDDC_refreshed": true,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 5,
+        "relative_nonlinear_residual": 0.00010798926481777234,
+        "CG_tolerance": 1.0798926481777235e-05,
+        "CG_iterations": 32,
+        "linear_relative_residual": 4.092966452454345e-06,
+        "BDDC_refreshed": false,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 6,
+        "relative_nonlinear_residual": 3.205195417239875e-07,
+        "CG_tolerance": 3.2051954172398747e-08,
+        "CG_iterations": 45,
+        "linear_relative_residual": 1.7102527070055633e-08,
+        "BDDC_refreshed": true,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 7,
+        "relative_nonlinear_residual": 1.2082730181606469e-11,
+        "CG_tolerance": 1.208273018160647e-12,
+        "CG_iterations": 69,
+        "linear_relative_residual": 5.319066394663638e-13,
+        "BDDC_refreshed": false,
+        "alpha": 1.0,
+        "line_search_trials": 1
+      },
+      {
+        "iteration": 8,
+        "relative_nonlinear_residual": 1.4581339771284767e-15
+      }
+    ],
+    "metrics": {
+      "mean_mT": 46.11835014766341,
+      "CV_ppm": 4838.603922348255,
+      "variance_relative": 2.3412087917363916e-05
+    },
+    "center_Bxyz_T": [
+      0.04612112621432688,
+      -1.8370972418249144e-06,
+      5.433484594904359e-05
+    ],
+    "center_Bmag_mT": 46.12115825657765,
+    "difference_vs_original_saved_cold": {
+      "field_max_absolute_T": 1.6792123247455493e-15,
+      "field_relative_L2": 2.4243682516137045e-14,
+      "CV_difference_ppm": 6.357367965392768e-10,
+      "mean_difference_mT": -1.4210854715202004e-14,
+      "coefficient_relative_L2": 3.383829330518795e-14
+    },
+    "memory": {
+      "peak_RSS_bytes": 3391934464,
+      "peak_private_bytes": 10095521792
+    },
+    "mean_other_busy_logical_cores": 1.3322169172662621,
+    "scope": "Full cold solve on already saved identical mesh; total includes Python imports/load/FES/material setup/ROI cache and derivative checks/output. Does not generate a new mesh, dense depth diagnostics or figures. Solver loop includes checkpoints and progress writes.",
+    "nonlinear_tolerance": 1e-12,
+    "optimization_iterations": 0,
+    "GPU": false,
+    "MPI": false,
+    "threads": 8,
+    "BLAS_threads": 1
+  },
+  "compile_followup": {
+    "original_uncompiled": {
+      "residual_samples_s": [
+        0.13209770002868026,
+        0.10519969998858869,
+        0.09603260003495961
+      ],
+      "residual_median_s": 0.10519969998858869,
+      "assembly_first_s": 0.8634198000654578,
+      "assembly_repeat_s": 0.8561923999805003
+    },
+    "split_compiled": {
+      "residual_samples_s": [
+        0.2514713000273332,
+        0.22816519998013973,
+        0.22985340002924204
+      ],
+      "residual_median_s": 0.22985340002924204,
+      "assembly_first_s": 1.2578522999538109,
+      "assembly_repeat_s": 1.1516746999695897
+    },
+    "residual_difference_scaled_by_source": 8.893258229539768e-17,
+    "global_Kd_relative_difference": 4.262378794818967e-15,
+    "purpose": "Follow-up because small uncompiled form outperformed globally compiled MaterialCF. Same physical/integration definitions. Native realcompile not tested."
+  },
+  "preservation": [
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\config\\case3d.json",
+      "copy": "config\\case3d.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "dedfa1459016013bff8ba5d7f1112554bd2a0a8162aa11dadc5eff9854951104"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\code\\material_inverse.py",
+      "copy": "code\\material_inverse.py",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "002189ea097f114c714a46058b7c17766991515412a67c8a079f53fb2d30c6a1"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\code\\postprocess3d.py",
+      "copy": "code\\postprocess3d.py",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "cb984f217f80bbd7304100f5c7f2b8d92b47ce8485bca7b19865bd99c2faf4fa"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\inputs_2d\\material_law.py",
+      "copy": "inputs_2d\\material_law.py",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "20c7c133890e4e3204867947675914c790add0efc4b59d7a41f4a4ca954c7266"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_coarse_p2\\mesh.vol",
+      "copy": "inputs\\depth60_coarse_p2\\mesh.vol",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "a5ee075f4952f0a049f64936a79661fece982d81f86afb3c6f4ca78ba5dda757"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_coarse_p2\\potential.sol",
+      "copy": "inputs\\depth60_coarse_p2\\potential.sol",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "69a8476fcc26cda8f8dcd19ab6571eb376c7879a60045b1908ea1a5245709344"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_coarse_p2\\model.json",
+      "copy": "inputs\\depth60_coarse_p2\\model.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "931a0446e1d0b606e165fbf66dffcf61f03d9f90bda043edaa5b1bf18d1b583c"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_coarse_p2\\request.json",
+      "copy": "inputs\\depth60_coarse_p2\\request.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "5a9088e1bdbb16693b7b74c45dc9ce524025c103451588d85310ec14a32be523"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_coarse_p2\\result.json",
+      "copy": "inputs\\depth60_coarse_p2\\result.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "e86cca708e16eef82d9854e54defe396a0b255be1e23087641fce4857d35657c"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_boundary480_p4\\mesh.vol",
+      "copy": "inputs\\depth60_boundary480_p4\\mesh.vol",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "fbcf1c4374d99e7cb72492232ef5ad958253bba5bba6032c00fa852b1fe5259a"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_boundary480_p4\\potential.sol",
+      "copy": "inputs\\depth60_boundary480_p4\\potential.sol",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "7ee2cbdccfa2439b1fdd65565b5341ce126c0d6808ae9f2178bceda4cc55bbec"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_boundary480_p4\\model.json",
+      "copy": "inputs\\depth60_boundary480_p4\\model.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "8453920996e3014bbb01c65e2150e3e2ac222b5240a829d8124ac5826e155d17"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_boundary480_p4\\request.json",
+      "copy": "inputs\\depth60_boundary480_p4\\request.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "e160f6c24e61a3d195afed8fd91adaf60ab850a59400de68a8bbd48d1aa004c7"
+    },
+    {
+      "source": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_3D_depth60_fixed12_20261023_0800\\runs\\depth60_boundary480_p4\\result.json",
+      "copy": "inputs\\depth60_boundary480_p4\\result.json",
+      "source_unchanged": true,
+      "copy_matches": true,
+      "sha256": "98fd3ae9fd4bcfeb6ea80876eda034e8b670377612bdc699811dae2667ce006a"
+    }
+  ],
+  "all_numerical_trials_finished": true,
+  "optimization_iterations": 0,
+  "GPU_measured": false
+}

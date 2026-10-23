@@ -1,0 +1,20 @@
+{"utc": "2026-10-23T15:24:24.257287+00:00", "event": "started", "elapsed_s": 0.5234414000296965, "pid": 24524}
+{"utc": "2026-10-23T15:24:24.630378+00:00", "event": "setup_complete", "elapsed_s": 0.8962496999884024, "DOF": 498093, "elements": 46462, "threads": 8, "materials": ["air_far", "air_near", "air_roi", "steel", "mag_left", "mag_right", "mag_inner_0", "mag_inner_1", "mag_inner_2", "mag_inner_3"]}
+{"utc": "2026-10-23T15:24:26.590919+00:00", "event": "ROI_and_state_derivative_verified", "elapsed_s": 2.857217099983245, "mean_mT": 46.11835014766343, "CV_ppm": 4838.603922347619, "variance_relative": 2.341208791735776e-05, "mapping_relative_error": 4.940952609483361e-16, "state_FD_relative_error": 4.4759206825433525e-08}
+{"utc": "2026-10-23T15:24:27.722802+00:00", "event": "deformation_prepared", "elapsed_s": 3.989502100041136, "active_tetrahedra": 4964, "total_tetrahedra": 46462, "deformation_order": 1, "rigid_rotation_inside_magnets": true, "fixed_materials": ["steel", "mag_left", "mag_right", "air_roi", "air_far"], "max_angle_change_per_reference_rad": 0.08, "method": "Exact sin/cos nodal rotation + local P1 air extension. Reference-domain F^-T/det pullback and rotated Br. Steel tangent remains fully nonlinear."}
+{"utc": "2026-10-23T15:24:28.281967+00:00", "event": "reference_residual_reproduced", "elapsed_s": 4.548495399998501, "scaled_difference": 0.0}
+Traceback (most recent call last):
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\contracted_gradient.py", line 55, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\contracted_gradient.py", line 46, in main
+    warm,_=contractions(b,data['adjoint'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\contracted_gradient.py", line 20, in contractions
+    t=time.perf_counter();vals.append(-ng.Integrate(term*ng.dx(definedonelements=b.active),b.mesh,order=order));ts.append(time.perf_counter()-t)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Integrate(): incompatible function arguments. The following argument types are supported:
+    1. (cf: ngsolve.fem.CoefficientFunction, mesh: ngsolve.comp.Mesh | ngsolve.comp.Region, VOL_or_BND: ngsolve.comp.VorB = <VorB.VOL: 0>, order: typing.SupportsInt | typing.SupportsIndex = 5, definedon: ngsolve.comp.Region = None, region_wise: bool = False, element_wise: bool = False) -> object
+    2. (igls: ngsolve.comp.SumOfIntegrals, mesh: ngsolve.comp.Mesh, element_wise: bool = False) -> object
+
+Invoked with: <ngsolve.comp.SumOfIntegrals object at 0x000001CC2C4575F0>, <ngsolve.comp.Mesh object at 0x000001CC41255610>; kwargs: order=10

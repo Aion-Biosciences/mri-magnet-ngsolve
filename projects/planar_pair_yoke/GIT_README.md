@@ -1,5 +1,7 @@
 # 平面2D・対向主磁石とヨークのGit管理
 
+2026-10-23追記：[2D性能調査](snapshots/cpu_gpu_feasibility_20261023/README.md) と [有限奥行3D/Radiaを含む日別記録](../../docs/SESSION_20261023.md) を追加。2D最適化結果自体は更新していません。下記の「端効果未評価」は前回保存時点の記述です。
+
 最新保存は2026-10-22 JSTの第二段階12変数（角度4＋高さ4＋横位置4）です。これは軸対称モデルとは別の平面2D Ay・無限奥行きモデルで、実物奥行き60 mmの端効果は未評価です。
 
 - [最新の条件・コード・結果](snapshots/a60_stage2_angle_x_height12_roi10_20261022/README.md)／[保存時の注意](snapshots/a60_stage2_angle_x_height12_roi10_20261022/IMPORT_NOTE.md)

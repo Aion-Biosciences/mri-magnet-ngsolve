@@ -1,0 +1,743 @@
+{
+  "import_and_initialization_s": 2.051084099919535,
+  "versions": {
+    "radia": "5.3.3",
+    "ngsolve": "6.2.2608",
+    "netgen-mesher": "6.2.2608",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "ng_workers_requested": 8,
+  "BLAS1_environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "geometry": "all six PMs and steel extruded y+-30mm, original accepted_030",
+  "PM_mu_r": 1.05,
+  "Br_T": 1.279843943536132,
+  "iron_maxh_mm": 20.0,
+  "PM_maxh_mm": 20.0,
+  "FES": "tetrahedral HDiv order1 (BDM1)",
+  "ROI": "central y=0 ellipse width10 thickness2 center(0,18)mm, same saved FEM 20x96 physical-area quadrature, no depth ROI or detrending",
+  "ng_threads_outside_TaskManager": 1,
+  "BLAS_runtime": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+      "version": "0.3.34.106.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "openblas",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Lib\\site-packages\\ngsolve_openblas\\openblas.dll",
+      "version": "0.3.33",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "mkl",
+      "num_threads": 1,
+      "prefix": "mkl_rt",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Library\\bin\\mkl_rt.3.dll",
+      "version": "2026.2-Product",
+      "threading_layer": "sequential"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+      "version": "0.3.31.dev",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  ],
+  "material_adapter_prepare_s": 0.0031974000157788396,
+  "material": {
+    "authoritative": "ma2015 PCHIP H(B), original vacuum_c1 tail delta=0.05T",
+    "method": "adaptive Hermite H(M), exact derivative and polynomial antiderivative",
+    "knots": 1149,
+    "adaptation_rounds": 1,
+    "max_test_equivalent_B_error_T": 1.4604247639819986e-10,
+    "max_test_dH_dM_relative_error": 8.477583025578994e-06,
+    "domain_B_max_T": 2.55,
+    "domain_M_max_A_m": 1541957.9234071397,
+    "outside_domain": "tangent linear extension for Newton trial safeguarding; accepted final state must stay below domain cap",
+    "package_files_modified": false
+  },
+  "TaskManager_workers": 8,
+  "meshes": [
+    {
+      "name": "steel",
+      "maxh_mm": 20.0,
+      "elements": 133,
+      "boundary_triangles": 132,
+      "BDM1_DOF": 996,
+      "estimated_charge_modes": 529,
+      "dense_charge_GiB": 0.002084977924823761,
+      "dense_DOF_GiB": 0.007391095161437988,
+      "mesh_generation_s": 0.04969040001742542,
+      "volume_m3": 1.8000000000000356e-05,
+      "expected_volume_m3": 1.8e-05,
+      "direction": null
+    },
+    {
+      "name": "mag_left",
+      "maxh_mm": 20.0,
+      "elements": 30,
+      "boundary_triangles": 36,
+      "BDM1_DOF": 234,
+      "estimated_charge_modes": 138,
+      "dense_charge_GiB": 0.00014188885688781738,
+      "dense_DOF_GiB": 0.00040796399116516113,
+      "mesh_generation_s": 0.039985999930649996,
+      "volume_m3": 6.000000000000118e-06,
+      "expected_volume_m3": 6e-06,
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "mag_right",
+      "maxh_mm": 20.0,
+      "elements": 30,
+      "boundary_triangles": 36,
+      "BDM1_DOF": 234,
+      "estimated_charge_modes": 138,
+      "dense_charge_GiB": 0.00014188885688781738,
+      "dense_DOF_GiB": 0.00040796399116516113,
+      "mesh_generation_s": 0.013290800037793815,
+      "volume_m3": 6.000000000000119e-06,
+      "expected_volume_m3": 6e-06,
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "name": "mag_inner_0",
+      "maxh_mm": 20.0,
+      "elements": 34,
+      "boundary_triangles": 50,
+      "BDM1_DOF": 279,
+      "estimated_charge_modes": 184,
+      "dense_charge_GiB": 0.0002522468566894531,
+      "dense_DOF_GiB": 0.0005799606442451477,
+      "mesh_generation_s": 0.030390899977646768,
+      "volume_m3": 1.5000000000000305e-06,
+      "expected_volume_m3": 1.4999999999999998e-06,
+      "direction": [
+        -0.2500249282148724,
+        0,
+        -0.9682393997721576
+      ]
+    },
+    {
+      "name": "mag_inner_1",
+      "maxh_mm": 20.0,
+      "elements": 49,
+      "boundary_triangles": 70,
+      "BDM1_DOF": 399,
+      "estimated_charge_modes": 259,
+      "dense_charge_GiB": 0.0004997923970222473,
+      "dense_DOF_GiB": 0.0011861398816108704,
+      "mesh_generation_s": 0.07786790002137423,
+      "volume_m3": 5.400000000000109e-07,
+      "expected_volume_m3": 5.399999999999999e-07,
+      "direction": [
+        0.49787695238390134,
+        0,
+        0.867247681049029
+      ]
+    },
+    {
+      "name": "mag_inner_2",
+      "maxh_mm": 20.0,
+      "elements": 50,
+      "boundary_triangles": 70,
+      "BDM1_DOF": 405,
+      "estimated_charge_modes": 260,
+      "dense_charge_GiB": 0.0005036592483520508,
+      "dense_DOF_GiB": 0.001222081482410431,
+      "mesh_generation_s": 0.043315700022503734,
+      "volume_m3": 5.400000000000107e-07,
+      "expected_volume_m3": 5.399999999999999e-07,
+      "direction": [
+        0.4977192478038801,
+        0,
+        -0.8673381983779682
+      ]
+    },
+    {
+      "name": "mag_inner_3",
+      "maxh_mm": 20.0,
+      "elements": 36,
+      "boundary_triangles": 52,
+      "BDM1_DOF": 294,
+      "estimated_charge_modes": 192,
+      "dense_charge_GiB": 0.000274658203125,
+      "dense_DOF_GiB": 0.000643998384475708,
+      "mesh_generation_s": 0.014033599989488721,
+      "volume_m3": 1.5000000000000312e-06,
+      "expected_volume_m3": 1.4999999999999998e-06,
+      "direction": [
+        -0.2506812738219866,
+        0,
+        0.9680696767046193
+      ]
+    }
+  ],
+  "sum_DOF": 2841,
+  "sum_dense_charge_GiB": 0.003899112343788147,
+  "nonlinear_method": "forward-newton",
+  "forward_material_inverse": {
+    "law": "Inverse of original ma2015 H(B) PCHIP plus vacuum_c1 tail; inverse approximated with Hermite values and exact derivative, not reversed-table PCHIP",
+    "knots": 1428,
+    "adaptation_rounds": 6,
+    "tested_inverse_max_B_error_T": 1.997790821661738e-10,
+    "tested_inverse_derivative_max_relative_error": 3.818681067357943e-06,
+    "table_max_B_T": 1.91,
+    "inverse_domain_max_H_A_m": 1641140.8362039991,
+    "inverse_domain_max_B_T": 4.0,
+    "beyond_inverse_table": "Vacuum differential slope at B>=4 T where original exponential is below 1e-18",
+    "original_law": {
+      "id": "ma2015",
+      "url": "https://www.extrica.com/article/16015/pdf",
+      "table": "Table 3, printed page 3602; table 2 is NOT 45#",
+      "grade": "45# steel",
+      "H": [
+        0,
+        500,
+        1000,
+        2500,
+        5000,
+        7500,
+        10000,
+        15000
+      ],
+      "B": [
+        0,
+        0.8,
+        1.16,
+        1.67,
+        1.73,
+        1.75,
+        1.81,
+        1.91
+      ],
+      "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+      "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+      "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+      "tail": "vacuum_c1",
+      "tail_transition_T": 0.05,
+      "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+      "endpoint_slope_A_m_T": 55208.33333333347,
+      "last_secant_A_m_T": 50000.000000000065,
+      "natural_cubic_min_dH_dB": 383.17886043899733,
+      "pchip_min_dH_dB": 98.18007662835213,
+      "source_points_modified": false,
+      "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+    }
+  },
+  "coupled_first_wall_s": 85.80984450003598,
+  "coupling": {
+    "body_names": [
+      "mag_left",
+      "mag_right",
+      "mag_inner_0",
+      "mag_inner_1",
+      "mag_inner_2",
+      "mag_inner_3",
+      "steel"
+    ],
+    "iterations": 5,
+    "relative_step": 7.809957228522113e-08,
+    "estimated_relative_error": 1.3308140771623592e-09,
+    "converged": true,
+    "block_solver": "gauss-seidel",
+    "convergence_history": [
+      {
+        "iteration": 2,
+        "relative_step": 0.014626044663267425,
+        "estimated_relative_error": Infinity,
+        "body_relative_steps": {
+          "mag_left": 0.01431940664676806,
+          "mag_right": 0.014345993821840828,
+          "mag_inner_0": 0.005176178779411788,
+          "mag_inner_1": 0.0013092635581566103,
+          "mag_inner_2": 0.004073993830672434,
+          "mag_inner_3": 0.004365578747132601,
+          "steel": 0.015067340455485991
+        }
+      },
+      {
+        "iteration": 3,
+        "relative_step": 0.0002662564081589557,
+        "estimated_relative_error": 4.9368746687813135e-06,
+        "body_relative_steps": {
+          "mag_left": 0.0002311393575857038,
+          "mag_right": 0.00024222945174536188,
+          "mag_inner_0": 4.8634556751037677e-05,
+          "mag_inner_1": 1.6853193103625046e-05,
+          "mag_inner_2": 2.536201640163617e-05,
+          "mag_inner_3": 4.99449626015502e-05,
+          "steel": 0.00028038387955370086
+        }
+      },
+      {
+        "iteration": 4,
+        "relative_step": 4.661416878441381e-06,
+        "estimated_relative_error": 8.306278040055394e-08,
+        "body_relative_steps": {
+          "mag_left": 3.4155714629709102e-06,
+          "mag_right": 3.7955043295288423e-06,
+          "mag_inner_0": 5.914221338282329e-07,
+          "mag_inner_1": 1.8943195447932757e-07,
+          "mag_inner_2": 3.3824694751894934e-07,
+          "mag_inner_3": 6.58931512684189e-07,
+          "steel": 5.018626550265106e-06
+        }
+      },
+      {
+        "iteration": 5,
+        "relative_step": 7.809957228522113e-08,
+        "estimated_relative_error": 1.3308140771623592e-09,
+        "body_relative_steps": {
+          "mag_left": 5.0367599460111076e-08,
+          "mag_right": 5.917371781379102e-08,
+          "mag_inner_0": 7.466335247798236e-09,
+          "mag_inner_1": 2.217656187141906e-09,
+          "mag_inner_2": 4.222824619746884e-09,
+          "mag_inner_3": 9.197785914153168e-09,
+          "steel": 8.507668829949192e-08
+        }
+      }
+    ],
+    "permanent_magnet_body_count": 6,
+    "nonlinear_iron_body_count": 1,
+    "body_kinds": {
+      "mag_left": "linear-recoil-pm",
+      "mag_right": "linear-recoil-pm",
+      "mag_inner_0": "linear-recoil-pm",
+      "mag_inner_1": "linear-recoil-pm",
+      "mag_inner_2": "linear-recoil-pm",
+      "mag_inner_3": "linear-recoil-pm",
+      "steel": "nonlinear-iron"
+    },
+    "operator_build_counts": {
+      "mag_left": 1,
+      "mag_right": 1,
+      "mag_inner_0": 1,
+      "mag_inner_1": 1,
+      "mag_inner_2": 1,
+      "mag_inner_3": 1,
+      "steel": 1
+    }
+  },
+  "first_call_count": 35,
+  "first_metrics": {
+    "mean_T": 0.045103927477821035,
+    "CV_ppm": 5013.738576920818,
+    "center_Bxyz_T": [
+      0.04512092747550252,
+      6.20107912583689e-07,
+      0.00024265310800855485
+    ],
+    "center_Bmag_T": 0.04512157994978587,
+    "ROI_points": 1920,
+    "ROI_s": 8.254543600021861,
+    "axis_s": 0.0628862000303343,
+    "reference_FEM": {
+      "mean_T": 0.046118338517013927,
+      "CV_ppm": 4837.939958791006
+    },
+    "mean_relative_difference": -0.021995827946374447,
+    "CV_difference_ppm": 175.79861812981198,
+    "vector_RMS_difference_T": 0.001033612847643,
+    "vector_relative_L2": 0.02241192516675346,
+    "normalized_magnitude_RMS_difference_ppm": 1743.5257210708749,
+    "axis_y_mm": [
+      -40.0,
+      -30.0,
+      -20.0,
+      -10.0,
+      0.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0
+    ],
+    "axis_B_T": [
+      [
+        0.018533265057776253,
+        -3.082040065298047e-05,
+        5.330825829318215e-05
+      ],
+      [
+        0.027957055606596365,
+        -2.3637228491127404e-05,
+        0.00011391530514533837
+      ],
+      [
+        0.037060686337428775,
+        2.7364333871292813e-05,
+        0.00012357222065788418
+      ],
+      [
+        0.043118433109762176,
+        -6.216141324871807e-06,
+        0.00016083638185211116
+      ],
+      [
+        0.04512092747550252,
+        6.20107912583689e-07,
+        0.00024265310800855485
+      ],
+      [
+        0.04314876233646512,
+        -1.440113989775796e-05,
+        0.0002722810197656021
+      ],
+      [
+        0.037165142415195085,
+        1.4752113508293306e-05,
+        0.00024331692194869993
+      ],
+      [
+        0.02801982184187887,
+        6.066877229254867e-05,
+        0.00015953425113383903
+      ],
+      [
+        0.018548743175987113,
+        4.8331688073316736e-05,
+        7.169204900290208e-05
+      ]
+    ],
+    "axis_FEM_B_T": [
+      [
+        0.019164294098633107,
+        -2.504444322996607e-05,
+        -5.294752996057059e-06
+      ],
+      [
+        0.028841013483731213,
+        -5.4020812027401234e-05,
+        2.578177983731398e-05
+      ],
+      [
+        0.03811562335323982,
+        -2.6674629373909382e-05,
+        6.141943186364428e-05
+      ],
+      [
+        0.04415224958105286,
+        -4.1035486762740174e-06,
+        5.578210399488448e-05
+      ],
+      [
+        0.04612112621432688,
+        -1.8370972418708805e-06,
+        5.433484594902284e-05
+      ],
+      [
+        0.0441531078691183,
+        4.729249101295901e-06,
+        6.1026716625216845e-05
+      ],
+      [
+        0.03811513199673926,
+        2.421194989708558e-05,
+        6.007092368572252e-05
+      ],
+      [
+        0.028843333421290054,
+        5.316648812249018e-05,
+        2.538111889826011e-05
+      ],
+      [
+        0.019165228982059343,
+        2.5000497115431164e-05,
+        -5.0132752601119544e-06
+      ]
+    ],
+    "axis_vector_difference_T": [
+      0.000633770719599005,
+      0.0008888600615285142,
+      0.0010581471003749112,
+      0.0010391426084304935,
+      0.0010177756741188801,
+      0.0010265009991904485,
+      0.0009675478228110327,
+      0.0008344007841443397,
+      0.0006216774085732361
+    ]
+  },
+  "material_final_max_M_A_m": 4484364.8085365,
+  "material_final_inside_adapter_domain": false,
+  "coupled_reuse_wall_s": 85.33685550000519,
+  "reuse_metrics": {
+    "mean_T": 0.04508571396892852,
+    "CV_ppm": 5029.192394350671,
+    "center_Bxyz_T": [
+      0.045102828247918815,
+      6.044073625557406e-07,
+      0.00024125391863627588
+    ],
+    "center_Bmag_T": 0.04510347347799091,
+    "ROI_points": 1920,
+    "ROI_s": 8.28535440005362,
+    "axis_s": 0.09089180000592023,
+    "reference_FEM": {
+      "mean_T": 0.046118338517013927,
+      "CV_ppm": 4837.939958791006
+    },
+    "mean_relative_difference": -0.02239075780460853,
+    "CV_difference_ppm": 191.25243555966517,
+    "vector_RMS_difference_T": 0.0010515139380982649,
+    "vector_relative_L2": 0.0228000762047379,
+    "normalized_magnitude_RMS_difference_ppm": 1813.4983811702625,
+    "axis_y_mm": [
+      -40.0,
+      -30.0,
+      -20.0,
+      -10.0,
+      0.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0
+    ],
+    "axis_B_T": [
+      [
+        0.01852933268469771,
+        -2.7172841382778364e-05,
+        5.466846560871597e-05
+      ],
+      [
+        0.02794740706602003,
+        -1.8214679975749263e-05,
+        0.00011425676496881929
+      ],
+      [
+        0.03704535244013008,
+        3.129664751801911e-05,
+        0.00012250042039731976
+      ],
+      [
+        0.043100814000754495,
+        -4.581492340911813e-06,
+        0.0001594311419280156
+      ],
+      [
+        0.045102828247918815,
+        6.044073625557406e-07,
+        0.00024125391863627588
+      ],
+      [
+        0.04313119062783582,
+        -1.6070340052238718e-05,
+        0.00027088394890182547
+      ],
+      [
+        0.037149884914812865,
+        1.0823178400084769e-05,
+        0.00024226391507560025
+      ],
+      [
+        0.028010223692371165,
+        5.526349029971911e-05,
+        0.00015986854567432812
+      ],
+      [
+        0.01854483693708305,
+        4.4689439476375496e-05,
+        7.304490011340706e-05
+      ]
+    ],
+    "axis_FEM_B_T": [
+      [
+        0.019164294098633107,
+        -2.504444322996607e-05,
+        -5.294752996057059e-06
+      ],
+      [
+        0.028841013483731213,
+        -5.4020812027401234e-05,
+        2.578177983731398e-05
+      ],
+      [
+        0.03811562335323982,
+        -2.6674629373909382e-05,
+        6.141943186364428e-05
+      ],
+      [
+        0.04415224958105286,
+        -4.1035486762740174e-06,
+        5.578210399488448e-05
+      ],
+      [
+        0.04612112621432688,
+        -1.8370972418708805e-06,
+        5.433484594902284e-05
+      ],
+      [
+        0.0441531078691183,
+        4.729249101295901e-06,
+        6.1026716625216845e-05
+      ],
+      [
+        0.03811513199673926,
+        2.421194989708558e-05,
+        6.007092368572252e-05
+      ],
+      [
+        0.028843333421290054,
+        5.316648812249018e-05,
+        2.538111889826011e-05
+      ],
+      [
+        0.019165228982059343,
+        2.5000497115431164e-05,
+        -5.0132752601119544e-06
+      ]
+    ],
+    "axis_vector_difference_T": [
+      0.0006377900241074473,
+      0.0008986892298570926,
+      0.0010735787737998015,
+      0.0010565321249313608,
+      0.0010353141789185537,
+      0.0010434498209680031,
+      0.0009823825499677837,
+      0.0008438975564594818,
+      0.0006255933364924886
+    ]
+  },
+  "reuse_coupling": {
+    "body_names": [
+      "mag_left",
+      "mag_right",
+      "mag_inner_0",
+      "mag_inner_1",
+      "mag_inner_2",
+      "mag_inner_3",
+      "steel"
+    ],
+    "iterations": 5,
+    "relative_step": 7.809484253282338e-08,
+    "estimated_relative_error": 1.3307371889860647e-09,
+    "converged": true,
+    "block_solver": "gauss-seidel",
+    "convergence_history": [
+      {
+        "iteration": 2,
+        "relative_step": 0.014625048044727789,
+        "estimated_relative_error": Infinity,
+        "body_relative_steps": {
+          "mag_left": 0.014319424429906037,
+          "mag_right": 0.014345758328454824,
+          "mag_inner_0": 0.005171691506159045,
+          "mag_inner_1": 0.0013084889603904137,
+          "mag_inner_2": 0.004073746410158433,
+          "mag_inner_3": 0.004365594920812907,
+          "steel": 0.015066366401658263
+        }
+      },
+      {
+        "iteration": 3,
+        "relative_step": 0.0002662382801015463,
+        "estimated_relative_error": 4.936538818562341e-06,
+        "body_relative_steps": {
+          "mag_left": 0.00023113826872294207,
+          "mag_right": 0.00024222586698892663,
+          "mag_inner_0": 4.858898512173243e-05,
+          "mag_inner_1": 1.6854365432476188e-05,
+          "mag_inner_2": 2.5361275314343863e-05,
+          "mag_inner_3": 4.9944290742933616e-05,
+          "steel": 0.000280366116580075
+        }
+      },
+      {
+        "iteration": 4,
+        "relative_step": 4.6611218148784095e-06,
+        "estimated_relative_error": 8.305792721138654e-08,
+        "body_relative_steps": {
+          "mag_left": 3.415605452831826e-06,
+          "mag_right": 3.7954642735365473e-06,
+          "mag_inner_0": 5.90849671885203e-07,
+          "mag_inner_1": 1.8944582269643822e-07,
+          "mag_inner_2": 3.3824251305048735e-07,
+          "mag_inner_3": 6.58926004827827e-07,
+          "steel": 5.0183320140103086e-06
+        }
+      },
+      {
+        "iteration": 5,
+        "relative_step": 7.809484253282338e-08,
+        "estimated_relative_error": 1.3307371889860647e-09,
+        "body_relative_steps": {
+          "mag_left": 5.0367955601977045e-08,
+          "mag_right": 5.917319961497259e-08,
+          "mag_inner_0": 7.458981284543733e-09,
+          "mag_inner_1": 2.2177271916509355e-09,
+          "mag_inner_2": 4.222822769718159e-09,
+          "mag_inner_3": 9.197738614977756e-09,
+          "steel": 8.507198485218596e-08
+        }
+      }
+    ],
+    "permanent_magnet_body_count": 6,
+    "nonlinear_iron_body_count": 1,
+    "body_kinds": {
+      "mag_left": "linear-recoil-pm",
+      "mag_right": "linear-recoil-pm",
+      "mag_inner_0": "linear-recoil-pm",
+      "mag_inner_1": "linear-recoil-pm",
+      "mag_inner_2": "linear-recoil-pm",
+      "mag_inner_3": "linear-recoil-pm",
+      "steel": "nonlinear-iron"
+    },
+    "operator_build_counts": {
+      "mag_left": 1,
+      "mag_right": 1,
+      "mag_inner_0": 1,
+      "mag_inner_1": 1,
+      "mag_inner_2": 1,
+      "mag_inner_3": 1,
+      "steel": 1
+    }
+  },
+  "reuse_scope": "One new cold block iteration with same seven HDivSolver geometry caches; mag_inner_0 Br multiplied 1.001; no shape motion or warm state. Baseline physical result is first.",
+  "adapter_calls": 10,
+  "adapter_trial_max_M_A_m": 0.0,
+  "adapter_trial_over_cap_samples": 0,
+  "OS_memory_final": {
+    "rss": 171311104,
+    "vms": 1150603264,
+    "num_page_faults": 1097727,
+    "peak_wset": 211456000,
+    "wset": 171311104,
+    "peak_paged_pool": 1017512,
+    "paged_pool": 1017288,
+    "peak_nonpaged_pool": 48544,
+    "nonpaged_pool": 43512,
+    "pagefile": 1150603264,
+    "peak_pagefile": 1540435968,
+    "private": 1150603264
+  },
+  "elapsed_worker_s": 190.32396479998715
+}

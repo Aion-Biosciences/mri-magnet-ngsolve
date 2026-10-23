@@ -1,0 +1,112 @@
+{
+  "status": "completed",
+  "scope": "Saved FEM and Radia state material-law audit; no nonlinear solve or new mesh",
+  "checks": {
+    "Radia_2mm": {
+      "samples": 124,
+      "source_state": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_ngsolve_compare_mu1_prepare_20261023\\runs\\20261023T064754449729Z\\radia_ROI.npz",
+      "H_range_A_m": [
+        89.48356504857432,
+        17324.24997688427
+      ],
+      "B_law_range_T": [
+        0.27018244764376875,
+        1.9249379880565523
+      ],
+      "n_above_table_endpoint": 2,
+      "max_H_roundtrip_abs_A_m": 6.788468454033136e-09,
+      "max_H_native_CF_vs_original_A_m": 1.8189894035458565e-12,
+      "max_H_native_CF_vs_input_A_m": 6.788468454033136e-09,
+      "H_recovery": "element average of projected H_ext - Mm^{-1} B^T G B m; saved full BDM coefficients",
+      "constitutive_adapter": "comparison_support.inverse_law(existing_law(case)), used in original nonlinear solve"
+    },
+    "Radia_1mm": {
+      "samples": 722,
+      "source_state": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_ngsolve_compare_mu1_prepare_20261023\\runs\\20261023T065031279744Z\\radia_1mm_ROI.npz",
+      "H_range_A_m": [
+        3.375980477192682,
+        14685.415123009976
+      ],
+      "B_law_range_T": [
+        0.027188148916383582,
+        1.9042690735403247
+      ],
+      "n_above_table_endpoint": 0,
+      "max_H_roundtrip_abs_A_m": 3.072727849939838e-09,
+      "max_H_native_CF_vs_original_A_m": 3.637978807091713e-12,
+      "max_H_native_CF_vs_input_A_m": 3.072727849939838e-09,
+      "H_recovery": "element average of projected H_ext - Mm^{-1} B^T G B m; saved full BDM coefficients",
+      "constitutive_adapter": "comparison_support.inverse_law(existing_law(case)), used in original nonlinear solve"
+    },
+    "FEM_P2": {
+      "samples": 1393,
+      "B_saved_sample_range_T": [
+        0.07946505488548107,
+        1.7557009151906036
+      ],
+      "H_range_A_m": [
+        13.711466306740835,
+        7859.648986207775
+      ],
+      "n_above_table_endpoint": 0,
+      "max_H_native_CF_vs_original_A_m": 9.094947017729282e-13,
+      "max_B_Radia_adapter_roundtrip_T": 5.706546346573305e-14,
+      "sampling": "Seven interior points per steel triangle, not a corner supremum or quadrature error bound",
+      "saved_native_CF_shape": [
+        1393,
+        1
+      ]
+    },
+    "FEM_P3": {
+      "samples": 1393,
+      "B_saved_sample_range_T": [
+        0.10642376717994348,
+        1.737060464122993
+      ],
+      "H_range_A_m": [
+        20.930582982187065,
+        5806.264425351002
+      ],
+      "n_above_table_endpoint": 0,
+      "max_H_native_CF_vs_original_A_m": 9.094947017729282e-13,
+      "max_B_Radia_adapter_roundtrip_T": 5.706546346573305e-14,
+      "sampling": "Seven interior points per steel triangle, not a corner supremum or quadrature error bound",
+      "saved_native_CF_shape": [
+        1393,
+        1
+      ]
+    }
+  },
+  "field_path_audit": {
+    "source": "Exact polygon edge CF and NumPy integral; planar_charges.magnet_field/ngauss path unused",
+    "iron": "body.H_at(P, saved full coefficient state), never exterior_field(mesh, element-average M, P)",
+    "combination": "MU0 * (body.H_at(q,state) + pm_field_numpy(case,q)); applied once, no separate external uniform field",
+    "stock_bh_table": "Not called; inversion adapter preserves original PCHIP H(B) and C1 tail",
+    "limitations": "Material function equivalence does not eliminate the difference between FEM quadrature-point constitutive evaluation and Radia element-average secant-chi discretization."
+  },
+  "elapsed_after_import_s": 4.396190400002524,
+  "memory": {
+    "rss": 183881728,
+    "vms": 367079424,
+    "num_page_faults": 131072,
+    "peak_wset": 214929408,
+    "wset": 183881728,
+    "peak_paged_pool": 1017512,
+    "paged_pool": 1017512,
+    "peak_nonpaged_pool": 44400,
+    "nonpaged_pool": 42968,
+    "pagefile": 367079424,
+    "peak_pagefile": 398241792,
+    "private": 367079424
+  },
+  "correction": {
+    "original": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_ngsolve_compare_mu1_prepare_20261023\\runs\\20261023T070216017717Z\\result.json",
+    "reason": "NGSolve scalar CF samples were (N,1), original H was (N,). Original summary subtraction broadcast to NxN. Flattened both to N and recomputed from unchanged saved arrays. No field or constitutive solve changed.",
+    "affected_fields": [
+      "checks.FEM_P2.max_H_native_CF_vs_original_A_m",
+      "checks.FEM_P3.max_H_native_CF_vs_original_A_m"
+    ],
+    "original_result_retained": true,
+    "solver_rerun": false
+  }
+}

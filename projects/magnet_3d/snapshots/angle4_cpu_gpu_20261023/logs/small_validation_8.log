@@ -1,0 +1,21 @@
+{"utc": "2026-10-23T15:03:52.868297+00:00", "event": "started", "elapsed_s": 2.6774440000299364, "pid": 41348}
+{"utc": "2026-10-23T15:03:53.248324+00:00", "event": "setup_complete", "elapsed_s": 3.0574018000625074, "DOF": 58078, "elements": 42965, "threads": 8, "materials": ["air_far", "air_near", "air_roi", "steel", "mag_left", "mag_right", "mag_inner_0", "mag_inner_1", "mag_inner_2", "mag_inner_3"]}
+{"utc": "2026-10-23T15:03:56.106740+00:00", "event": "ROI_and_state_derivative_verified", "elapsed_s": 5.916409300058149, "mean_mT": 45.893277077788014, "CV_ppm": 7031.212810480916, "variance_relative": 4.943795358627094e-05, "mapping_relative_error": 3.4256949875168777e-16, "state_FD_relative_error": 3.127583171239142e-08}
+{"utc": "2026-10-23T15:03:57.042071+00:00", "event": "failed", "elapsed_s": 6.851480700075626, "error": "NgException('Operator \"grad\" does not exist for H1HighOrderFESpace!')"}
+Traceback (most recent call last):
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\angle_shape.py", line 203, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\angle_shape.py", line 174, in main
+    b.setup();b.make_roi();b.prepare_shape()
+                           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\angle_shape.py", line 51, in prepare_shape
+    self.disp=ng.CF(tuple(disp));dF=ng.CF(tuple(ng.grad(disp[i])[j] for i in range(3) for j in range(3)),dims=(3,3))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-20\task-3\A60_3D_angle4_CPU_GPU_20261023_1457\code\angle_shape.py", line 51, in <genexpr>
+    self.disp=ng.CF(tuple(disp));dF=ng.CF(tuple(ng.grad(disp[i])[j] for i in range(3) for j in range(3)),dims=(3,3))
+                                                ^^^^^^^^^^^^^^^^
+  File "C:\dev\ngsolve_femm_compare\.venv\Lib\site-packages\ngsolve\utils.py", line 43, in grad
+    add = func.Operator("grad")
+          ^^^^^^^^^^^^^^^^^^^^^
+netgen.libngpy._meshing.NgException: Operator "grad" does not exist for H1HighOrderFESpace!

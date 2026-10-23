@@ -1,0 +1,509 @@
+{
+  "import_and_initialization_s": 2.0823649999219924,
+  "versions": {
+    "radia": "5.3.3",
+    "ngsolve": "6.2.2608",
+    "netgen-mesher": "6.2.2608",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "ng_workers_requested": 8,
+  "BLAS1_environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "geometry": "all six PMs and steel extruded y+-30mm, original accepted_030",
+  "PM_mu_r": 1.05,
+  "Br_T": 1.279843943536132,
+  "iron_maxh_mm": 10.0,
+  "PM_maxh_mm": 20.0,
+  "FES": "tetrahedral HDiv order1 (BDM1)",
+  "ROI": "central y=0 ellipse width10 thickness2 center(0,18)mm, same saved FEM 20x96 physical-area quadrature, no depth ROI or detrending",
+  "ng_threads_outside_TaskManager": 1,
+  "BLAS_runtime": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+      "version": "0.3.34.106.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "openblas",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Lib\\site-packages\\ngsolve_openblas\\openblas.dll",
+      "version": "0.3.33",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "mkl",
+      "num_threads": 1,
+      "prefix": "mkl_rt",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Library\\bin\\mkl_rt.3.dll",
+      "version": "2026.2-Product",
+      "threading_layer": "sequential"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-23\\task\\radia_validation_20261023\\.venv\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+      "version": "0.3.31.dev",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  ],
+  "material_adapter_prepare_s": 0.0032215999672189355,
+  "material": {
+    "authoritative": "ma2015 PCHIP H(B), original vacuum_c1 tail delta=0.05T",
+    "method": "adaptive Hermite H(M), exact derivative and polynomial antiderivative",
+    "knots": 1149,
+    "adaptation_rounds": 1,
+    "max_test_equivalent_B_error_T": 1.4604247639819986e-10,
+    "max_test_dH_dM_relative_error": 8.477583025578994e-06,
+    "domain_B_max_T": 2.55,
+    "domain_M_max_A_m": 1541957.9234071397,
+    "outside_domain": "tangent linear extension for Newton trial safeguarding; accepted final state must stay below domain cap",
+    "package_files_modified": false
+  },
+  "TaskManager_workers": 8,
+  "meshes": [
+    {
+      "name": "steel",
+      "maxh_mm": 10.0,
+      "elements": 257,
+      "boundary_triangles": 220,
+      "BDM1_DOF": 1872,
+      "estimated_charge_modes": 917,
+      "dense_charge_GiB": 0.006265111267566681,
+      "dense_DOF_GiB": 0.026109695434570312,
+      "mesh_generation_s": 0.23014580004382879,
+      "volume_m3": 1.8000000000000366e-05,
+      "expected_volume_m3": 1.8e-05,
+      "direction": null
+    },
+    {
+      "name": "mag_left",
+      "maxh_mm": 20.0,
+      "elements": 30,
+      "boundary_triangles": 36,
+      "BDM1_DOF": 234,
+      "estimated_charge_modes": 138,
+      "dense_charge_GiB": 0.00014188885688781738,
+      "dense_DOF_GiB": 0.00040796399116516113,
+      "mesh_generation_s": 0.05448469996917993,
+      "volume_m3": 6.000000000000118e-06,
+      "expected_volume_m3": 6e-06,
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "mag_right",
+      "maxh_mm": 20.0,
+      "elements": 30,
+      "boundary_triangles": 36,
+      "BDM1_DOF": 234,
+      "estimated_charge_modes": 138,
+      "dense_charge_GiB": 0.00014188885688781738,
+      "dense_DOF_GiB": 0.00040796399116516113,
+      "mesh_generation_s": 0.013358699972741306,
+      "volume_m3": 6.000000000000118e-06,
+      "expected_volume_m3": 6e-06,
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "name": "mag_inner_0",
+      "maxh_mm": 20.0,
+      "elements": 34,
+      "boundary_triangles": 50,
+      "BDM1_DOF": 279,
+      "estimated_charge_modes": 184,
+      "dense_charge_GiB": 0.0002522468566894531,
+      "dense_DOF_GiB": 0.0005799606442451477,
+      "mesh_generation_s": 0.04843810002785176,
+      "volume_m3": 1.5000000000000303e-06,
+      "expected_volume_m3": 1.4999999999999998e-06,
+      "direction": [
+        -0.2500249282148724,
+        0,
+        -0.9682393997721576
+      ]
+    },
+    {
+      "name": "mag_inner_1",
+      "maxh_mm": 20.0,
+      "elements": 49,
+      "boundary_triangles": 70,
+      "BDM1_DOF": 399,
+      "estimated_charge_modes": 259,
+      "dense_charge_GiB": 0.0004997923970222473,
+      "dense_DOF_GiB": 0.0011861398816108704,
+      "mesh_generation_s": 0.013679099967703223,
+      "volume_m3": 5.400000000000109e-07,
+      "expected_volume_m3": 5.399999999999999e-07,
+      "direction": [
+        0.49787695238390134,
+        0,
+        0.867247681049029
+      ]
+    },
+    {
+      "name": "mag_inner_2",
+      "maxh_mm": 20.0,
+      "elements": 50,
+      "boundary_triangles": 70,
+      "BDM1_DOF": 405,
+      "estimated_charge_modes": 260,
+      "dense_charge_GiB": 0.0005036592483520508,
+      "dense_DOF_GiB": 0.001222081482410431,
+      "mesh_generation_s": 0.011310099973343313,
+      "volume_m3": 5.400000000000107e-07,
+      "expected_volume_m3": 5.399999999999999e-07,
+      "direction": [
+        0.4977192478038801,
+        0,
+        -0.8673381983779682
+      ]
+    },
+    {
+      "name": "mag_inner_3",
+      "maxh_mm": 20.0,
+      "elements": 36,
+      "boundary_triangles": 52,
+      "BDM1_DOF": 294,
+      "estimated_charge_modes": 192,
+      "dense_charge_GiB": 0.000274658203125,
+      "dense_DOF_GiB": 0.000643998384475708,
+      "mesh_generation_s": 0.028912600013427436,
+      "volume_m3": 1.500000000000031e-06,
+      "expected_volume_m3": 1.4999999999999998e-06,
+      "direction": [
+        -0.2506812738219866,
+        0,
+        0.9680696767046193
+      ]
+    }
+  ],
+  "sum_DOF": 3717,
+  "sum_dense_charge_GiB": 0.008079245686531067,
+  "nonlinear_method": "forward-newton",
+  "forward_material_inverse": {
+    "law": "Inverse of original ma2015 H(B) PCHIP plus vacuum_c1 tail; inverse approximated with Hermite values and exact derivative, not reversed-table PCHIP",
+    "knots": 1428,
+    "adaptation_rounds": 6,
+    "tested_inverse_max_B_error_T": 1.997790821661738e-10,
+    "tested_inverse_derivative_max_relative_error": 3.818681067357943e-06,
+    "table_max_B_T": 1.91,
+    "inverse_domain_max_H_A_m": 1641140.8362039991,
+    "inverse_domain_max_B_T": 4.0,
+    "beyond_inverse_table": "Vacuum differential slope at B>=4 T where original exponential is below 1e-18",
+    "original_law": {
+      "id": "ma2015",
+      "url": "https://www.extrica.com/article/16015/pdf",
+      "table": "Table 3, printed page 3602; table 2 is NOT 45#",
+      "grade": "45# steel",
+      "H": [
+        0,
+        500,
+        1000,
+        2500,
+        5000,
+        7500,
+        10000,
+        15000
+      ],
+      "B": [
+        0,
+        0.8,
+        1.16,
+        1.67,
+        1.73,
+        1.75,
+        1.81,
+        1.91
+      ],
+      "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+      "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+      "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+      "tail": "vacuum_c1",
+      "tail_transition_T": 0.05,
+      "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+      "endpoint_slope_A_m_T": 55208.33333333347,
+      "last_secant_A_m_T": 50000.000000000065,
+      "natural_cubic_min_dH_dB": 383.17886043899733,
+      "pchip_min_dH_dB": 98.18007662835213,
+      "source_points_modified": false,
+      "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+    }
+  },
+  "coupled_first_wall_s": 176.01538919995073,
+  "coupling": {
+    "body_names": [
+      "mag_left",
+      "mag_right",
+      "mag_inner_0",
+      "mag_inner_1",
+      "mag_inner_2",
+      "mag_inner_3",
+      "steel"
+    ],
+    "iterations": 5,
+    "relative_step": 9.538374694636971e-08,
+    "estimated_relative_error": 1.68010553392521e-09,
+    "converged": true,
+    "block_solver": "gauss-seidel",
+    "convergence_history": [
+      {
+        "iteration": 2,
+        "relative_step": 0.01452373267719449,
+        "estimated_relative_error": Infinity,
+        "body_relative_steps": {
+          "mag_left": 0.01461451275744208,
+          "mag_right": 0.014653025764565442,
+          "mag_inner_0": 0.005137712153279417,
+          "mag_inner_1": 0.0013143929114830936,
+          "mag_inner_2": 0.0040195541044386034,
+          "mag_inner_3": 0.004386101075883763,
+          "steel": 0.015001504667514284
+        }
+      },
+      {
+        "iteration": 3,
+        "relative_step": 0.000297667630421075,
+        "estimated_relative_error": 6.228427742258512e-06,
+        "body_relative_steps": {
+          "mag_left": 0.0002595265012450509,
+          "mag_right": 0.000262367440835089,
+          "mag_inner_0": 5.107298743277537e-05,
+          "mag_inner_1": 1.9042713263059023e-05,
+          "mag_inner_2": 2.468323586982672e-05,
+          "mag_inner_3": 4.788607381309282e-05,
+          "steel": 0.0003211079122601289
+        }
+      },
+      {
+        "iteration": 4,
+        "relative_step": 5.510554995310398e-06,
+        "estimated_relative_error": 1.0393798032132982e-07,
+        "body_relative_steps": {
+          "mag_left": 4.233733270909407e-06,
+          "mag_right": 4.34038747234719e-06,
+          "mag_inner_0": 6.773696891712004e-07,
+          "mag_inner_1": 2.430212618896942e-07,
+          "mag_inner_2": 3.3321526251363165e-07,
+          "mag_inner_3": 6.531822840310397e-07,
+          "steel": 6.098573869812349e-06
+        }
+      },
+      {
+        "iteration": 5,
+        "relative_step": 9.538374694636971e-08,
+        "estimated_relative_error": 1.68010553392521e-09,
+        "body_relative_steps": {
+          "mag_left": 6.803355195252611e-08,
+          "mag_right": 6.985026852927192e-08,
+          "mag_inner_0": 9.612461339068295e-09,
+          "mag_inner_1": 3.2690047162990493e-09,
+          "mag_inner_2": 4.239689891937821e-09,
+          "mag_inner_3": 9.697908422029445e-09,
+          "steel": 1.0688376694963997e-07
+        }
+      }
+    ],
+    "permanent_magnet_body_count": 6,
+    "nonlinear_iron_body_count": 1,
+    "body_kinds": {
+      "mag_left": "linear-recoil-pm",
+      "mag_right": "linear-recoil-pm",
+      "mag_inner_0": "linear-recoil-pm",
+      "mag_inner_1": "linear-recoil-pm",
+      "mag_inner_2": "linear-recoil-pm",
+      "mag_inner_3": "linear-recoil-pm",
+      "steel": "nonlinear-iron"
+    },
+    "operator_build_counts": {
+      "mag_left": 1,
+      "mag_right": 1,
+      "mag_inner_0": 1,
+      "mag_inner_1": 1,
+      "mag_inner_2": 1,
+      "mag_inner_3": 1,
+      "steel": 1
+    }
+  },
+  "first_call_count": 35,
+  "first_metrics": {
+    "mean_T": 0.04500646193331331,
+    "CV_ppm": 4582.828449842938,
+    "center_Bxyz_T": [
+      0.04501403320792113,
+      3.0140485184181236e-05,
+      -5.1157008510023705e-05
+    ],
+    "center_Bmag_T": 0.04501407236778508,
+    "ROI_points": 1920,
+    "ROI_s": 9.807087799999863,
+    "axis_s": 0.07817360002081841,
+    "reference_FEM": {
+      "mean_T": 0.046118338517013927,
+      "CV_ppm": 4837.939958791006
+    },
+    "mean_relative_difference": -0.02410920730135191,
+    "CV_difference_ppm": -255.11150894806724,
+    "vector_RMS_difference_T": 0.0011216907204870486,
+    "vector_relative_L2": 0.02432172601678067,
+    "normalized_magnitude_RMS_difference_ppm": 444.26237945937964,
+    "axis_y_mm": [
+      -40.0,
+      -30.0,
+      -20.0,
+      -10.0,
+      0.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0
+    ],
+    "axis_B_T": [
+      [
+        0.0185808915493018,
+        9.475399917121196e-06,
+        -5.6328916999319773e-05
+      ],
+      [
+        0.028064961342107116,
+        -3.9705354206309974e-05,
+        -5.013395665530981e-05
+      ],
+      [
+        0.037170345422672016,
+        -1.182630591048005e-05,
+        1.3176017603298864e-06
+      ],
+      [
+        0.04309176418049406,
+        3.887818159344309e-05,
+        -1.2977234671422753e-05
+      ],
+      [
+        0.04501403320792113,
+        3.0140485184181236e-05,
+        -5.1157008510023705e-05
+      ],
+      [
+        0.04308232819850536,
+        -5.401258845144917e-06,
+        -6.269833824766469e-05
+      ],
+      [
+        0.03716032479238385,
+        -2.407930444199274e-06,
+        -4.4593876114074414e-05
+      ],
+      [
+        0.028069653664948877,
+        1.7072349588507307e-05,
+        -6.532302691449373e-05
+      ],
+      [
+        0.018598640930000594,
+        -1.999250880319972e-05,
+        -6.07370063291937e-05
+      ]
+    ],
+    "axis_FEM_B_T": [
+      [
+        0.019164294098633107,
+        -2.504444322996607e-05,
+        -5.294752996057059e-06
+      ],
+      [
+        0.028841013483731213,
+        -5.4020812027401234e-05,
+        2.578177983731398e-05
+      ],
+      [
+        0.03811562335323982,
+        -2.6674629373909382e-05,
+        6.141943186364428e-05
+      ],
+      [
+        0.04415224958105286,
+        -4.1035486762740174e-06,
+        5.578210399488448e-05
+      ],
+      [
+        0.04612112621432688,
+        -1.8370972418708805e-06,
+        5.433484594902284e-05
+      ],
+      [
+        0.0441531078691183,
+        4.729249101295901e-06,
+        6.1026716625216845e-05
+      ],
+      [
+        0.03811513199673926,
+        2.421194989708558e-05,
+        6.007092368572252e-05
+      ],
+      [
+        0.028843333421290054,
+        5.316648812249018e-05,
+        2.538111889826011e-05
+      ],
+      [
+        0.019165228982059343,
+        2.5000497115431164e-05,
+        -5.0132752601119544e-06
+      ]
+    ],
+    "axis_vector_difference_T": [
+      0.0005866469466661177,
+      0.0007798878495650465,
+      0.0009473030500900932,
+      0.001063581008005111,
+      0.0011125673112075312,
+      0.0010779515849018957,
+      0.0009608954864268583,
+      0.0007798143332077667,
+      0.0005710967742174539
+    ]
+  },
+  "material_final_max_M_A_m": 4137656.200183701,
+  "material_final_inside_adapter_domain": false,
+  "adapter_calls": 5,
+  "adapter_trial_max_M_A_m": 0.0,
+  "adapter_trial_over_cap_samples": 0,
+  "OS_memory_final": {
+    "rss": 182210560,
+    "vms": 1161502720,
+    "num_page_faults": 3825819,
+    "peak_wset": 229761024,
+    "wset": 182210560,
+    "peak_paged_pool": 1017512,
+    "paged_pool": 1017512,
+    "peak_nonpaged_pool": 48408,
+    "nonpaged_pool": 43648,
+    "pagefile": 1161502720,
+    "peak_pagefile": 1560068096,
+    "private": 1161502720
+  },
+  "elapsed_worker_s": 188.51054509996902
+}

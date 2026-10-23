@@ -1,0 +1,141 @@
+{
+  "complete": true,
+  "utc": "2026-10-23T15:32:54.472504+00:00",
+  "DOF": 498093,
+  "threads": 8,
+  "GPU_action": true,
+  "forward": {
+    "delta_angles_rad": [
+      -0.0005556610894440293,
+      -0.0004142950806199756,
+      0.00033439583668978167,
+      0.000638576357420554
+    ],
+    "angles_deg": [
+      -104.51082434889112,
+      60.11662321986624,
+      -60.131619511701594,
+      104.55441784241044
+    ],
+    "initial_state": "reference",
+    "J": 2.3336439621068303e-05,
+    "mean_mT": 46.113779568048855,
+    "CV_ppm": 4830.780436023594,
+    "variance_relative": 2.3336439621068303e-05,
+    "nonlinear_residual": 2.285643929943224e-15,
+    "Newton_updates": 2,
+    "CG_total": 82,
+    "BDDC_refreshes": 1,
+    "history": [
+      {
+        "Newton": 1,
+        "rel_before": 0.0002843927028617581,
+        "alpha": 1.0,
+        "CG": 27,
+        "linear_residual": 4.375761690320791e-06,
+        "BDDC_refresh": true
+      },
+      {
+        "Newton": 2,
+        "rel_before": 1.5955416406155342e-08,
+        "alpha": 1.0,
+        "CG": 55,
+        "linear_residual": 6.206246609549063e-10,
+        "BDDC_refresh": false
+      }
+    ],
+    "quality": {
+      "minimum_detF": 0.9991120153893008,
+      "maximum_condF": 1.0018123479156957,
+      "minimum_clearance_mm": 1.5797433798542002
+    },
+    "wall_s": 13.9199409999419,
+    "timing_s": {
+      "forward_residual": 0.8380615002242848,
+      "forward_tangent_BDDC": 4.2833854999626055,
+      "forward_CG": 7.230546199949458,
+      "forward_line_search_residual": 0.5228518999647349,
+      "forward_tangent_reuse": 0.9823677000822499,
+      "objective_ROI": 0.0021087999921292067
+    }
+  },
+  "gradient": {
+    "gradient_per_rad": [
+      4.185841842396448e-05,
+      3.115154268964712e-05,
+      -2.5510442287692732e-05,
+      -4.772460342889618e-05
+    ],
+    "adjoint_residual": 1.7359630515999348e-13,
+    "adjoint_CG_iterations": 69,
+    "contraction_samples_s": [
+      1.065365899936296,
+      1.1359002999961376,
+      1.049761899979785,
+      1.0113989999517798
+    ],
+    "wall_s": 18.763351900037378,
+    "timing_s": {
+      "adjoint_final_tangent_BDDC": 6.052179699996486,
+      "adjoint_CG": 8.433868000051007,
+      "four_scalar_AD_contractions": 4.274501099949703
+    },
+    "direct_ROI_shape_term": 0.0,
+    "includes_shape_and_Br_rotation": true,
+    "gradient_algorithm": "-Integral(partial_theta pulled-back residual(phi,lambda)); same discrete derivative without assembling R_theta vectors"
+  },
+  "differences_vs_full_CPU_vectors": {
+    "B_max_absolute_T": 6.245004513516506e-17,
+    "B_relative_L2": 4.429985241873621e-16,
+    "CV_difference_ppm": -1.2732925824820995e-11,
+    "gradient_relative_L2": 4.21381557140423e-14,
+    "gradient_max_absolute_per_rad": 2.371692252312041e-18
+  },
+  "forward_plus_gradient_s": 32.68329289997928,
+  "memory": {
+    "peak_RSS_bytes": 3311370240,
+    "peak_private_bytes": 11061792768
+  },
+  "module_entry_total_s": 37.80341970000882,
+  "scope": "Identical nearby rigid-body angles; saved baseline warm start. Scalar AD contraction replaces full Rtheta vectors. Timings include GPU setup/CSR exports/transfers when GPU_action=true; element work and BDDC remain CPU. No mesh generation, no volume objective.",
+  "GPU": {
+    "device": "NVIDIA GeForce RTX 5090",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "real_GPU": true,
+    "FP64": true,
+    "NVRTC_version": [
+      13,
+      2
+    ],
+    "context_and_DLL_s": 0.09980289998929948,
+    "compile_log": "",
+    "NVRTC_and_driver_JIT_s": 0.06944260001182556,
+    "matrix_allocate_HtoD_s": 0.2099308999022469,
+    "GPU_allocated_bytes": 458810260
+  },
+  "GPU_matrix_updates": [
+    {
+      "CSR_export_s": 0.06991389999166131,
+      "matrix_upload_s": 0.23891539999749511,
+      "kind": "first allocation+structure+values",
+      "bytes": 299232264
+    },
+    {
+      "CSR_export_s": 0.07007450005039573,
+      "matrix_upload_s": 0.09488539991434664,
+      "kind": "new values; same checked graph",
+      "bytes": 299232264
+    },
+    {
+      "CSR_export_s": 0.0901932999258861,
+      "matrix_upload_s": 0.12077040004078299,
+      "kind": "new values; same checked graph",
+      "bytes": 299232264
+    }
+  ],
+  "GPU_Mult_calls": 151,
+  "GPU_Mult_transfer_kernel_s": 1.4196544995065778
+}

@@ -1,0 +1,47 @@
+{"phase": "imports_complete", "worker_s": 15.764803599915467}
+{"phase": "meshing", "worker_s": 16.45553799998015, "body": "steel", "h_mm": 20.0}
+{"phase": "meshing", "worker_s": 16.533525299979374, "body": "mag_left", "h_mm": 20.0}
+{"phase": "meshing", "worker_s": 16.577675799955614, "body": "mag_right", "h_mm": 20.0}
+{"phase": "meshing", "worker_s": 16.598874599905685, "body": "mag_inner_0", "h_mm": 20.0}
+{"phase": "meshing", "worker_s": 16.62472019996494, "body": "mag_inner_1", "h_mm": 20.0}
+{"phase": "meshing", "worker_s": 16.704877399955876, "body": "mag_inner_2", "h_mm": 20.0}
+{"phase": "meshing", "worker_s": 16.750815899926238, "body": "mag_inner_3", "h_mm": 20.0}
+{"phase": "coupled_first", "worker_s": 16.820170299964957}
+{"phase": "body_solve", "worker_s": 16.82357179990504, "body": "mag_left", "call": 0, "reuse": false}
+{"phase": "body_solve", "worker_s": 17.166328999912366, "body": "mag_right", "call": 1, "reuse": false}
+{"phase": "body_solve", "worker_s": 17.423847900005057, "body": "mag_inner_0", "call": 2, "reuse": false}
+{"phase": "body_solve", "worker_s": 17.90887629997451, "body": "mag_inner_1", "call": 3, "reuse": false}
+{"phase": "body_solve", "worker_s": 18.959097999962978, "body": "mag_inner_2", "call": 4, "reuse": false}
+{"phase": "body_solve", "worker_s": 20.369217499974184, "body": "mag_inner_3", "call": 5, "reuse": false}
+{"phase": "body_solve", "worker_s": 21.41574219998438, "body": "steel", "call": 6, "reuse": false}
+Traceback (most recent call last):
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_3d_depth60_speed_20261023\code\worker.py", line 141, in <module>
+    try:main()
+        ^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_3d_depth60_speed_20261023\code\worker.py", line 116, in main
+    with ng.TaskManager():result=vim.SolveCoupled(bodies,tol=1e-6,maxit=25)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\__init__.py", line 321, in SolveCoupled
+    return _solve_coupled_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\_coupled.py", line 179, in solve_coupled
+    results[index] = solver.Solve(
+                     ^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_3d_depth60_speed_20261023\code\worker.py", line 63, in Solve
+    try:r=super().Solve(*a,**kw)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\_solver.py", line 121, in Solve
+    result = hdiv_demag_solve(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\_solve.py", line 774, in hdiv_demag_solve
+    result = _solve_highorder(mesh, int(order), mu_r, bh_table, H_ext, image, linear_solver,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\_solve.py", line 1099, in _solve_highorder
+    m, iters = _solve_nonlinear_energy_cpp(mesh, fes, bh_table, H, n_face, h_ext,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\_solve.py", line 1586, in _solve_nonlinear_energy_cpp
+    dm, itlin = _solve_W(cached_W, -R, tol_override=solve_tol,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shiro\Documents\Codex\2026-10-23\task\radia_validation_20261023\.venv\Lib\site-packages\radia\vim\_solve.py", line 1465, in _solve_W
+    raise error
+RuntimeError: vim.Solve (energy-Newton inner W-CG): did NOT converge in 3000 iters (n_face=996, context=newton_stage_1_iteration_22, target=1.000e-09, preconditioner=mass-riesz); inspect tangent conditioning, Gram accuracy and the iteration limit.

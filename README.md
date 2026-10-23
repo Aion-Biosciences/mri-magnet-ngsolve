@@ -1,5 +1,9 @@
 # NGSolve 磁極設計リポジトリ
 
+## 2026-10-23 セッションの追加保存
+
+[全研究の索引・結論](docs/SESSION_20261023.md)／[原本・除外データmanifest](catalog/session_20261023/README.md)／[新しい作業コピーと復元](docs/REPRODUCE_20261023.md)。有限奥行3Dは [projects/magnet_3d](projects/magnet_3d/README.md)、Radia検証は [projects/radia_validation](projects/radia_validation/README.md) に独立保存しています。以下の初回整理・過去の「3D未実装」は当時の記録です。
+
 NGSolveによる磁石・磁極設計のコード、条件、材料曲線、軽量レポートと検証記録を管理します。ローカルは `C:\dev\ngsolve-magnet-design`、GitHubの非公開リポジトリは [Aion-Biosciences/mri-magnet-ngsolve](https://github.com/Aion-Biosciences/mri-magnet-ngsolve) です。
 
 - [日々のGit操作（初心者向け）](docs/GIT_WORKFLOW.md)

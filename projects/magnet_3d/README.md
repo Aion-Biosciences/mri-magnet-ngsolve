@@ -1,0 +1,14 @@
+# A60 有限奥行3Dの評価と性能試験
+
+平面2Dと別のH1磁気スカラーポテンシャル定式化です。`models/3d` の予約領域へ実装を混ぜず、2026-10-23に承認・実行済みの研究を凍結保存しました。軸対称・平面2Dの既存コードと成果を維持します。
+
+- [有限奥行60 mm・固定12変数配置の評価](snapshots/depth60_fixed12_20261023/README.md)
+- [CPU評価器の高速化](snapshots/acceleration_fixed12_20261023/README.md)
+- [正しい遮蔽を持つ配置図・WebGL2閲覧](snapshots/geometry_webgl_fix_20261023/README.md)
+- [4角度の形状随伴・CPU/GPU実測](snapshots/angle4_cpu_gpu_20261023/README.md)
+- [全研究の経緯と未検証点](../../docs/SESSION_20261023.md)／[復元手順](../../docs/REPRODUCE_20261023.md)
+
+最新の配置表示は [修正版](snapshots/geometry_webgl_fix_20261023/figures/geometry_corrected_default.png) と [反対視点](snapshots/geometry_webgl_fix_20261023/figures/geometry_corrected_opposite.png) です。[回転できるローカルHTML](snapshots/geometry_webgl_fix_20261023/viewer/geometry_depthbuffer.html) は外部通信不要です。有限奥行レポートに残る半透明mplot3d図は歴史的な旧版で、最新の配置表示として使いません。物理形状・計算結果は変更していません。
+
+全磁石μr=1.05、元Br/非線形鋼則を維持。3D最適化本番と体積ROIの仕様は未確定。4角度は中央断面を仮目的にした局所勾配/性能検証であり、最適化完了ではありません。
+snapshotsは凍結、書き込み実行禁止。新しい別作業フォルダを準備してください。
