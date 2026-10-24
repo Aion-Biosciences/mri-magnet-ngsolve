@@ -1,0 +1,163 @@
+{
+  "status": "stationary_point_height_trial_fixed_stage1_geometry",
+  "formulation": "planar_2D_Ay_infinite_depth",
+  "physical_depth_mm": 60.0,
+  "geometry_mm": {
+    "A": 60.0,
+    "yoke": [
+      -30.0,
+      -5.0,
+      30.0,
+      0.0
+    ],
+    "main_left": [
+      -30.0,
+      0.0,
+      -20.0,
+      10.0
+    ],
+    "main_right": [
+      20.0,
+      0.0,
+      30.0,
+      10.0
+    ],
+    "inner_count": 4,
+    "inner_size": 3.0,
+    "inner_center_z": 7.5,
+    "include_main_magnet_gaps": true,
+    "inner_neighbor_gap_mm_if_excluding_main": null,
+    "inner_centers_x_mm": [
+      -16.333333333333332,
+      -7.166666666666667,
+      7.166666666666667,
+      16.333333333333332
+    ],
+    "removed_center_region_mm": [
+      -1.5,
+      3.5,
+      1.5,
+      6.5
+    ],
+    "redistribute_after_removal": false,
+    "initial_five_magnet_gap_mm": 4.166666666666667,
+    "position_update": "All four centers moved vertically from z=5 to 7.5 mm; x unchanged. Fixed positions."
+  },
+  "angles": {
+    "mode": "magnetization_only",
+    "allowed_modes": [
+      "magnetization_only"
+    ],
+    "initial_deg_left_to_right": [
+      -107.50289156612976,
+      100.24997971577388,
+      -100.02500243962788,
+      106.87744097910604
+    ],
+    "convention": "0 degrees is +x; positive rotation is from +x toward +z",
+    "independent_variables": 4,
+    "symmetry_constraint": null,
+    "equal_gap_constraint_after_rotation": false,
+    "shape_angles_deg_initial": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "magnetization_angles_deg_initial": [
+      -107.50289156612976,
+      100.24997971577388,
+      -100.02500243962788,
+      106.87744097910604
+    ],
+    "stages": {
+      "stage1": {
+        "shape": "zeros(4)",
+        "magnetization": "theta[4]",
+        "nonlinear_resolve_required": true
+      },
+      "stage2": {
+        "authorized": false
+      }
+    },
+    "stage_transition_note": "This run authorizes fixed-body stage1 only; no stage2 body rotation."
+  },
+  "ROI": {
+    "shape": "ellipse",
+    "allowed_shapes": [
+      "ellipse",
+      "rectangle"
+    ],
+    "center_mm": [
+      0.0,
+      18.0
+    ],
+    "width_mm": 10.0,
+    "thickness_mm": 2.0,
+    "weighting": "uniform physical area",
+    "field_quantity": "|B|",
+    "normalization": "ROI area mean",
+    "remove_linear_trend": false,
+    "optimize_equivalent_objective": "variance(|B|) / mean(|B|)^2",
+    "role": "Preserved source ROI metadata; not the active objective. Reference ellipse is evaluated at each candidate stationary height."
+  },
+  "steel": {
+    "selected": "ma2015",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05,
+    "provenance": "Unchanged provisional published 45# steel input; not a measured material identification"
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969.0,
+    "main_left_direction_xz": [
+      0.0,
+      1.0
+    ],
+    "main_right_direction_xz": [
+      0.0,
+      -1.0
+    ]
+  },
+  "numerics": {
+    "order": 3,
+    "nonlinear_relative_residual": 2e-14,
+    "max_iterations": 55,
+    "linear_inverse": "sparsecholesky",
+    "baseline_L_mm": 960,
+    "refined_h_factor": 0.65,
+    "expanded_L_mm": 1920,
+    "threads": 1,
+    "priority": "BELOW_NORMAL"
+  },
+  "execution": {
+    "stage1_authorized": true,
+    "stage2_authorized": false,
+    "optimization_authorized": true,
+    "initial_solve_released": true
+  },
+  "image_basis": "Geometry was visually confirmed by the parent; this preparation uses its explicit coordinates.",
+  "strengths": {
+    "inner_initial": [
+      3.0,
+      0.42278884939846056,
+      0.4203217794580355,
+      2.9862946099929366
+    ],
+    "inner_bounds": [
+      0.0,
+      3.0
+    ],
+    "main_fixed": [
+      1.0,
+      1.0
+    ],
+    "mur_fixed": 1.05,
+    "interpretation": "Nonnegative absolute base-N40 Br/Hc multiplier; reversal represented by the independent magnetic angle",
+    "zero_strength_material": "Keep magnet domain and mur=1.05; only the remanence/coercive source becomes zero"
+  },
+  "source_run": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A60_four_inner3_outer2_inner_original_ROI10x2_strength300_opt30_20261021",
+  "change_from_source": "All four 3 mm square centers move from z=5 to z=7.5 mm. All other geometry and fixed ROI unchanged.",
+  "active_trial": "config/trial.json defines the nine-variable stationary-height objective and constraints"
+}

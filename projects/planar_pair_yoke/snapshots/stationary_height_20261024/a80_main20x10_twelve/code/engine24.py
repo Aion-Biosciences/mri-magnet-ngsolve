@@ -1,0 +1,138 @@
+"""Fixed-shape nonlinear solves and twenty-four implicit source sensitivities."""
+import os
+for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'):os.environ[key]='1'
+os.environ['PYTHONDONTWRITEBYTECODE']='1'
+import json,time,hashlib,datetime,traceback
+from pathlib import Path
+from collections import OrderedDict
+import numpy as np
+import ngsolve as ng
+from netgen.meshing import Mesh as NGMesh
+from material_law import SteelLaw,MU0
+from case_spec import read_case,layout
+from solve_initial import B,magnetic_source
+from roi_evaluation import quadrature
+from native_backend import PointLocationCache
+from objective import value_and_derivative
+from live_csv import append_record
+ROOT=Path(__file__).resolve().parents[1]
+def utc():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def update_status(**data):
+    path=ROOT/'results/status.json'
+    temporary=ROOT/'results/status_pending.json'
+    # A Windows reader may briefly deny atomic replacement. Telemetry must
+    # never turn a converged numerical state into a failed solve or cold retry.
+    for delay in (0.,.02,.1,.3):
+        if delay:time.sleep(delay)
+        try:
+            previous=json.loads(path.read_text()) if path.exists() else {}
+            previous.update(data);previous['updated_utc']=utc()
+            created=json.loads((ROOT/'config/optimization.json').read_text())['created_utc']
+            previous['elapsed_run_s']=(datetime.datetime.fromisoformat(previous['updated_utc'])-datetime.datetime.fromisoformat(created)).total_seconds()
+            temporary.write_text(json.dumps(previous,indent=2,default=lambda x:x.item()),encoding='utf-8')
+            os.replace(temporary,path)
+            return True
+        except PermissionError as exc:last_error=str(exc)
+    warning=json.dumps(dict(utc=utc(),event='status_write_deferred',error=last_error,stage=data.get('stage')))
+    print(warning,flush=True)
+    try:
+        with (ROOT/'logs/status_warnings.jsonl').open('a',encoding='utf-8') as f:f.write(warning+'\n')
+    except OSError:pass
+    return False
+def emit(event,**data):
+    row={'utc':utc(),'event':event}
+    row.update(data)
+    line=json.dumps(row,allow_nan=False);print(line,flush=True)
+    with (ROOT/'logs/events.jsonl').open('a',encoding='utf-8') as f:f.write(line+'\n')
+def canonical(theta):
+    theta=np.asarray(theta,dtype=float).copy()
+    if theta.shape!=(24,) or not np.all(np.isfinite(theta)):raise ValueError('Twenty-four finite components required')
+    return theta
+def angular_distance(a,b):
+    difference=np.asarray(a)-b
+    return float(np.linalg.norm(difference))
+
+class Engine24:
+    def __init__(self,mesh_file=None,initial_solution=None):
+        started=time.perf_counter();self.config=read_case()
+        self.opt=json.loads((ROOT/'config/optimization.json').read_text())
+        if mesh_file is not None:self.opt['mesh_file']=str(mesh_file)
+        if initial_solution is not None:self.opt['initial_solution']=str(initial_solution) if initial_solution else None
+        assert self.config['angles']['mode']=='magnetization_only'
+        assert self.opt['stage2_authorized'] is False and self.opt['mean_field_lower_bound_T'] is None
+        self.source=Path(self.opt['mesh_file']).parent
+        nm=NGMesh(dim=2);nm.Load(str(self.source/'mesh.vol'));self.mesh=ng.Mesh(nm)
+        self.fes=ng.H1(self.mesh,order=3,dirichlet='outer');u,v=self.fes.TnT()
+        self.g=ng.GridFunction(self.fes)
+        if self.opt.get('initial_solution'):self.g.Load(self.opt['initial_solution'])
+        else:self.g.vec[:]=0
+        self.initial_vector=self.g.vec.FV().NumPy().copy()
+        self.revision=hashlib.sha256((self.source/'mesh.vol').read_bytes()).hexdigest()
+        self.law=SteelLaw(self.config['steel']['selected'],self.config['steel']['tail'],
+                          self.config['steel']['tail_transition_T'])
+        bu,bv=B(u),B(v);magnitude=ng.sqrt(bu*bu+1e-24)
+        solids=layout(self.config)['solids'];mur=self.config['magnet']['mur']
+        nu=self.mesh.MaterialCF({'steel':self.law.cf(magnitude)/magnitude,
+            **{q['name']:1/(MU0*mur) for q in solids if q['name'].startswith('mag_')}},default=1/MU0)
+        self.parameters=[ng.Parameter(float(a)) for a in self.opt['initial_parameters']]
+        hc=self.config['magnet']['Hc_A_m']
+        sx={f'mag_inner_{i}':hc*self.parameters[i] for i in range(12)}
+        sz={'mag_left':hc,'mag_right':-hc,**{f'mag_inner_{i}':hc*self.parameters[12+i] for i in range(12)}}
+        sx=self.mesh.MaterialCF(sx,default=0);sz=self.mesh.MaterialCF(sz,default=0)
+        self.source_x=sx;self.source_z=sz
+        self.mur_cf=self.mesh.MaterialCF({q['name']:mur for q in solids if q['name'].startswith('mag_')},default=1.)
+        self.form=ng.BilinearForm(self.fes,symmetric=True)
+        self.form+=(MU0*(nu*bu*bv-sx*bv[0]-sz*bv[1]))*ng.dx(bonus_intorder=6)
+        self.bv=bv;self.free=np.array(self.fes.FreeDofs(),dtype=bool)
+        self.res=self.g.vec.CreateVector();self.delta=self.g.vec.CreateVector();self.trial=self.g.vec.CreateVector()
+        self.zero=self.g.vec.CreateVector();self.zero[:]=0
+        self.locations=PointLocationCache(max_bytes=128*1024**2)
+        self.x,self.z,self.w=quadrature(self.config['ROI'],nradius=100,nangle=400)
+        self.prepared=self.locations.prepare(self.mesh,(self.x,self.z),self.revision,.001)
+        self.b=B(self.g);self.states=OrderedDict();self.best=None
+        self.requests=0;self.objective_evaluations=0;self.gradient_evaluations=0
+        self.state_solve_calls=0;self.cache_hits=0;self.newton_updates=0
+        self.phase='validation';self.sequence=0
+        emit('engine_ready',ndof=self.fes.ndof,outer_half_width_mm=float(np.max(np.abs(np.asarray([v.point for v in self.mesh.vertices]))))*1000,quadrature_points=self.w.size,
+             setup_s=time.perf_counter()-started,threads=ng.GetNumThreads(),
+             gradient_method='twenty-four implicit Cartesian tangent solves with one consistent Jacobian factorization',
+             nonlinear_relative_residual_tolerance=self.opt['nonlinear_relative_residual'])
+    def set_angles(self,theta):
+        theta=canonical(theta)
+        if np.max(np.hypot(theta[:12],theta[12:]))>4.25:raise ValueError('Candidate beyond temporary numerical trust guard')
+        for p,value in zip(self.parameters,theta):p.Set(float(value))
+        return theta
+    def state_solve(self,theta,cold=False):
+        self.state_solve_calls+=1;theta=self.set_angles(theta);started=time.perf_counter()
+        if cold:self.g.vec[:]=0;origin='cold'
+        elif self.states:
+            nearest=min(self.states.values(),key=lambda q:angular_distance(theta,q['theta']))
+            self.g.vec.FV().NumPy()[:]=nearest['vector'];origin=nearest['record']['evaluation']
+        else:self.g.vec.FV().NumPy()[:]=self.initial_vector;origin='initial_vector_on_new_mesh'
+        self.form.Apply(self.zero,self.res);scale=float(np.linalg.norm(self.res.FV().NumPy()[self.free]))
+        if scale<=0 or not np.isfinite(scale):raise FloatingPointError('Invalid reference residual scale')
+        history=[]
+        for iteration in range(self.config['numerics']['max_iterations']):
+            self.form.Apply(self.g.vec,self.res)
+            norm=float(np.linalg.norm(self.res.FV().NumPy()[self.free]));relative=norm/scale
+            history.append(dict(iteration=iteration,relative_residual=relative,absolute_scaled_residual=norm))
+            update_status(stage='line_search' if self.phase=='optimizer' else self.phase,
+                substage='nonlinear_solve',candidate_theta_deg=np.rad2deg(np.arctan2(theta[12:],theta[:12])).tolist(),candidate_strengths=np.hypot(theta[:12],theta[12:]).tolist(),
+                Newton_iteration=iteration,relative_residual=relative,
+                objective_evaluations=self.objective_evaluations,gradient_evaluations=self.gradient_evaluations)
+            if relative<self.opt['nonlinear_relative_residual']:break
+            self.form.AssembleLinearization(self.g.vec)
+            inverse=self.form.mat.Inverse(self.fes.FreeDofs(),inverse='sparsecholesky')
+            self.delta.data=inverse*self.res
+            old=self.g.vec.FV().NumPy().copy();alpha=1.
+            for backtrack in range(20):
+                self.g.vec.FV().NumPy()[:]=old-alpha*self.delta.FV().NumPy()
+                self.form.Apply(self.g.vec,self.trial)
+                trialnorm=float(np.linalg.norm(self.trial.FV().NumPy()[self.free]))
+                if trialnorm<norm*(1-1e-4*alpha):break
+                alpha*=.5
+            else:raise RuntimeError('Nonlinear backtracking failed')
+            history[-1]['step']=alpha;self.newton_updates+=1
+        else:raise RuntimeError('Nonlinear solve failed to converge')
+        return dict(wall_s=time.perf_counter()-started,start_from=origin,history=history,
+                    final_relative_residual=relative,Newton_updates=len(history)-1)

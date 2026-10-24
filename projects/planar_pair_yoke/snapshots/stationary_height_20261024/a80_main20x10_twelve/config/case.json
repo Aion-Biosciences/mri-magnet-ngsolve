@@ -1,0 +1,260 @@
+{
+  "status": "stationary_point_height_trial_fixed_stage1_geometry",
+  "formulation": "planar_2D_Ay_infinite_depth",
+  "physical_depth_mm": 60.0,
+  "geometry_mm": {
+    "A": 80.0,
+    "yoke": [
+      -40.0,
+      -5.0,
+      40.0,
+      0.0
+    ],
+    "main_left": [
+      -40.0,
+      0.0,
+      -20.0,
+      10.0
+    ],
+    "main_right": [
+      20.0,
+      0.0,
+      40.0,
+      10.0
+    ],
+    "inner_count": 12,
+    "inner_size": 3.0,
+    "include_main_magnet_gaps": true,
+    "inner_centers_x_mm": [
+      -16.333333333333332,
+      -7.166666666666667,
+      7.166666666666667,
+      16.333333333333332,
+      -11.75,
+      11.75,
+      -16.333333333333332,
+      16.333333333333332,
+      -11.75,
+      -7.166666666666667,
+      7.166666666666667,
+      11.75
+    ],
+    "position_update": "Added lower centers(-11.75,3),(-43/6,3),(43/6,3),(11.75,3)mm; original8 unchanged.",
+    "inner_centers_xz_mm": [
+      [
+        -16.333333333333332,
+        7.5
+      ],
+      [
+        -7.166666666666667,
+        7.5
+      ],
+      [
+        7.166666666666667,
+        7.5
+      ],
+      [
+        16.333333333333332,
+        7.5
+      ],
+      [
+        -11.75,
+        7.5
+      ],
+      [
+        11.75,
+        7.5
+      ],
+      [
+        -16.333333333333332,
+        3.0
+      ],
+      [
+        16.333333333333332,
+        3.0
+      ],
+      [
+        -11.75,
+        3.0
+      ],
+      [
+        -7.166666666666667,
+        3.0
+      ],
+      [
+        7.166666666666667,
+        3.0
+      ],
+      [
+        11.75,
+        3.0
+      ]
+    ],
+    "equal_gap_rule_active": false,
+    "placement_authority": "Explicit inner_centers_xz_mm; no redistributed centers.",
+    "main_width_mm": 20.0,
+    "main_height_mm": 10.0,
+    "yoke_width_mm": 80.0
+  },
+  "angles": {
+    "mode": "magnetization_only",
+    "allowed_modes": [
+      "magnetization_only"
+    ],
+    "convention": "0 degrees is +x; positive rotation is from +x toward +z",
+    "independent_variables": 12,
+    "symmetry_constraint": null,
+    "equal_gap_constraint_after_rotation": false,
+    "shape_angles_deg_initial": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "magnetization_angles_deg_initial": [
+      -85.99768508702192,
+      -55.292784864580725,
+      55.29242406155691,
+      85.99752545728921,
+      -74.74543193572725,
+      74.74522212533321,
+      -79.74722861421087,
+      79.74734617101608,
+      -74.74543193572725,
+      -55.292784864580725,
+      55.29242406155691,
+      74.74522212533321
+    ],
+    "stages": {
+      "stage1": {
+        "shape": "zeros(12)",
+        "magnetization": "theta[12] with strength[12]",
+        "nonlinear_resolve_required": true
+      },
+      "stage2": {
+        "authorized": false
+      }
+    },
+    "stage_transition_note": "This run authorizes fixed-body stage1 only; no stage2 body rotation.",
+    "ordering": "Indices1..8 preserve prior case;9..12 are new lower-row magnets left-to-right.",
+    "initial_deg_by_index": [
+      -85.99768508702192,
+      -55.292784864580725,
+      55.29242406155691,
+      85.99752545728921,
+      -74.74543193572725,
+      74.74522212533321,
+      -79.74722861421087,
+      79.74734617101608,
+      -74.74543193572725,
+      -55.292784864580725,
+      55.29242406155691,
+      74.74522212533321
+    ]
+  },
+  "ROI": {
+    "shape": "ellipse",
+    "allowed_shapes": [
+      "ellipse",
+      "rectangle"
+    ],
+    "center_mm": [
+      0.0,
+      18.0
+    ],
+    "width_mm": 10.0,
+    "thickness_mm": 2.0,
+    "weighting": "uniform physical area",
+    "field_quantity": "|B|",
+    "normalization": "ROI area mean",
+    "remove_linear_trend": false,
+    "optimize_equivalent_objective": "variance(|B|) / mean(|B|)^2",
+    "role": "Preserved source ROI metadata; not the active objective. Reference ellipse is evaluated at each candidate stationary height."
+  },
+  "steel": {
+    "selected": "ma2015",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05,
+    "provenance": "Unchanged provisional published 45# steel input; not a measured material identification"
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969.0,
+    "main_left_direction_xz": [
+      0.0,
+      1.0
+    ],
+    "main_right_direction_xz": [
+      0.0,
+      -1.0
+    ]
+  },
+  "numerics": {
+    "order": 3,
+    "nonlinear_relative_residual": 2e-14,
+    "max_iterations": 55,
+    "linear_inverse": "sparsecholesky",
+    "baseline_L_mm": 960,
+    "refined_h_factor": 0.5,
+    "expanded_L_mm": 1920,
+    "threads": 1,
+    "priority": "BELOW_NORMAL",
+    "local_air_maxh_mm": 0.22,
+    "base_h_factor": 0.65,
+    "local_air_maxh_mm_base": 0.143,
+    "local_air_maxh_mm_refined": 0.11,
+    "local_air_strip_z_mm": [
+      10,
+      71
+    ],
+    "near_air_top_mm": 85.0,
+    "near_air_half_width_mm": 50.0
+  },
+  "execution": {
+    "stage1_authorized": true,
+    "stage2_authorized": false,
+    "optimization_authorized": true,
+    "initial_solve_released": true
+  },
+  "image_basis": "Geometry was visually confirmed by the parent; this preparation uses its explicit coordinates.",
+  "strengths": {
+    "inner_initial": [
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0
+    ],
+    "inner_bounds": [
+      0.0,
+      3.0
+    ],
+    "main_fixed": [
+      1.0,
+      1.0
+    ],
+    "mur_fixed": 1.05,
+    "interpretation": "Nonnegative absolute base-N40 Br/Hc multiplier; reversal represented by the independent magnetic angle",
+    "zero_strength_material": "Keep magnet domain and mur=1.05; only the remanence/coercive source becomes zero"
+  },
+  "source_run": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-20\\task-3\\A80_main20x10_eight_inner_stationary_height17_upper70_20261024_043917",
+  "change_from_source": "Only four fixed 3x3mm lower-row magnets added; all pre-existing solids/materials/bounds unchanged.",
+  "active_trial": "24 Cartesian source components equivalent to12 independent angles/strengths, plus point height.",
+  "display_name": "A80 main20x10mm; twelve fixed inner3mm; stationary height25"
+}

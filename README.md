@@ -1,5 +1,9 @@
 # NGSolve 磁極設計リポジトリ
 
+## 2026-10-24 停留点高さの研究系列
+
+[11試行の比較・最新5層結果](docs/STATIONARY_HEIGHT_20261024.md)／[原本・除外物の台帳](projects/planar_pair_yoke/catalog/stationary_height_20261024/README.md)／[新規コピーと再現準備](docs/STATIONARY_HEIGHT_REPRODUCE_20261024.md)。最新は2D第一段階の5層30磁石、停留高さ65.312765 mm。29反復の時間ガード停止で未収束です。過去の3D/性能研究も保持しています。
+
 ## 2026-10-23 セッションの追加保存
 
 [全研究の索引・結論](docs/SESSION_20261023.md)／[原本・除外データmanifest](catalog/session_20261023/README.md)／[新しい作業コピーと復元](docs/REPRODUCE_20261023.md)。有限奥行3Dは [projects/magnet_3d](projects/magnet_3d/README.md)、Radia検証は [projects/radia_validation](projects/radia_validation/README.md) に独立保存しています。以下の初回整理・過去の「3D未実装」は当時の記録です。
