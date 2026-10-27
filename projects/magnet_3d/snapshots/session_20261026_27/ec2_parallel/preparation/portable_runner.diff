@@ -1,0 +1,129 @@
+--- original/forward3d.py
++++ draft/forward3d_portable.py
+@@ -3,7 +3,7 @@
+ ENTRY=time.perf_counter()
+ import os
+ for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS'):os.environ[key]='1'
+-import argparse,json,sys,traceback,threading,contextlib,collections,datetime
++import argparse,json,sys,traceback,threading,contextlib,collections,datetime,shutil
+ from pathlib import Path
+ import numpy as np
+ import psutil
+@@ -54,7 +54,9 @@
+ class Runner:
+     def __init__(self,args):
+         self.args=args;self.out=ROOT/'runs'/args.tag;self.out.mkdir(exist_ok=False)
+-        self.proc=psutil.Process();self.proc.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
++        self.proc=psutil.Process();self.proc.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if os.name=='nt' else 10)
++        self.peak_rss=0;self.peak_private=0;self.monitor_error=None
++        if shutil.disk_usage(self.out).free<args.min_free_disk_gib*2**30:raise RuntimeError('Insufficient persistent output space')
+         self.cpu0=self.proc.cpu_times();self.host0=psutil.cpu_times();self.stop=threading.Event();self.stage='imports_and_setup'
+         self.times=collections.defaultdict(float);self.started=time.perf_counter();self.watch=threading.Thread(target=self.monitor,daemon=True);self.watch.start()
+     @contextlib.contextmanager
+@@ -65,19 +67,50 @@
+     def emit(self,stage,**kw):
+         self.stage=stage;row={'utc':utc(),'pid':self.proc.pid,'stage':stage,'elapsed_s':time.perf_counter()-ENTRY,**kw}
+         with (self.out/'progress.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(row)+'\n');f.flush()
+-        dump(self.out/'status.json',row);dump(ROOT/'status.json',{'run':self.args.tag,**row});print(json.dumps(row),flush=True)
++        dump(self.out/'status.json',row);print(json.dumps(row),flush=True)
++    def memory_snapshot(self):
++        m=self.proc.memory_info()
++        self.peak_rss=max(self.peak_rss,m.rss,getattr(m,'peak_wset',0))
++        self.peak_private=max(self.peak_private,getattr(m,'peak_pagefile',0))
++        return m
+     def monitor(self):
+-        while not self.stop.wait(2):
+-            m=self.proc.memory_info();av=psutil.virtual_memory().available
+-            try:dump(self.out/'live.json',{'utc':utc(),'pid':self.proc.pid,'stage':self.stage,'RSS_bytes':m.rss,'peak_RSS_bytes':m.peak_wset,'peak_private_bytes':m.peak_pagefile,'available_bytes':av,'elapsed_s':time.perf_counter()-ENTRY})
+-            except OSError:pass
+-            if m.peak_pagefile>24*2**30 or av<3*2**30:
+-                try:dump(self.out/'memory_guard.json',{'utc':utc(),'memory':m._asdict(),'available_bytes':av})
+-                finally:os._exit(3)
++        while not self.stop.wait(.5):
++            try:
++                m=self.memory_snapshot();av=psutil.virtual_memory().available
++                elapsed=time.perf_counter()-ENTRY
++                dump(self.out/'live.json',{'utc':utc(),'pid':self.proc.pid,'stage':self.stage,
++                    'RSS_bytes':m.rss,'peak_RSS_bytes':self.peak_rss,'available_bytes':av,'elapsed_s':elapsed})
++                reason=None
++                if elapsed>self.args.timeout_s:reason='walltime limit'
++                elif max(self.peak_rss,self.peak_private)>self.args.max_memory_gib*2**30:reason='per-task memory limit'
++                elif av<self.args.reserve_memory_gib*2**30:reason='host available memory reserve'
++                elif shutil.disk_usage(self.out).free<self.args.min_free_disk_gib*2**30:reason='disk reserve'
++                if reason:
++                    dump(self.out/'guard_failure.json',{'utc':utc(),'reason':reason,'elapsed_s':elapsed,'memory':m._asdict(),'available_bytes':av})
++                    os._exit(3)
++            except Exception as e:
++                self.monitor_error=repr(e)
++                try:dump(self.out/'guard_failure.json',{'utc':utc(),'reason':'monitor failure','error':repr(e)})
++                finally:os._exit(4)
+     def run(self):
+-        cfg=json.loads((ROOT/'config/case3d.json').read_text(encoding='utf-8-sig'));args=self.args
+-        dump(self.out/'settings.json',{'arguments':vars(args),'config_sha256':__import__('hashlib').sha256((ROOT/'config/case3d.json').read_bytes()).hexdigest(),
+-             'cold_initial_state':'all scalar potential coefficients exactly zero','threads':1,'BLAS_threads':1,'priority':'BELOW_NORMAL'})
++        args=self.args;config_path=Path(args.config) if args.config else ROOT/'config/case3d.json'
++        cfg=json.loads(config_path.read_text(encoding='utf-8-sig'))
++        from importlib import metadata
++        versions={}
++        for package in ('ngsolve','netgen-mesher','numpy','scipy','psutil','threadpoolctl'):
++            try:versions[package]=metadata.version(package)
++            except metadata.PackageNotFoundError:versions[package]=None
++        environment={'versions':versions,'python':sys.version,'platform':sys.platform,
++                     'NGSolve_threads':ng.GetNumThreads(),'requested_threads':args.threads,
++                     'thread_environment':{k:os.environ.get(k) for k in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS')}}
++        try:
++            from threadpoolctl import threadpool_info
++            environment['threadpools']=threadpool_info()
++        except ImportError:environment['threadpools']='threadpoolctl unavailable'
++        dump(self.out/'environment.json',environment)
++        if ng.__version__!='6.2.2608':raise RuntimeError('Baseline requires NGSolve 6.2.2608; compare other versions in a separately labeled experiment')
++        dump(self.out/'settings.json',{'arguments':vars(args),'config_sha256':__import__('hashlib').sha256(config_path.read_bytes()).hexdigest(),
++             'initial_state':args.warm_from or 'all scalar potential coefficients exactly zero','threads':args.threads,'BLAS_threads':1,'priority':'BELOW_NORMAL' if os.name=='nt' else 'nice+10'})
+         self.emit('geometry')
+         if args.mesh_from:
+             with self.timed('mesh_load'):
+@@ -100,6 +133,9 @@
+         with self.timed('initial_source_residual'):a.Apply(phi.vec,r)
+         source=float(np.linalg.norm(r.FV().NumPy()[free]))
+         if source<=0:raise RuntimeError('Missing magnetic source')
++        if args.warm_from:
++            with self.timed('warm_state_load'):phi.Load(args.warm_from)
++        # Source normalization is measured at zero even for a warm initial state.
+         for it in range(35):
+             with self.timed('nonlinear_residual'):a.Apply(phi.vec,r)
+             norm=float(np.linalg.norm(r.FV().NumPy()[free]));rel=norm/source;row={'iteration':it,'relative_residual':rel};history.append(row)
+@@ -148,21 +184,27 @@
+             phi.Save(str(self.out/'potential.sol'));dump(self.out/'Newton_history.json',history)
+             np.savez_compressed(self.out/'ROI90.npz',points_mm=pts,B_T=values,weights=w)
+             np.savetxt(self.out/'axis.csv',np.column_stack([zs,axisB*1000,np.linalg.norm(axisB,axis=1)*1000]),delimiter=',',header='z_mm,Bx_mT,By_mT,Bz_mT,Bnorm_mT',comments='')
+-        self.stop.set();self.watch.join();mem=self.proc.memory_info();elapsed=time.perf_counter()-ENTRY
++        self.stop.set();self.watch.join();mem=self.memory_snapshot();elapsed=time.perf_counter()-ENTRY
+         result={'complete':True,'utc':utc(),'tag':args.tag,'arguments':vars(args),'DOF':fes.ndof,'elements':mesh.ne,'order':args.order,
+-            'depth_mm':cfg['depth_mm'],'extent_mm':geom['extent_mm'],'mesh_scale':geom['scale'],'threads':1,'BLAS_threads':1,'priority':'BELOW_NORMAL','GPU':False,'MPI':False,
++            'depth_mm':cfg['depth_mm'],'extent_mm':geom['extent_mm'],'mesh_scale':geom['scale'],'threads':args.threads,'BLAS_threads':1,'priority':'BELOW_NORMAL' if os.name=='nt' else 'nice+10','GPU':False,'MPI':False,
+             'Newton_updates':len(history)-1,'CG_iterations_total':CGtotal,'BDDC_refreshes':refresh_count,'nonlinear_relative_residual':rel,
+             'center_Bxyz_mT':(center*1000).tolist(),'center_Bnorm_mT':float(np.linalg.norm(center)*1000),'ROI90':stats,
+-            'point_gradient90':derivatives,'cold_initial_state':'all scalar potential coefficients zero; no saved 2D state loaded',
++            'point_gradient90':derivatives,'initial_state':args.warm_from or 'all scalar potential coefficients zero; no saved 2D state loaded',
+             'timing_s':dict(self.times),'solver_loop_wall_s':solve_wall,'Python_entry_total_s':elapsed,'unattributed_s':elapsed-sum(self.times.values()),
+             'scope':'Python imports, new mesh or documented mesh load, FES/forms, cold solve incl checkpoints, 40000-point ellipse+axis and state output. Full postprocessing and plots excluded.',
+-            'memory':{'peak_RSS_bytes':mem.peak_wset,'peak_private_bytes':mem.peak_pagefile},'ngsolve_version':ng.__version__,'Python':sys.version,
++            'memory':{'peak_RSS_bytes':self.peak_rss,'peak_private_bytes':self.peak_private if os.name=='nt' else None,'measurement':'Windows OS high-water marks; Linux 0.5 second RSS sampling'},'ngsolve_version':ng.__version__,'Python':sys.version,
+             'material_inverse':inv.metadata}
+         dump(self.out/'result.json',result);self.emit('complete',center_mT=result['center_Bnorm_mT'],CV_ppm=stats['CV_ppm'],total_s=elapsed)
+ def main():
+-    p=argparse.ArgumentParser();p.add_argument('--tag',required=True);p.add_argument('--order',type=int,default=2);p.add_argument('--scale',type=float,default=1.6)
+-    p.add_argument('--extent',type=float,default=480.);p.add_argument('--mesh-from');p.add_argument('--max-dof',type=int,default=2000000)
+-    args=p.parse_args();ng.SetNumThreads(1);run=Runner(args)
++    p=argparse.ArgumentParser();p.add_argument('--tag',required=True);p.add_argument('--order',type=int,default=4);p.add_argument('--scale',type=float,default=1.6)
++    p.add_argument('--extent',type=float,default=480.);p.add_argument('--mesh-from',default='reference_mesh');p.add_argument('--max-dof',type=int,default=2000000)
++    p.add_argument('--threads',type=int,default=1);p.add_argument('--config');p.add_argument('--warm-from')
++    p.add_argument('--timeout-s',type=float,default=7200);p.add_argument('--max-memory-gib',type=float,default=24)
++    p.add_argument('--reserve-memory-gib',type=float,default=64);p.add_argument('--min-free-disk-gib',type=float,default=2)
++    args=p.parse_args()
++    if args.threads<1 or args.threads>8:p.error('Initial sweep supports 1..8 threads only')
++    if args.order!=4:p.error('This comparison draft is locked to p4; pass --order 4')
++    ng.SetNumThreads(args.threads);run=Runner(args)
+     try:
+         with ng.TaskManager():run.run()
+     except BaseException as e:

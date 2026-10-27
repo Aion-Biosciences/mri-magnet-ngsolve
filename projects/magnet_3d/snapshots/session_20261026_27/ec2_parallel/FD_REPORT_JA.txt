@@ -1,0 +1,129 @@
+EC2 3D磁場・有限差分の並列性能記録
+確認日時 UTC: 2026-10-25T20:30:57.434732+00:00
+
+小バッチ状態: {
+  "utc": "2026-10-25T20:05:16.555918+00:00",
+  "stage": "pilot_complete",
+  "completed_batches": [
+    "pilot_t4_cold_p1_h0",
+    "pilot_t4_warm_p1_h0",
+    "pilot_t4_warm_p2_h0",
+    "pilot_t4_warm_p4_h0",
+    "pilot_t4_warm_p4_h1",
+    "pilot_t4_warm_p4_h2"
+  ],
+  "elapsed_s": 2370.0685920610013,
+  "optimization_started": false,
+  "next": "Review h-sensitivity and numerical quality before increasing process count or running full-gradient batches."
+}
+
+代表バッチ状態: {
+  "utc": "2026-10-25T20:28:36.575027+00:00",
+  "stage": "representative_complete",
+  "completed_batches": [
+    "representative_p4_t4_h0",
+    "representative_p8_t4_h0",
+    "representative_p12_t4_h0",
+    "representative_p24_t2_h0"
+  ],
+  "elapsed_s": 1399.483571951001,
+  "PDE_jobs_per_setting": 24,
+  "optimization_started": false,
+  "P32_executed": false,
+  "P32_admission": {
+    "processes": 32,
+    "threads": 1,
+    "host_available_GiB": 370.64152908325195,
+    "worst_measured_worker_peak_GiB": 7.8149261474609375,
+    "per_worker_margin_factor": 1.35,
+    "guarded_worker_GiB": 10.550150299072266,
+    "host_reserve_GiB": 64,
+    "required_available_GiB": 401.6048095703125,
+    "memory_count_limit": 29,
+    "physical_CPU_count_limit": 48,
+    "conservative_count_limit": 29,
+    "unrelated_heavy_processes": [],
+    "passed": false,
+    "interpretation": "Conservative admission guard from observed workers; not a proof of an absolute hardware capacity."
+  },
+  "next": "Return measured throughput, numerical comparison, limits, and zero running workers. Optimization still pending user condition selection."
+}
+
+小バッチ：実変数2個、同じ4摂動評価
+タグ / P×T / 初期場 / h / 経過秒 / 評価毎時 / 同時ピークGiB / 平均使用CPUコア
+pilot_t4_cold_p1_h0 / 1×4 / cold / 0.001 / 1561.548 / 9.222 / 8.292 / 3.790
+pilot_t4_warm_p1_h0 / 1×4 / warm / 0.001 / 342.184 / 42.079 / 4.705 / 3.659
+pilot_t4_warm_p2_h0 / 2×4 / warm / 0.001 / 170.336 / 84.525 / 9.419 / 7.337
+pilot_t4_warm_p4_h0 / 4×4 / warm / 0.001 / 90.734 / 158.656 / 18.801 / 14.674
+pilot_t4_warm_p4_h1 / 4×4 / warm / 0.0003 / 94.607 / 152.166 / 18.799 / 14.825
+pilot_t4_warm_p4_h2 / 4×4 / warm / 0.0001 / 98.679 / 145.889 / 18.810 / 14.946
+
+代表バッチ：実変数12個、同じ24摂動評価
+タグ / P×T / 初期場 / h / 経過秒 / 評価毎時 / 同時ピークGiB / 平均使用CPUコア
+representative_p12_t4_h0 / 12×4 / warm / 0.001 / 243.167 / 355.273 / 56.451 / 42.944
+representative_p24_t2_h0 / 24×2 / warm / 0.001 / 231.642 / 372.947 / 111.479 / 45.629
+representative_p4_t4_h0 / 4×4 / warm / 0.001 / 579.759 / 149.021 / 18.832 / 14.343
+representative_p8_t4_h0 / 8×4 / warm / 0.001 / 319.694 / 270.236 / 37.630 / 28.750
+
+同一候補の数値一致（物理的な全勾配ゼロの認定とは別）
+pilot_t4_cold_p1_h0 → pilot_t4_warm_p1_h0: 合格、最大差 {"center_vector_max_abs_mT": 4.175171764309732e-14, "ROI_mean_abs_mT": 2.7533531010703882e-14, "CV_abs_ppm": 2.892193151637912e-10, "raw_gradient_max_abs_uT_per_mm": 2.6020852139652106e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.6026100385934114e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 7.374723817732409e-10}
+pilot_t4_warm_p1_h0 → pilot_t4_warm_p2_h0: 合格、最大差 {"center_vector_max_abs_mT": 1.7943207141456197e-15, "ROI_mean_abs_mT": 4.440892098500626e-16, "CV_abs_ppm": 9.458744898438454e-11, "raw_gradient_max_abs_uT_per_mm": 2.6020852139652106e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.168235369026661e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 4.316501600598599e-10}
+pilot_t4_warm_p1_h0 → pilot_t4_warm_p4_h0: 合格、最大差 {"center_vector_max_abs_mT": 1.2666869506419709e-15, "ROI_mean_abs_mT": 4.440892098500626e-16, "CV_abs_ppm": 1.5825207810848951e-10, "raw_gradient_max_abs_uT_per_mm": 3.469580178716569e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 1.7345882952213287e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 4.4019543565809727e-10}
+representative_p4_t4_h0 → representative_p12_t4_h0: 合格、最大差 {"center_vector_max_abs_mT": 3.4476815933409677e-15, "ROI_mean_abs_mT": 1.3322676295501878e-15, "CV_abs_ppm": 1.0732037480920553e-10, "raw_gradient_max_abs_uT_per_mm": 4.3371528590796515e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 3.0357661273683334e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 5.673710390396991e-10}
+representative_p4_t4_h0 → representative_p24_t2_h0: 合格、最大差 {"center_vector_max_abs_mT": 4.480621331858642e-15, "ROI_mean_abs_mT": 8.881784197001252e-16, "CV_abs_ppm": 1.673470251262188e-10, "raw_gradient_max_abs_uT_per_mm": 6.071532165918825e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.6020853027830526e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 5.364229060944581e-10}
+representative_p4_t4_h0 → representative_p8_t4_h0: 合格、最大差 {"center_vector_max_abs_mT": 4.3578489883518146e-15, "ROI_mean_abs_mT": 8.881784197001252e-16, "CV_abs_ppm": 9.458744898438454e-11, "raw_gradient_max_abs_uT_per_mm": 4.3371528590796515e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.6022462407127023e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 6.657501216977835e-10}
+摂動幅比較: {"h0を代表計測へ使用可能": true, "検証変数": [0, 21], "基準": "Jacobian norm disagreement <= 1e-4 + 0.001*reference_norm in uT/mm per q, for these two pilot variables only."}
+raw variable 0: h=1e-4比の相対ノルム差（1e-3,3e-4）=[6.537185319758027e-06, 8.671947290250645e-07]; 軸別最大絶対差=[[4.2522409131606764e-06, 3.252606508574729e-07, 1.363398041576147e-06], [5.926971837766359e-07, 1.301042598100821e-07, 2.1324376575648785e-07]]
+raw variable 21: h=1e-4比の相対ノルム差（1e-3,3e-4）=[4.530094543575347e-06, 7.166830012180854e-07]; 軸別最大絶対差=[[2.5799674894244617e-05, 2.159730725814768e-06, 9.835865057539195e-06], [4.06214413573025e-06, 2.602085196201642e-07, 1.8648133845999837e-06]]
+recovered variable 0: h=1e-4比の相対ノルム差（1e-3,3e-4）=[6.615566642259248e-06, 9.311099089996665e-07]; 軸別最大絶対差=[[4.266757520056397e-06, 3.080636545860216e-07, 1.3515673344954848e-06], [5.973231607669938e-07, 1.964742857296642e-08, 2.0919833332300186e-07]]
+recovered variable 21: h=1e-4比の相対ノルム差（1e-3,3e-4）=[4.535495370390095e-06, 7.189623951670135e-07]; 軸別最大絶対差=[[2.5789305801222906e-05, 2.1488530590474397e-06, 9.791874617803842e-06], [4.015150677716406e-06, 2.385224862067048e-07, 1.7515558283776045e-06]]
+資源判定 representative_p24_t2_h0_admission.json: {
+  "processes": 24,
+  "threads": 2,
+  "host_available_GiB": 370.6594924926758,
+  "worst_measured_worker_peak_GiB": 8.255245208740234,
+  "per_worker_margin_factor": 1.35,
+  "guarded_worker_GiB": 11.144581031799317,
+  "host_reserve_GiB": 64,
+  "required_available_GiB": 331.4699447631836,
+  "memory_count_limit": 27,
+  "physical_CPU_count_limit": 24,
+  "conservative_count_limit": 24,
+  "unrelated_heavy_processes": [],
+  "passed": true,
+  "interpretation": "Conservative admission guard from observed workers; not a proof of an absolute hardware capacity."
+}
+資源判定 representative_p32_t1_admission_only.json: {
+  "processes": 32,
+  "threads": 1,
+  "host_available_GiB": 370.64152908325195,
+  "worst_measured_worker_peak_GiB": 7.8149261474609375,
+  "per_worker_margin_factor": 1.35,
+  "guarded_worker_GiB": 10.550150299072266,
+  "host_reserve_GiB": 64,
+  "required_available_GiB": 401.6048095703125,
+  "memory_count_limit": 29,
+  "physical_CPU_count_limit": 48,
+  "conservative_count_limit": 29,
+  "unrelated_heavy_processes": [],
+  "passed": false,
+  "interpretation": "Conservative admission guard from observed workers; not a proof of an absolute hardware capacity."
+}
+
+範囲と解釈
+・固定p4メッシュ1113497 DOF、104070要素、同じ材料則・配置・強度上限。原本は変更していない。
+・coldは新しいプロセス・ゼロ初期ポテンシャル。warmは全候補が同じ収束済み基準場を読み込む。候補間の初期値持ち越しはない。
+・各候補で非線形接線を再組立する。候補間で接線行列やBDDCを無条件再利用していない。
+・NGSolveのTだけを増やし、OpenBLAS/OMP等は1。物理CPUに固定し、プロセス群は2 NUMAノードへ交互に配置する。
+・計測はPython起動、保存メッシュ読込、FES/組立、求解、チェックポイント、ROI評価、最終保存を含む。後から行う回復場診断は別計時。
+・前処理構築と接線組立の独立時間は未分離。NGSolve内部タイマーの異常値を確認したため、壁時計の合計区間を採用した。
+・1候補7200秒/24GiB、ホスト64GiB余裕、ディスク2GiB余裕を監視。段階開始時は最大実測RSS×1.35を用いて保守的に判定する。
+・代表点は6対の両磁化成分、12変数の24評価。全42列/84摂動を全設定で繰り返してはいない。未測定変数や別設計の速度は断定しない。
+・高さだけの差分は保存場の再評価で済み、追加PDEは0回。固定z=90mmのROIを均一度最適化へ変更していない。
+・同じhでの並列一致と、h依存・空間微分依存・離散化依存は別々に扱う。単一メッシュでの全勾配ゼロは未認定。
+・短い最適化は3D制約条件の回答待ち。まだ開始していない。これは全作業完了の報告ではなく、EC2停止もしていない。
+・実行中ジョブの有無は冒頭のスナップショット時点の状態であり、背景監督プロセスがrunningなら計算は継続している。
+
+保存先 EC2: /mnt/ngsolve/experiments/ec2_parallel_20261025
+Deer: C:\Users\shiro\Documents\Codex\2026-10-26\task-2\storage_attachment_20261025
+証跡: C:\Users\shiro\Documents\Codex\2026-10-26\task-2\storage_attachment_20261025\execution_snapshot_20261025T203059Z

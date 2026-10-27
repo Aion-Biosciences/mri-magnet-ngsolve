@@ -1,0 +1,67 @@
+EC2 / NGSolve 3D 並列性能実験 結果
+記録 UTC: 2026-10-25T20:30:57.434732+00:00
+
+実測で分かったこと
+・同一 p4 / 1,113,497 DOF の cold 単発は、1スレッド 1191.1秒 → 8スレッド 235.4秒（5.06倍）。
+・低並列パイロットの同じ4摂動は、warm startで1561.5秒 → 342.2秒（4.56倍）。
+・そのwarm 4摂動は、1プロセス×4スレッドから4プロセス×4スレッドで342.2秒 → 90.7秒（3.77倍）。
+・代表12変数の同じ24摂動では、計測済み最速が24プロセス×2スレッド：231.6秒、372.9評価/時。4×4比2.50倍。
+
+完了・未完了
+・FDの代表比較: representative_complete。継続監督: FD_complete。
+・短い最適化は3D点勾配制約の条件回答待ちで未開始。目的は従来の高さ最大化を保持。
+・全作業完了ではないためEC2を停止していない。停止対象は [EC2_INSTANCE_REDACTED] / ap-northeast-1。
+・実験の稼働中プロセス: 0（2026-10-25T20:28:51.353926+00:00確認）。
+
+同一 cold 評価（新Python、ゼロ初期場。OSファイルキャッシュは消去しない）
+T | 外部経過秒 | 1T初回比 | ピークGiB | Newton / CG
+1 (cold_lf_t1_r1) | 1191.120 | 1.000 | 7.811 | 10 / 804
+1 (cold_lf_t1_r2) | 1203.174 | 0.990 | 7.815 | 10 / 804
+2 (cold_lf_t2_r1) | 661.949 | 1.799 | 8.255 | 10 / 804
+4 (cold_lf_t4_r1) | 390.301 | 3.052 | 8.170 | 10 / 802
+8 (cold_lf_t8_r1) | 235.380 | 5.060 | 8.118 | 10 / 801
+
+有限差分の代表比較（12変数、同一24摂動。4評価パイロットとは分けて比較）
+P×T | バッチ秒 | 評価/時 | 4×4比 | 同時ピークGiB | 平均使用CPUコア
+4×4 | 579.759 | 149.021 | 1.000 | 18.832 | 14.343
+8×4 | 319.694 | 270.236 | 1.813 | 37.630 | 28.750
+12×4 | 243.167 | 355.273 | 2.384 | 56.451 | 42.944
+24×2 | 231.642 | 372.947 | 2.503 | 111.479 | 45.629
+24×2はスレッド数も変える構成比較。プロセス数だけの純粋なスケーリングとは区別する。
+
+数値品質
+・元の材料則・形状・磁石強度・境界・固定メッシュは保持。coldの中心/ROI平均はDeerと相対6.7e-16以内、CV差は4.6e-11 ppm以内。
+・全warm摂動は同じ収束済み基準場から開始。候補間で接線行列を使い回さず、各Newtonで再組立する。
+・同じ候補のcold/warm・P変更の照合結果は以下。これは数値的な同等性であり、物理的な全勾配ゼロの認定ではない。
+  pilot_t4_warm_p1_h0 対 pilot_t4_cold_p1_h0: 合格; {"center_vector_max_abs_mT": 4.175171764309732e-14, "ROI_mean_abs_mT": 2.7533531010703882e-14, "CV_abs_ppm": 2.892193151637912e-10, "raw_gradient_max_abs_uT_per_mm": 2.6020852139652106e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.6026100385934114e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 7.374723817732409e-10}
+  pilot_t4_warm_p2_h0 対 pilot_t4_warm_p1_h0: 合格; {"center_vector_max_abs_mT": 1.7943207141456197e-15, "ROI_mean_abs_mT": 4.440892098500626e-16, "CV_abs_ppm": 9.458744898438454e-11, "raw_gradient_max_abs_uT_per_mm": 2.6020852139652106e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.168235369026661e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 4.316501600598599e-10}
+  pilot_t4_warm_p4_h0 対 pilot_t4_warm_p1_h0: 合格; {"center_vector_max_abs_mT": 1.2666869506419709e-15, "ROI_mean_abs_mT": 4.440892098500626e-16, "CV_abs_ppm": 1.5825207810848951e-10, "raw_gradient_max_abs_uT_per_mm": 3.469580178716569e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 1.7345882952213287e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 4.4019543565809727e-10}
+  representative_p12_t4_h0 対 representative_p4_t4_h0: 合格; {"center_vector_max_abs_mT": 3.4476815933409677e-15, "ROI_mean_abs_mT": 1.3322676295501878e-15, "CV_abs_ppm": 1.0732037480920553e-10, "raw_gradient_max_abs_uT_per_mm": 4.3371528590796515e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 3.0357661273683334e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 5.673710390396991e-10}
+  representative_p24_t2_h0 対 representative_p4_t4_h0: 合格; {"center_vector_max_abs_mT": 4.480621331858642e-15, "ROI_mean_abs_mT": 8.881784197001252e-16, "CV_abs_ppm": 1.673470251262188e-10, "raw_gradient_max_abs_uT_per_mm": 6.071532165918825e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.6020853027830526e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 5.364229060944581e-10}
+  representative_p8_t4_h0 対 representative_p4_t4_h0: 合格; {"center_vector_max_abs_mT": 4.3578489883518146e-15, "ROI_mean_abs_mT": 8.881784197001252e-16, "CV_abs_ppm": 9.458744898438454e-11, "raw_gradient_max_abs_uT_per_mm": 4.3371528590796515e-11, "FD_Jacobian_max_abs_uT_per_mm_per_q": 2.6022462407127023e-08, "recovered_Jacobian_max_abs_uT_per_mm_per_q": 6.657501216977835e-10}
+・h=1e-3、3e-4、1e-4を実変数2つで比較。h=1e-3対1e-4のJacobian相対ノルム差は最大約6.6e-6。未測定の全変数へ一般化しない。
+・代表点は6磁石対のqx/qz計12変数（0始まり: 2,4,6,14,15,20,23,25,27,35,36,41）。21対の全42列/84摂動は計測していない。
+・高さはROI/点評価の位置だけを変えるので追加PDEは不要。空間差分/回復の定義と最適化の許容値は別途確認が必要。
+
+資源と未測定範囲
+・24×2 開始条件: 合格。必要空き331.5 GiB、実測空き370.7 GiB、64 GiB予備と実測最大RSS×1.35を含む。
+・32×1 開始条件: 未達。必要空き401.6 GiB、実測空き370.6 GiB、64 GiB予備と実測最大RSS×1.35を含む。
+・32×1は開始可否だけを確認し、実行していない。保守的な開始条件はハードウェアの絶対限界ではない。
+・各求解7200秒/24 GiB、ホスト空き64 GiB、ディスク空き2 GiBを監視し、ログ・場・チェックポイントを個別保存。
+
+環境・計時・再現性
+・m5.24xlarge / Xeon 8259CL、48物理コア・96vCPU、2 NUMA、RAM約373.7 GiB。SMTを96物理コアとは扱わない。
+・Amazon Linux 2 / glibc 2.26を維持。新EBSの隔離環境で公式NGSolve 6.2.2608をソースビルド。Python 3.11.17、NumPy 2.4.6、SciPy 1.17.1、OpenBLAS 0.3.34。
+・BLAS/OMP/MKL/NUMEXPRは1。NGSolveのTのみ変更し、物理コアへ固定、2 NUMAへプロセスを交互配置。
+・FDバッチ時間はプロセス起動、保存メッシュ読込、FES/組立、求解、ROI、チェックポイント、結果保存を含む。後処理の場回復は別計時。
+・新規メッシュ生成は別計測24.34秒。cold/FDの比較は保存済み同一メッシュを使用。
+・接線組立とBDDC構築の独立時間は未分離。NGSolve内部タイマーに不整合を確認したため、Python実時計の合計区間を報告する。
+・Windows .vol改行だけをLinux用コピーでCRLF→LFに変換。数値・接続・材料名の一致を確認。原本24ファイルはSHA256で保全。
+
+成果物
+EC2: /mnt/ngsolve/experiments/ec2_parallel_20261025
+Deer: C:\Users\shiro\Documents\Codex\2026-10-26\task-2\storage_attachment_20261025
+測定証拠: C:\Users\shiro\Documents\Codex\2026-10-26\task-2\storage_attachment_20261025\execution_snapshot_20261025T203059Z
+表: analysis/summary.csv、FD_performance.csv、FD_sensitivity.csv（JSON併設）
+比較図: analysis/thread_scaling.png、wall_time_components.png、FD_pilot_throughput.png、FD_representative_throughput.png
+詳細: FD_REPORT_JA.txt、EXECUTION_REPORT_JA.txt、保存スナップショット内の設定・ログ・比較判定。

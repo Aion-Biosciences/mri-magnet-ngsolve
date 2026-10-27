@@ -1,0 +1,67 @@
+{
+  "status": "blocked_before_first_EC2_solve",
+  "observed_utc": "2026-10-25T17:34:51Z",
+  "SSH": "success",
+  "host_key_verification": "strict_success",
+  "blocks": [
+    {
+      "action": "Create durable experiment directory, isolated Python environment and checkpoints",
+      "target": "EC2 /home/ec2-user on /dev/nvme0n1p1",
+      "reason": "Only 7868416 bytes free on the sole 8 GiB persistent disk",
+      "state": "pending_environment_resolution",
+      "denied": false,
+      "uncertain": false
+    },
+    {
+      "action": "Install same-version NGSolve 6.2.2608 from official Linux wheel",
+      "target": "Existing AL2 glibc 2.26 / Python 3.8.8",
+      "reason": "Official wheel needs glibc >=2.28 and Python >=3.10",
+      "state": "not_attempted_incompatible",
+      "denied": false,
+      "uncertain": false
+    },
+    {
+      "action": "Run short 3D height optimization",
+      "target": "3D stationary-point constraint definition",
+      "reason": "Need gz-only plus transverse checks versus full three-component equality choice and validated discretization/FD quality; height upper bound remains 90 mm",
+      "state": "pending_definition_and_baseline",
+      "denied": false,
+      "uncertain": false
+    }
+  ],
+  "EC2_experiment_directories_created": 0,
+  "EC2_packages_installed": 0,
+  "EC2_PDE_solves_started": 0,
+  "EC2_running_experiment_jobs": [],
+  "EC2_job_PID": null,
+  "first_EC2_baseline_start_ETA": null,
+  "EC2_speedup_measured": false,
+  "completed": [
+    "Read-only host inventory",
+    "24 immutable source copies and SHA256 checks",
+    "Exact p4 mesh baseline contract",
+    "252 feasible FD candidates with mapping/stencil tests",
+    "Portable instrumentation draft; local import/help and lightweight tests only"
+  ],
+  "remaining": [
+    "Persistent storage decision",
+    "Same-version AL2 environment feasibility",
+    "Linux portability and instrumentation validation",
+    "Cold reproducibility",
+    "Thread scaling",
+    "FD quality and throughput",
+    "3D constraint decision",
+    "Short optimizer comparison"
+  ],
+  "security": "No credentials copied or printed; no host-key bypass; no EC2 configuration, OS, system Python, network or credential changes; no commit/push",
+  "latest_observed_utc": "2026-10-25T17:46:59Z",
+  "latest_free_bytes": 7823360,
+  "disk_usage_report": "FOLLOWUP_JA.txt",
+  "disk_device_already_expanded": false,
+  "container_runtime_found": false,
+  "pending_authorization": [
+    "Explicit cleanup targets or storage changes",
+    "Container runtime installation if container path is selected"
+  ],
+  "no_further_3d_constraint_question_until_environment_resolved": true
+}

@@ -1,0 +1,130 @@
+EC2 NGSolve 実験: 環境整備と実行状況
+記録時刻 UTC: 2026-10-25T19:27:59.295948+00:00
+
+実施済み
+・指定された新規 EBS vol-0187df3ece4390b96 を serial・容量・署名なし・未マウント・ルートと別で再確認し、ext4 で初期化した。
+・容量は 1,073,741,824,000 bytes = 1000 GiB = 0.9765625 TiB = 約 1.074 TB。
+・/mnt/ngsolve に nodev,nosuid でマウント。実験ディレクトリだけを ec2-user 所有、0750 とした。
+・UUID=ba683963-e53d-4630-bbaf-d83e066c78d7 /mnt/ngsolve ext4 defaults,nofail,nodev,nosuid 0 2 を fstab に追加。
+  元 fstab は /mnt/ngsolve/admin/fstab.before-ngsolve-20261025 に保全、候補を findmnt --verify で検証。再起動はしていない。
+・OS、glibc 2.26、システム Python は維持。公式 micromamba と conda-forge の隔離ツールチェーンを新 EBS 内に作成。
+・NGSolve v6.2.2608 公式ソースを GUI/MPI/MKL 無効、OCC/OpenBLAS 有効でビルドし、import と数値検証に成功。
+  ホストへのコンテナランタイム導入、グループ追加、デーモン権限変更、ネットワーク変更はしていない。
+
+環境と比較の範囲
+CPU: Intel Xeon Platinum 8259CL、2 socket × 24 physical cores × 2 SMT = 96 vCPU、2 NUMA。
+RAM: 約 373.7 GiB。初期スレッド比較は NUMA 0 の異なる物理コア 0..T-1 に限定し SMT を使わない。
+Python: 3.11.17 (main, Oct 13 2026, 16:45:47) [GCC 15.3.0]
+NGSolve: 6.2.2608
+NGSolve source commit: 37cb7f9049921c87deec9250fb444754d1e31ab7
+Netgen module の表示: 6.2.0。浅い submodule checkout の版表示であり、採用コードは NGSolve v6.2.2608 が指定する
+96e5682f6ea43ba77ba3bb2ae4bb4bd1791f506e。旧 conda NGSolve への置換はしていない。
+NumPy: 2.4.6、SciPy: 1.17.1、OpenBLAS 0.3.34、BLAS/OMP は 1 スレッド。
+GCC 13.4.0、CMake 3.31.8、glibc 2.17 sysroot を隔離環境に配置してホスト glibc 2.26 に適合させた。
+古い sysroot の minor マクロ衝突だけをプリインクルードで解除。上流の計算ソースは変更せず git clean を確認。
+conda-explicit.txt、ソース commit/submodule、互換ヘッダ、CMake スクリプト、実行環境を保存済み。
+Windows wheel と Linux source build でビルド/BLAS は異なるため、まず同一メッシュで数値再現性を検証する。
+
+検証結果
+・小規模 3D Poisson の既知二次解、1/2 スレッド、212 DOF: L2 誤差 2.779e-15 / 2.787e-15。
+・固定 44 磁石の角度/強度、体積、40000 点の楕円積分、元の B-H 逆関数を検証済み。
+・固定形状の geometry + mesh 作成は 24.338771 秒。
+  うち geometry 0.899594 秒、mesh 23.358116 秒。
+  104070 要素。これは独立なメッシュ作成計測で、PDE 比較には原本の保存メッシュを使う。
+・最初の cold_t1_r1 は 2 秒で磁場ソースゼロを検知して停止。Windows .vol の CRLF が Linux 上で材料/境界名末尾の CR として残ることが原因。
+  失敗ログを保全し、結果には採用しない。実行用コピーだけ 167344 箇所の CRLF を LF に変換した。
+  原本 SHA256 は不変、数値文字列・節点・要素接続は不変。全材料/境界名、自由 DOF 1109655、ソース残差 1014.100561 を再確認した。
+
+現在の実行状況 (この時刻のスナップショット)
+{
+  "utc": "2026-10-25T19:24:48.353057+00:00",
+  "stage": "cold_sweep_complete",
+  "running_PID": null,
+  "runs": 5
+}
+FD sequence:
+{
+  "utc": "2026-10-25T19:27:56.497253+00:00",
+  "stage": "running",
+  "controller_PID": 40078,
+  "batch_PID": 40079,
+  "batch": "pilot_t4_cold_p1_h0",
+  "completed_batches": [],
+  "elapsed_s": 130.00993961800123
+}
+
+初回計測
+初回 EC2 cold 計測は完了し、原本との暫定再現性ゲートを通過した。
+タグ: cold_lf_t1_r1、Python entry 1188.978120 秒、外部計時 1191.120476 秒。
+中心 2.549492450575 mT、平均 2.579840874985 mT、CV 14353.568350642 ppm。
+Newton 10 更新、CG 計 804 回、最終相対残差 2.062942e-15。
+ピーク process tree RSS 7.810596 GiB (2秒標本、OS high-water は time ログを別記)。
+参照との差: {"relative_center_difference": 4.440892098500626e-16, "relative_ROI_mean_difference": 4.440892098500626e-16, "absolute_CV_ppm_difference": 5.4569682106375694e-12}
+初回時点の残り cold 比較 4 件を全て同じ時間と仮定した計画値は 79.4 分。
+高スレッドの実測前なので完了保証/上限ではない。FD・最適化はこの時間に含まない。
+このスナップショットで完了した cold 計測は 5 件。
+
+完了ケース（外部経過時間、倍率は初回1スレッド比）
+cold_lf_t1_r1: 1191.120 s / 1.000倍 / 7.811 GiB / Newton 10 / CG 804
+cold_lf_t1_r2: 1203.174 s / 0.990倍 / 7.815 GiB / Newton 10 / CG 804
+cold_lf_t2_r1: 661.949 s / 1.799倍 / 8.255 GiB / Newton 10 / CG 804
+cold_lf_t4_r1: 390.301 s / 3.052倍 / 8.170 GiB / Newton 10 / CG 802
+cold_lf_t8_r1: 235.380 s / 5.060倍 / 8.118 GiB / Newton 10 / CG 801
+
+
+計画
+・cold_lf_t1_r1, cold_lf_t1_r2, cold_lf_t2_r1, cold_lf_t4_r1, cold_lf_t8_r1 の順。
+・全て p4 / 1113497 DOF / 104070 要素 / 同一原本メッシュの改行互換コピー / ゼロ初期ポテンシャル。
+  cold は新規 Python プロセスとゼロ PDE 初期値の意味。OS ファイルキャッシュは消去しておらず、メッシュは事前検証で読み込み済み。
+  今後の warm は同じ収束済みベースポテンシャルを明示して読み込む別計測とする。
+・各求解 7200 秒、24 GiB 上限、ホスト空き 64 GiB / EBS 空き 2 GiB の保護。
+・SSH 切断に耐える独立プロセス、Newton ごとの checkpoint.sol、タスク別ログ・状態・メモリ監視。
+・一件でも失敗/収束不足/参照値との差超過なら後続停止。原本の中心/平均/CV との暫定診断閾値は 1e-5 相対/1e-5 相対/1 ppm。
+・初回実測後に first_measurement_estimate.json に残り cold 比較の計画時間を保存する。FD/最適化の時間はまだ未測定。
+・壁時計は mesh/load、FES、material/form、residual、接線+BDDC更新、接線のみ、CG、line search、ROI、保存を区別。
+  BDDC の内訳は NGSolve のネイティブタイマーも併記する。ネストしたタイマーを足して二重計上しない。
+  初回では native BDDC Finalize が全体壁時計より大きく、不整合がある。独立した前処理秒数としては採用しない。
+  壁時計で検証できた接線+BDDC更新 357.20 秒、接線のみ 116.15 秒、CG 621.35 秒、残差/線探索 91.74 秒を使用する。
+  前処理構築の独立壁時計計測は追加の計測改善が残る。総時間と比較値にはこの native 値を混ぜない。
+  小規模227 DOFでも組立0.001秒に対して native BDDC Finalize が9130秒となる異常を再現した。
+  公式ソースでもBDDCは要素組立中に局所行列を受け取る構造で、単純に組立後Updateへ分離する変更は適用していない。
+
+未実施・残る判断
+・1スレッドの反復再現と1/2/4/8スレッド比較は全5件完了。全ケースで基準磁場・ROI数値が一致。FDは上記の現行状態を参照。短い最適化は3D制約条件の回答待ちで未着手。
+・実際の設計変数 qx 21 + qz 21 と高さ z/10 を確認済み。固定形状・磁化だけの変更はメッシュ再利用可。
+・高さは標本位置のみを動かすため追加 PDE は不要。42 磁化成分は強度上限円盤を守る2次精度差分を準備済み。
+  保存済み基準場の高さ差分は0.440秒、3D局所回復と高さ差分は0.578秒、いずれも追加PDEは0回だった。
+  z=90mmの回復gyは約0.00403..0.00408 µT/mm。半径2mm/次数4の小さい高さ刻みではJacobianにノイズが増える。
+  raw/回復場とも単一の刻み・単一のメッシュだけで3D全勾配ゼロを認定しない。
+・h=1e-3, 3e-4, 1e-4 の入力生成は検証済み。数値勾配の h 依存・cold/warm・並列一致の検証はこれから。
+・fd_batch.py と sample_height.py を EC2 に保存し CLI 読み込み確認済み。実行状況は冒頭のFD状態と保存場診断結果を参照。
+  fd_batch.py は cold 比較完了を要求し、同一候補一覧、排他ロック、個別ログ、実測メモリ余裕、段階的 P 増加を確認する。
+  sample_height.py は保存済みポテンシャルから高さ上限内の片側差分を評価し、新たな PDE は解かない。
+・3D の最適化条件は研究上の確認が必要。元の目的は停留点高さ最大化であり CV 最小化ではない。
+  元の高さ上限 90 mm を保つと採用初期点は3Dで非停留。軸上候補 95.808 mm は上限外。
+  自然な候補は 10..90 mm の高さ範囲を維持し、元の軸方向勾配ゼロを継承して3D全勾配を診断、または3成分を制約化する方法。
+  ここは実質的な研究条件選択なので無断変更しない。再現性・FDは先に進められる。
+・ルートの空きは約 7.3 MiB のまま。EBS には約 980 GiB の空き。既存データ/キャッシュは削除していない。
+・現在の承認待ち/権限拒否はない。上記の3D制約定義以外に新しい許可は要求していない。
+
+全作業完了後の停止依頼
+・対象 ID は [EC2_INSTANCE_REDACTED]、region は ap-northeast-1 (東京)、m5.24xlarge。
+・ユーザーは、全ての承認済み並列化/高速化検証の完了と成果保存後に、このインスタンスを停止するよう追加依頼した。
+・今は停止していない。TerminateInstances は使用しない。制約選択の確認待ちは「全作業完了」と扱わない。
+・EC2 内 /usr/bin/aws は認証情報を取得できず、Describe/停止 DryRun と shutdown 動作の確認は失敗した。
+  拒否された IAM 権限の確定ではなく、認証情報なしで API 実行前に失敗。資格情報を作成/設定していない。
+・Deer の既存 Chrome コンソールで対象 ID/DNS を照合し、更新後の実行中、IAM ロールなし、停止保護無効、停止メニュー選択可能を確認。
+  コンソール経由の停止候補はあるが、StopInstances の権限そのものはまだ証明されていない。
+・計算完了後は、成果物保存/回収と他ジョブを再確認した上でコンソール StopInstances を試し、外部表示 stopped まで確認する。
+  既存コンソールの設定ダイアログで shutdown 動作「停止」を確認し、保存せずキャンセルした。
+  sudo -n -l により /sbin/shutdown -h now の既存実行権限も読み取り確認した。まだ停止操作は実施していない。
+  コンソール操作が利用できない場合も、全作業完了後に限り確認済みの OS shutdown 経路を使用できる。
+  SSH 切断だけで成功とせず、コンソール上の stopped まで確認する。停止できなければ ID/region と完了状態を報告する。
+・既存コンソール URL / ブラウザー ID / 読み取り結果は stop_path_console.json、CLI の結果は results/stop_path_check.json。
+
+保存先
+EC2: /mnt/ngsolve/experiments/ec2_parallel_20261025
+Deer 証拠スナップショット: C:\Users\shiro\Documents\Codex\2026-10-26\task-2\storage_attachment_20261025\execution_snapshot_20261025T192800Z
+小さい証拠 ZIP: C:\Users\shiro\Documents\Codex\2026-10-26\task-2\storage_attachment_20261025\execution_snapshot_20261025T192800Z.zip
+原本: C:/Users/shiro/Documents/Codex/2026-10-20/task-3/A80_3D_depth80_fixed42_upper90_20261025_134020
+鍵や認証情報は成果物に含まない。原本に編集なし。commit/push なし。

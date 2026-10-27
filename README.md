@@ -1,5 +1,9 @@
 # NGSolve 磁極設計リポジトリ
 
+## 2026-10-26〜27 JST の追加成果
+
+[2D最適化・3D性能・図表の一覧](docs/SESSION_20261026_27.md)／[原本・除外物の台帳](catalog/session_20261026_27/README.md)／[再現時の注意](docs/REPRODUCE_20261026_27.md)。最終6ケースとユーザー打切り例を区別し、14条件カタログ・左初期値比較・C12軸上図を追加しました。大容量生データはGit外に保持しています。
+
 ## 2026-10-24 停留点高さの研究系列
 
 [11試行の比較・最新5層結果](docs/STATIONARY_HEIGHT_20261024.md)／[原本・除外物の台帳](projects/planar_pair_yoke/catalog/stationary_height_20261024/README.md)／[新規コピーと再現準備](docs/STATIONARY_HEIGHT_REPRODUCE_20261024.md)。最新は2D第一段階の5層30磁石、停留高さ65.312765 mm。29反復の時間ガード停止で未収束です。過去の3D/性能研究も保持しています。

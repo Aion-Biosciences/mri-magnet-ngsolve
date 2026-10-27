@@ -1,0 +1,35 @@
+{
+  "geometry": "42 inner3mm squares;21 LR pairs;fixed20x20mm mains outward15deg;12mm yoke and nonlinear steel wedges",
+  "ROI": {
+    "reference_surface_z_mm": 0,
+    "center_xz_mm": [
+      0,
+      44
+    ],
+    "full_width_mm": 10,
+    "full_thickness_mm": 2,
+    "shape": "ellipse",
+    "area_weighting": "Gauss squared radius100 xuniformazimuth400;40000points"
+  },
+  "objective": "variance(|B|)/mean(|B|)^2;reportedRMS/CVppm;no linear detrending",
+  "physical_constraints": "21right angles in radians,21strengths0..3;left angle=-right;no mean field floor;no stationary-gradient constraints",
+  "stage": "stage1 magnetization only;no body rotation or position changes",
+  "ndof": 676060,
+  "element_order": 3,
+  "outer_boundary_halfwidth_mm": 960,
+  "nonlinear_residual_tolerance": 2e-14,
+  "gradient": "one consistent Jacobian factorization plus42 source tangent RHS;analytic polar chain rule",
+  "numerical_stopping": {
+    "objective_scale": 315.6637622079736,
+    "gtol_scaled": 1e-06,
+    "ftol_scaled": 1e-11
+  },
+  "material": {
+    "mur": 1.05,
+    "Hc_A_per_m": 969969,
+    "Br_T": 1.279843943536,
+    "steel": "ma2015 PCHIP H(B);1.91T endpoint;vacuum_c1 tail,0.05Ttransition"
+  },
+  "compatibility": "NGSolve6.2.2608,Python3.11.9 on Deer;Python/numpy/scipy/psutil/NGSolve required;test binary mesh/sol compatibility and676060DOF",
+  "independence": "latestwarm candidate not cold/refinement/boundary validated;earlier39000.567candidate fully validated"
+}

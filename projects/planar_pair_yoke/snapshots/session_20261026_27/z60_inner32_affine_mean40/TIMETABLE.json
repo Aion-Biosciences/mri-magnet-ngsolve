@@ -1,0 +1,231 @@
+{
+  "as_of_UTC": "2026-10-26T12:24:15.847741+00:00",
+  "request_to_report_elapsed_s": 2333.847741,
+  "agent_task_elapsed_s": 2267.847741,
+  "approval_wait_s": 158.0,
+  "optimization_validation_criticalpath_s": 1148.307479,
+  "timing_methodology": "Combined agent intervals include reasoning, code edits, tool execution/wait and compute monitoring. Not pure model thinking, CPU time or exact active coding. Overlapping intervals are not additive. Parent timestamps are explicitly identified; admission approximate.",
+  "rows": [
+    {
+      "stage": "依頼から準備タスク開始",
+      "start_UTC": "2026-10-26T11:45:22+00:00",
+      "end_UTC": "2026-10-26T11:46:28+00:00",
+      "start_JST": "10/26 20:45:22",
+      "end_JST": "10/26 20:46:28",
+      "elapsed_s": 66.0,
+      "category": "dispatch",
+      "overlap": "",
+      "evidence": "Parent-provided event times; admission approximately recorded"
+    },
+    {
+      "stage": "起動承認待ち",
+      "start_UTC": "2026-10-26T11:46:28+00:00",
+      "end_UTC": "2026-10-26T11:49:06+00:00",
+      "start_JST": "10/26 20:46:28",
+      "end_JST": "10/26 20:49:06",
+      "elapsed_s": 158.0,
+      "category": "approval_wait",
+      "overlap": "Local geometry/code preparation continued; not additive",
+      "evidence": "Parent-provided approval time"
+    },
+    {
+      "stage": "Codex: 形状確認・実装・試験・起動/転送操作",
+      "start_UTC": "2026-10-26T11:46:28+00:00",
+      "end_UTC": "2026-10-26T12:01:46.100864+00:00",
+      "start_JST": "10/26 20:46:28",
+      "end_JST": "10/26 21:01:46",
+      "elapsed_s": 918.100864,
+      "category": "agent_work_combined",
+      "overlap": "Includes approval wait, environment startup, transfer; not pure active coding",
+      "evidence": "Parent admission and remote controller first mesh launch; includes model/tool waits"
+    },
+    {
+      "stage": "EC2起動からSSH・環境確認",
+      "start_UTC": "2026-10-26T11:56:52+00:00",
+      "end_UTC": "2026-10-26T11:59:58.950540+00:00",
+      "start_JST": "10/26 20:56:52",
+      "end_JST": "10/26 20:59:58",
+      "elapsed_s": 186.95054,
+      "category": "environment",
+      "overlap": "Overlaps Codex preparation; first SSH timed out, second passed",
+      "evidence": "AWS launch time and remote probe UTC"
+    },
+    {
+      "stage": "meshing_three_parallel",
+      "start_UTC": "2026-10-26T12:01:46.100864+00:00",
+      "end_UTC": "2026-10-26T12:02:04.127008+00:00",
+      "start_JST": "10/26 21:01:46",
+      "end_JST": "10/26 21:02:04",
+      "elapsed_s": 18.026144,
+      "category": "compute_criticalpath",
+      "overlap": "3 concurrent jobs; individual times separate",
+      "evidence": "Controller monotonic and UTC stage log"
+    },
+    {
+      "stage": "baseline_and_directional_derivatives",
+      "start_UTC": "2026-10-26T12:02:04.154001+00:00",
+      "end_UTC": "2026-10-26T12:03:14.174527+00:00",
+      "start_JST": "10/26 21:02:04",
+      "end_JST": "10/26 21:03:14",
+      "elapsed_s": 70.020526,
+      "category": "compute_criticalpath",
+      "overlap": "1 concurrent jobs; individual times separate",
+      "evidence": "Controller monotonic and UTC stage log"
+    },
+    {
+      "stage": "optimization",
+      "start_UTC": "2026-10-26T12:03:14.219168+00:00",
+      "end_UTC": "2026-10-26T12:18:24.637258+00:00",
+      "start_JST": "10/26 21:03:14",
+      "end_JST": "10/26 21:18:24",
+      "elapsed_s": 910.41809,
+      "category": "compute_criticalpath",
+      "overlap": "1 concurrent jobs; individual times separate",
+      "evidence": "Controller monotonic and UTC stage log"
+    },
+    {
+      "stage": "independent_validations_three_parallel",
+      "start_UTC": "2026-10-26T12:18:24.640586+00:00",
+      "end_UTC": "2026-10-26T12:20:07.799511+00:00",
+      "start_JST": "10/26 21:18:24",
+      "end_JST": "10/26 21:20:07",
+      "elapsed_s": 103.158925,
+      "category": "compute_criticalpath",
+      "overlap": "3 concurrent jobs; individual times separate",
+      "evidence": "Controller monotonic and UTC stage log"
+    },
+    {
+      "stage": "feasibility_restoration_and_three_parallel_revalidation",
+      "start_UTC": "2026-10-26T12:20:42.561538+00:00",
+      "end_UTC": "2026-10-26T12:22:22.526647+00:00",
+      "start_JST": "10/26 21:20:42",
+      "end_JST": "10/26 21:22:22",
+      "elapsed_s": 99.965109,
+      "category": "compute_criticalpath",
+      "overlap": "3 concurrent jobs; individual times separate",
+      "evidence": "Controller monotonic and UTC stage log"
+    },
+    {
+      "stage": "mesh_base",
+      "start_UTC": "2026-10-26T12:01:46.208795+00:00",
+      "end_UTC": "2026-10-26T12:01:56.278833+00:00",
+      "start_JST": "10/26 21:01:46",
+      "end_JST": "10/26 21:01:56",
+      "elapsed_s": 10.070038,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "mesh_refined",
+      "start_UTC": "2026-10-26T12:01:47.218950+00:00",
+      "end_UTC": "2026-10-26T12:02:01.311588+00:00",
+      "start_JST": "10/26 21:01:47",
+      "end_JST": "10/26 21:02:01",
+      "elapsed_s": 14.092638,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "mesh_expanded",
+      "start_UTC": "2026-10-26T12:01:48.224963+00:00",
+      "end_UTC": "2026-10-26T12:02:00.305792+00:00",
+      "start_JST": "10/26 21:01:48",
+      "end_JST": "10/26 21:02:00",
+      "elapsed_s": 12.080829,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "baseline",
+      "start_UTC": "2026-10-26T12:02:04.276801+00:00",
+      "end_UTC": "2026-10-26T12:03:10.677169+00:00",
+      "start_JST": "10/26 21:02:04",
+      "end_JST": "10/26 21:03:10",
+      "elapsed_s": 66.400368,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "optimization",
+      "start_UTC": "2026-10-26T12:03:14.312736+00:00",
+      "end_UTC": "2026-10-26T12:18:23.620644+00:00",
+      "start_JST": "10/26 21:03:14",
+      "end_JST": "10/26 21:18:23",
+      "elapsed_s": 909.307908,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "validation_base",
+      "start_UTC": "2026-10-26T12:20:42.716327+00:00",
+      "end_UTC": "2026-10-26T12:21:53.204421+00:00",
+      "start_JST": "10/26 21:20:42",
+      "end_JST": "10/26 21:21:53",
+      "elapsed_s": 70.488094,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "validation_refined",
+      "start_UTC": "2026-10-26T12:20:43.786567+00:00",
+      "end_UTC": "2026-10-26T12:22:22.526647+00:00",
+      "start_JST": "10/26 21:20:43",
+      "end_JST": "10/26 21:22:22",
+      "elapsed_s": 98.74008,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "validation_expanded",
+      "start_UTC": "2026-10-26T12:20:44.840166+00:00",
+      "end_UTC": "2026-10-26T12:22:07.414316+00:00",
+      "start_JST": "10/26 21:20:44",
+      "end_JST": "10/26 21:22:07",
+      "elapsed_s": 82.57415,
+      "category": "individual_job",
+      "overlap": "Nested in stage criticalpath; do not sum with stages",
+      "evidence": "Supervisor end time minus measured monotonic external_s"
+    },
+    {
+      "stage": "結果梱包・EC2からDeer転送・SHA照合",
+      "start_UTC": "2026-10-26T12:22:22.526647+00:00",
+      "end_UTC": "2026-10-26T12:23:02.077351+00:00",
+      "start_JST": "10/26 21:22:22",
+      "end_JST": "10/26 21:23:02",
+      "elapsed_s": 39.550704,
+      "category": "preservation",
+      "overlap": "Includes orchestration/tool waiting",
+      "evidence": "Controller final validation and local receive verification"
+    },
+    {
+      "stage": "Codex: 監視・資料コード作成・結果確認・報告",
+      "start_UTC": "2026-10-26T12:01:46.100864+00:00",
+      "end_UTC": "2026-10-26T12:24:15.847741+00:00",
+      "start_JST": "10/26 21:01:46",
+      "end_JST": "10/26 21:24:15",
+      "elapsed_s": 1349.746877,
+      "category": "agent_work_combined",
+      "overlap": "Overlaps compute; model thinking/tool waits not separately observable",
+      "evidence": "Observed task interval through current report build"
+    },
+    {
+      "stage": "依頼から現在の報告・保存準備",
+      "start_UTC": "2026-10-26T11:45:22+00:00",
+      "end_UTC": "2026-10-26T12:24:15.847741+00:00",
+      "start_JST": "10/26 20:45:22",
+      "end_JST": "10/26 21:24:15",
+      "elapsed_s": 2333.847741,
+      "category": "end_to_end",
+      "overlap": "Elapsed, not sum of rows; final backup/stop are subsequent records",
+      "evidence": "Parent request time and current local UTC"
+    }
+  ],
+  "final_stop": "Pending parent coordination after verified backup; not yet counted"
+}

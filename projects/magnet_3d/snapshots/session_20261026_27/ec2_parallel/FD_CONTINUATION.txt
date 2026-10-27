@@ -1,0 +1,69 @@
+FD experiment: COMPLETE as of 2026-10-25 20:28:51 UTC
+
+All 6 pilot and 4 representative conditions completed (120 PDE evaluations).
+No experiment worker or supervisor remains running. No failed FD result.
+P24*T2: 231.642 seconds, 372.947 evaluations/hour, 111.479 GiB peak.
+P12*T4: 243.167 seconds, 355.273 evaluations/hour, 56.451 GiB peak.
+All identical-candidate numerical equivalence gates passed.
+P32*T1 was not run: conservative memory admission requires 401.6 GiB available,
+but 370.6 GiB was available. This is not an absolute hardware capacity claim.
+Do not restart the completed sequences. See MEASUREMENT_SUMMARY_JA.txt,
+final_job_state.json, and analysis/FD_performance.csv for final evidence.
+Short optimization remains pending the scientific-condition reply; do not start it.
+EC2 remains running because the all-work-complete stop condition has not been met.
+
+The text below is retained as HISTORICAL preparation notes, not pending work.
+
+Remote base: /mnt/ngsolve/experiments/ec2_parallel_20261025
+Existing strict-host-key SSH connection only; no new credentials.
+Original case and material law remain immutable. No optimization before the parent's scientific-condition reply.
+
+Running pilot launched 2026-10-25 19:25 UTC:
+supervisor 40078, fd_sequence.py --threads 4.
+Sequence: 4 identical candidates for actual variables 0 and 21,
+cold P1 -> fixed-base warm P1 -> warm P2 -> warm P4,
+then warm P4 at h=3e-4 and 1e-4. h0 is 1e-3.
+Each step has failure/memory/time guards and cross-batch numerical-equivalence gates.
+Do not restart or duplicate the sequence while it is running.
+
+Monitor from Deer with execute_remote_script.py and progress_fd_only.py.
+watch_fd_change.py waits at most 50 seconds for a job/batch boundary.
+collect_small_results.py saves a bounded live snapshot on Deer.
+analyze_fd_snapshot.py and write_fd_report.py summarize that snapshot.
+
+Prepared next experiment, not launched as of this note:
+UPDATE: a conditional continuation supervisor is now launched; see fd_continuation.pid
+and results/fd_continuation_status.json. It waits for pilot_complete, executes the
+prepared numerical review, and launches the representative sequence only on a pass.
+Do NOT manually launch_representative.py while this conditional supervisor exists/runs.
+The numbered procedure below describes its guarded steps, not a duplicate launch request.
+representative_plan.json selects magnet pairs 2,4,6,14,15,20 (zero based),
+both qx and qz components: 12 variables, exactly 24 PDE candidates per setting.
+The six pairs span six heights, transverse positions, the strongest and weakest pair.
+Settings: P4*T4 -> P8*T4 -> P12*T4 -> P24*T2, identical candidates/h/warm source.
+The goal is representative scaling; do not mechanically repeat all 84 perturbations.
+
+Before launching:
+1. Confirm results/fd_sequence_status.json is pilot_complete and no pilot workers remain.
+2. Run review_pilot_quality.py in the isolated environment, inspect results/pilot_quality_review.json.
+   Numerical differences, h sensitivity, and per-axis errors must be reviewed.
+   The numerical throughput gate is not a physical gradient-zero certificate.
+3. If that review allows h0, execute local launch_representative.py through execute_remote_script.py.
+   It starts representative_sequence.py detached and saves representative_sequence.pid.
+4. resource_guard.py checks fresh other jobs, memory, OS high-water peaks, and host reserve at each step.
+   Preserve worst measured peak * 1.35 and 64 GiB available memory reserve.
+   Each new P increases by at most 2x; any failed numerical comparison stops escalation.
+5. P32*T1 is admission-only in this plan. It is not launched; report memory evidence and unmeasured scope.
+
+After representative completion:
+Collect evidence, generate/inspect comparison tables and plots, Japanese FD report,
+verify saved files and current process state, and return results promptly.
+No unrelated new research after FD completion. No optimization until condition selection is answered.
+Because optimization is pending, do NOT treat completed FD as ALL work complete and stop EC2 automatically.
+Stop request applies only after all authorized work is done/saved/retrieved and no unrelated jobs are active.
+
+Current limitations to preserve:
+Native NGSolve BDDC timing is invalid even on a tiny test. Use wall-time tangent+BDDC combined blocks.
+Single-mesh full-gradient zero is not certified. Do not change physics or success thresholds.
+Cold thread sweep is complete: external seconds T1=1191.120/1203.174, T2=661.949, T4=390.301, T8=235.380.
+All center/ROI numerical comparisons passed at roundoff scale.

@@ -1,0 +1,98 @@
+{
+  "UTC": "2026-10-26T11:23:20.387289+00:00",
+  "status": "BOUNDED_SPEED_INVESTIGATION_COMPLETE",
+  "scope": "Same three states; one sequential measurement per thread setting; includes setup and complete objective and mean gradients; no optimizer rerun",
+  "settings": [
+    8,
+    24
+  ],
+  "selected_threads": 24,
+  "internal_speedup": 1.3706089217097661,
+  "external_speedup": 1.3567444466609653,
+  "external_time_reduction_percent": 26.29415197083992,
+  "investigation_elapsed_s": 133.1443003989989,
+  "phase_totals": [
+    {
+      "threads": 8,
+      "total_s": 75.63192151200019,
+      "external_s": 76.44856887300011,
+      "peak_RSS_GiB": 1.8121070861816406,
+      "nonlinear_s": 54.27238346900049,
+      "residual_assembly_norm_s": 5.287496162001844,
+      "Jacobian_assembly_s": 8.898719094000626,
+      "factorization_s": 33.81613294900126,
+      "linear_solve_s": 1.279615412999192,
+      "line_search_s": 4.148917746999359,
+      "sensitivity_s": 19.799959345999014,
+      "sensitivity_Jacobian_s": 1.6605281810007,
+      "sensitivity_factorization_s": 6.3085167150002235,
+      "sensitivity_solve_defect_s": 10.228215443996305,
+      "ROI_derivative_s": 0.4780630539953563
+    },
+    {
+      "threads": 24,
+      "total_s": 55.18125580100059,
+      "external_s": 56.34706599400124,
+      "peak_RSS_GiB": 2.1765975952148438,
+      "nonlinear_s": 39.78602115400099,
+      "residual_assembly_norm_s": 2.0075296239974705,
+      "Jacobian_assembly_s": 3.6960048959936103,
+      "factorization_s": 31.36640288200215,
+      "linear_solve_s": 0.7575076480025018,
+      "line_search_s": 1.6194614260057278,
+      "sensitivity_s": 13.820746569999756,
+      "sensitivity_Jacobian_s": 0.6902751449997595,
+      "sensitivity_factorization_s": 5.8977905249994365,
+      "sensitivity_solve_defect_s": 6.25722556799883,
+      "ROI_derivative_s": 0.4194108529991354
+    }
+  ],
+  "numerical_checks": [
+    {
+      "state": "initial",
+      "mean_difference_T": 2.0816681711721685e-17,
+      "mean_feasibility_same": true,
+      "mean_gradient_relative_inf_difference": 7.885543598259987e-14,
+      "gradient_relative_inf_difference": 1.801967812472022e-12,
+      "CV_difference_ppm": 1.4970282791182399e-09,
+      "Newton_updates_equal": true
+    },
+    {
+      "state": "optimizer_evaluation90",
+      "mean_difference_T": 1.3877787807814457e-17,
+      "mean_feasibility_same": true,
+      "mean_gradient_relative_inf_difference": 4.6896787611950907e-14,
+      "gradient_relative_inf_difference": 6.157159105736616e-12,
+      "CV_difference_ppm": 1.1978045222349465e-09,
+      "Newton_updates_equal": true
+    },
+    {
+      "state": "restored_final",
+      "mean_difference_T": 6.938893903907228e-18,
+      "mean_feasibility_same": true,
+      "mean_gradient_relative_inf_difference": 5.920987326409383e-14,
+      "gradient_relative_inf_difference": 2.672035435953337e-12,
+      "CV_difference_ppm": 9.094947017729282e-11,
+      "Newton_updates_equal": true
+    }
+  ],
+  "measured_adoption": "24NGSolve threads, BLAS1 for this same model future sequential evaluation; full optimizer wall-time gain not measured",
+  "unchanged": [
+    "physical model",
+    "hard mean bound",
+    "strength bounds",
+    "FEM targets",
+    "final candidate",
+    "optimizer checkpoints"
+  ],
+  "rejected": [
+    "Unconditional reuse of nonlinear tangent across changed states: violates consistent Newton/sensitivity logic",
+    "Extensive optimization of plot/I/O costs: measured plotting1.28s is negligible"
+  ],
+  "untested": [
+    "Two-adjoint approach for objective and mean could replace40tangent right-hand sides, but requires derivation and directional validation; not implemented",
+    "Multi-RHS native factor solve may reduce serial solve overhead; current inverse reused40times already",
+    "Threads32/48/96 and NUMA sweeps not measured; diminishing returns expected but not asserted"
+  ],
+  "concurrency": "Final independent validation already measured3processesx8threads85.66s. Do not assign3x24without controlled resource/performance measurement."
+}

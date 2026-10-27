@@ -1,0 +1,14 @@
+        from importlib import metadata
+        versions={}
+        for package in ('ngsolve','netgen-mesher','numpy','scipy','psutil','threadpoolctl'):
+            try:versions[package]=metadata.version(package)
+            except metadata.PackageNotFoundError:versions[package]=None
+        environment={'versions':versions,'python':sys.version,'platform':sys.platform,
+                     'NGSolve_threads':ng.GetNumThreads(),'requested_threads':args.threads,
+                     'thread_environment':{k:os.environ.get(k) for k in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS')}}
+        try:
+            from threadpoolctl import threadpool_info
+            environment['threadpools']=threadpool_info()
+        except ImportError:environment['threadpools']='threadpoolctl unavailable'
+        dump(self.out/'environment.json',environment)
+        if ng.__version__!='6.2.2608':raise RuntimeError('Baseline requires NGSolve 6.2.2608; compare other versions in a separately labeled experiment')
