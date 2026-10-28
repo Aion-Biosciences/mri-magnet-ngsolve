@@ -1,0 +1,264 @@
+{
+  "formulation": "full_domain_3D_scalar_potential",
+  "geometry_mm": {
+    "A": 80.0,
+    "yoke": [
+      -40.0,
+      -13.0,
+      40.0,
+      0.0
+    ],
+    "yoke_width_mm": 80.0,
+    "yoke_thickness_mm": 13.0,
+    "inner_count": 6,
+    "inner_sizes_mm": [
+      5.0,
+      5.0,
+      3.0,
+      3.0,
+      5.0,
+      5.0
+    ],
+    "inner_centers_xz_mm": [
+      [
+        -17.0,
+        7.527036446661393
+      ],
+      [
+        -8.8,
+        7.527036446661393
+      ],
+      [
+        -2.6,
+        8.527036446661393
+      ],
+      [
+        2.6,
+        8.527036446661393
+      ],
+      [
+        8.8,
+        7.527036446661393
+      ],
+      [
+        17.0,
+        7.527036446661393
+      ]
+    ],
+    "inner_original_ids_1based": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "main_width_mm": 20.0,
+    "main_height_mm": 10.0,
+    "main_left_polygon": [
+      [
+        -40,
+        -9.999999999999979
+      ],
+      [
+        -22.679491924311215,
+        0
+      ],
+      [
+        -27.679491924311204,
+        8.660254037844393
+      ],
+      [
+        -44.999999999999986,
+        -1.339745962155586
+      ]
+    ],
+    "main_right_polygon": [
+      [
+        44.999999999999986,
+        -1.339745962155586
+      ],
+      [
+        27.679491924311204,
+        8.660254037844393
+      ],
+      [
+        22.679491924311215,
+        0
+      ],
+      [
+        40,
+        -9.999999999999979
+      ]
+    ],
+    "steel_polygon": [
+      [
+        -40,
+        -13.0
+      ],
+      [
+        40,
+        -13.0
+      ],
+      [
+        40,
+        -9.999999999999979
+      ],
+      [
+        22.679491924311215,
+        0
+      ],
+      [
+        -22.679491924311215,
+        0
+      ],
+      [
+        -40,
+        -9.999999999999979
+      ]
+    ],
+    "main_rotation_deg": [
+      29.99999999999993,
+      -29.99999999999993
+    ],
+    "main_rotation_pivots_mm": [
+      [
+        -40,
+        -9.999999999999979
+      ],
+      [
+        40,
+        -9.999999999999979
+      ]
+    ],
+    "steel_total_area_mm2": 866.7949192431126,
+    "geometry_variant": "recessed_yoke",
+    "geometry_authority": "13mm recessed yoke; central top0 bottom-13; outer lower corner x+/-40, inner lower cornerz0, full main/yoke contact. Centers unchanged."
+  },
+  "angles": {
+    "mode": "body_and_magnetization",
+    "convention": "0deg=+x, positive toward+z; six inner magnets left-to-right",
+    "initial_deg_left_to_right": [
+      -103.61084516922531,
+      29.721891433740026,
+      120.76099046658818,
+      -120.76099046658818,
+      -29.721891433740026,
+      103.61084516922531
+    ],
+    "independent_variables": 4,
+    "initialization": "Each depth has its own previous z35 3D final angles in experiment.json; regenerated per evaluation."
+  },
+  "ROI": {
+    "shape": "ellipse",
+    "allowed_shapes": [
+      "ellipse",
+      "rectangle"
+    ],
+    "center_mm": [
+      0.0,
+      25.0
+    ],
+    "width_mm": 15.0,
+    "thickness_mm": 3.0,
+    "weighting": "uniform physical area",
+    "field_quantity": "|B|",
+    "normalization": "ROI area mean",
+    "remove_linear_trend": true,
+    "optimize_equivalent_objective": "(area_mean(residual_after_affine_fit^2)+slope_weight*area_mean(fitted_slope^2))/area_mean(|B|)^2",
+    "role": "Fixed ellipse with penalized affine trend and residual inhomogeneity",
+    "quadrature": {
+      "radial_squared_Gauss": 100,
+      "azimuth_uniform": 400
+    },
+    "height_reference": {
+      "plane": "central yoke top",
+      "surface_z_mm": 0.0,
+      "distance_mm": 25.0,
+      "absolute_center_z_mm": 25.0
+    },
+    "objective_type": "affine_residual_plus_weighted_slope",
+    "slope_weight": 0.4
+  },
+  "steel": {
+    "selected": "ma2015",
+    "tail": "vacuum_c1",
+    "tail_transition_T": 0.05,
+    "provenance": "Unchanged provisional published 45# steel input; not a measured material identification"
+  },
+  "magnet": {
+    "name": "N40",
+    "mur": 1.05,
+    "Hc_A_m": 969969.0,
+    "main_left_direction_xz": [
+      -0.4999999999999989,
+      0.8660254037844393
+    ],
+    "main_right_direction_xz": [
+      -0.4999999999999989,
+      -0.8660254037844393
+    ],
+    "main_magnetization_angles_deg": [
+      119.99999999999993,
+      240.00000000000006
+    ]
+  },
+  "symmetry": {
+    "full_domain_FEM": true,
+    "pairs": [
+      {
+        "pair_index_1based": 1,
+        "left_index_0based": 0,
+        "right_index_0based": 5
+      },
+      {
+        "pair_index_1based": 2,
+        "left_index_0based": 1,
+        "right_index_0based": 4
+      },
+      {
+        "pair_index_1based": 3,
+        "left_index_0based": 2,
+        "right_index_0based": 3
+      }
+    ]
+  },
+  "execution": {
+    "geometry_confirmed": true,
+    "initial_solve_released": true,
+    "optimization_authorized": true
+  },
+  "mean_floor_rule": {
+    "type": "none",
+    "fixed_floor_T": null
+  },
+  "mean_field_lower_bound_T": null,
+  "strengths": {
+    "inner_fixed": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "main_fixed": [
+      1.0,
+      1.0
+    ],
+    "optimization_variables": false
+  },
+  "outer_angle": {
+    "initial_deg": 23.578178478201835,
+    "minimum_deg": 7.0,
+    "maximum_deg": 30.000000000000004,
+    "minimum_yoke_thickness_mm": 3.0,
+    "maximum_whole_width_mm": 90.0,
+    "minimum_noncontact_clearance_mm": 0.5,
+    "coupling": "outer lower corner x+-40; inner lower corner z0; full contact machined steel; main Br follows body",
+    "actual_deg": 29.99999999999993,
+    "width_limit_note": "Dependent width guard88->90mm with thickness11->13mm; edge thickness remains>=3mm."
+  },
+  "source_case": "A80_yoke13_3Dopt_depth60_80_20261027",
+  "change_from_source": "Only fixed ROI center35->25mm. Separate optimization at each depth; no mean floor."
+}
