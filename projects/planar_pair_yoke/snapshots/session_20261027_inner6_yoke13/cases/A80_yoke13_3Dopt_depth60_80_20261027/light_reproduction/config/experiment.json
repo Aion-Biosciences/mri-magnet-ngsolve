@@ -1,0 +1,76 @@
+{
+  "case": "A80_yoke13_3Dopt_depth60_80_20261027",
+  "source_2d_case": "/mnt/ngsolve/experiments/A80_stage2_yoke13_mainangle4_gap05_mean50_lambda04_20261027",
+  "initial_x_rad": [
+    1.8083503889770431,
+    -0.5187448654390615,
+    -2.107676891611447,
+    0.5235987755982976
+  ],
+  "depths_mm": [
+    60,
+    80
+  ],
+  "objective": "(area weighted affine residual variance+.4*slope variance)/actual mean|B|^2 on15x3mm central y0 reference ellipse centeredz35",
+  "mean_floor_T": null,
+  "twoD_mean_floor_T_reference_only": 0.05,
+  "strengths_fixed": 1,
+  "geometry": "central thickness13mm bottom-13; outer7..30deg, edge>=3mm, whole width<=90mm, noncontactgap>=.5mm; existing exact coupled main/yoke geometry",
+  "worker_threads": 8,
+  "workers_each_depth": 4,
+  "maximum_concurrent_workers": 8,
+  "maximum_total_NGS_threads": 64,
+  "BLAS_threads": 1,
+  "FEM_order": 4,
+  "mesh_scale": 1.3,
+  "outer_extent_mm": 480,
+  "nonlinear_relative_residual": 1e-12,
+  "FD_step_deg": 1.0,
+  "initial_half_step_confirmation_deg": 0.5,
+  "baseline_p4": {
+    "60": {
+      "DOF": 735561,
+      "order": 4,
+      "extent_mm": 480.0,
+      "center_mT": 30.903711329434163,
+      "mean_mT": 31.158816461629492,
+      "mean_50mT_passed": false,
+      "residual_RMS_ppm": 8404.021123729395,
+      "slope_RMS_ppm": 21079.78423516002,
+      "total_RMS_ppm": 22693.278177667333,
+      "weighted_RMS_ppm": 15759.774503731023,
+      "gx_T_m": 5.7598479361685855e-06,
+      "gz_T_m": -0.8757615035719407,
+      "nonlinear_residual": 1.1380190461241874e-13,
+      "timing_s": 69.93951518100039
+    },
+    "80": {
+      "DOF": 826601,
+      "order": 4,
+      "extent_mm": 480.0,
+      "center_mT": 36.19010829791407,
+      "mean_mT": 36.44793903555563,
+      "mean_50mT_passed": false,
+      "residual_RMS_ppm": 7306.1374084636145,
+      "slope_RMS_ppm": 19641.671782771726,
+      "total_RMS_ppm": 20956.500524979918,
+      "weighted_RMS_ppm": 14411.722728397315,
+      "gx_T_m": -2.7072096353346503e-07,
+      "gz_T_m": -0.9545312742588496,
+      "nonlinear_residual": 1.3104594546967117e-15,
+      "timing_s": 80.15695342199979
+    }
+  },
+  "baseline_mesh_difference_RMS_ppm": {
+    "60": 1.4597192826659011,
+    "80": 1.2400543968633428
+  },
+  "practical_stop": "relative objective change<.1% over five accepted steps after6iterations, max20iterations; strictKKT not claimed",
+  "speed_phase_plan": [
+    "profile measured geometry/mesh/material/tangent_BDDC/CG/line-search/postprocessing",
+    "same-geometry same-order controlled8/16thread comparison under no other numerical jobs",
+    "test BDDC refresh interval3 against existing2 while fresh tangent and residual verification retained",
+    "test warm start only if safe same physical field transfer can be verified; no unconditional tangent reuse"
+  ],
+  "physical_problem_unchanged": true
+}

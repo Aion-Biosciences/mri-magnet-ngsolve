@@ -1,0 +1,1398 @@
+{
+  "status": "INDEPENDENTLY_VALIDATED",
+  "model": "planar2D infinite depth",
+  "case": {
+    "status": "initial_evaluation_authorized",
+    "formulation": "planar_2D_Ay_infinite_depth",
+    "physical_depth_mm": null,
+    "geometry_mm": {
+      "A": 80.0,
+      "yoke": [
+        -40.0,
+        -8.0,
+        40.0,
+        0.0
+      ],
+      "yoke_width_mm": 80.0,
+      "yoke_thickness_mm": 8.0,
+      "inner_count": 6,
+      "inner_sizes_mm": [
+        5.0,
+        5.0,
+        3.0,
+        3.0,
+        5.0,
+        5.0
+      ],
+      "inner_centers_xz_mm": [
+        [
+          -16.0,
+          9.5
+        ],
+        [
+          -10.0,
+          9.5
+        ],
+        [
+          -4.5,
+          10.5
+        ],
+        [
+          4.5,
+          10.5
+        ],
+        [
+          10.0,
+          9.5
+        ],
+        [
+          16.0,
+          9.5
+        ]
+      ],
+      "inner_original_ids_1based": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "main_width_mm": 20.0,
+      "main_height_mm": 10.0,
+      "main_left_polygon": [
+        [
+          -40.0,
+          0.0
+        ],
+        [
+          -20.30384493975584,
+          3.4729635533386065
+        ],
+        [
+          -22.040326716425145,
+          13.321041083460686
+        ],
+        [
+          -41.7364817766693,
+          9.84807753012208
+        ]
+      ],
+      "main_right_polygon": [
+        [
+          41.7364817766693,
+          9.84807753012208
+        ],
+        [
+          22.040326716425145,
+          13.321041083460686
+        ],
+        [
+          20.30384493975584,
+          3.4729635533386065
+        ],
+        [
+          40.0,
+          0.0
+        ]
+      ],
+      "steel_polygon": [
+        [
+          -40,
+          -8
+        ],
+        [
+          40,
+          -8
+        ],
+        [
+          40,
+          0
+        ],
+        [
+          20.30384493975584,
+          3.4729635533386065
+        ],
+        [
+          20.30384493975584,
+          0
+        ],
+        [
+          -20.30384493975584,
+          0
+        ],
+        [
+          -20.30384493975584,
+          3.4729635533386065
+        ],
+        [
+          -40,
+          0
+        ]
+      ],
+      "steel_wedge_left": [
+        [
+          -40,
+          0
+        ],
+        [
+          -20.30384493975584,
+          0
+        ],
+        [
+          -20.30384493975584,
+          3.4729635533386065
+        ]
+      ],
+      "steel_wedge_right": [
+        [
+          20.30384493975584,
+          3.4729635533386065
+        ],
+        [
+          20.30384493975584,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "main_rotation_deg": [
+        10.0,
+        -10.0
+      ],
+      "main_rotation_pivots_mm": [
+        [
+          -40.0,
+          0.0
+        ],
+        [
+          40.0,
+          0.0
+        ]
+      ],
+      "steel_total_area_mm2": 708.4040286651338,
+      "inner_top_mm": 12.0,
+      "placement_authority": "Exact outward2mm/up1mm shift of previous actual centers; no extra adjustment.",
+      "geometry_authority": "Bottom yoke width80; main outsidebottomcorner pivots at+-40,z0; triangular steel wedges follow rotated bottomedge. Magnets may overhang80mm footprint."
+    },
+    "angles": {
+      "mode": "magnetization_only",
+      "allowed_modes": [
+        "magnetization_only"
+      ],
+      "convention": "0 degrees is +x; positive rotation is from +x toward +z",
+      "independent_variables": 3,
+      "symmetry_constraint": "Mx(-x,z)=Mx(x,z); Mz(-x,z)=-Mz(x,z); equal pair strengths",
+      "equal_gap_constraint_after_rotation": false,
+      "shape_angles_deg_initial": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "magnetization_angles_deg_initial": [
+        180.0,
+        180.0,
+        180.0,
+        180.0,
+        180.0,
+        180.0
+      ],
+      "stages": {
+        "stage1": {
+          "shape": "fixed",
+          "magnetization": "3 paired angles and3 strengths"
+        },
+        "stage2": {
+          "authorized": false
+        }
+      },
+      "stage_transition_note": "Fixed body positions; three paired directions and three paired strengths; fixed ROI.",
+      "ordering": "Six inner magnets left-to-right; symmetric pairs outer-to-inner.",
+      "initial_deg_by_index": [
+        180.0,
+        180.0,
+        180.0,
+        180.0,
+        180.0,
+        180.0
+      ]
+    },
+    "ROI": {
+      "shape": "ellipse",
+      "allowed_shapes": [
+        "ellipse",
+        "rectangle"
+      ],
+      "center_mm": [
+        0.0,
+        35.0
+      ],
+      "width_mm": 15.0,
+      "thickness_mm": 3.0,
+      "weighting": "uniform physical area",
+      "field_quantity": "|B|",
+      "normalization": "ROI area mean",
+      "remove_linear_trend": true,
+      "optimize_equivalent_objective": "(area_mean(residual_after_affine_fit^2)+slope_weight*area_mean(fitted_slope^2))/area_mean(|B|)^2",
+      "role": "Fixed ellipse with penalized affine trend and residual inhomogeneity",
+      "quadrature": {
+        "radial_squared_Gauss": 100,
+        "azimuth_uniform": 400
+      },
+      "height_reference": {
+        "plane": "central yoke top",
+        "surface_z_mm": 0.0,
+        "distance_mm": 35.0,
+        "absolute_center_z_mm": 35.0,
+        "magnet_top_z_mm": 13.321041083460686,
+        "distance_above_magnet_top_mm": 21.678958916539315,
+        "inner_top_z_mm": 12.0,
+        "main_highest_z_mm": 13.321041083460686
+      },
+      "objective_type": "affine_residual_plus_weighted_slope",
+      "slope_weight": 0.1
+    },
+    "steel": {
+      "selected": "ma2015",
+      "tail": "vacuum_c1",
+      "tail_transition_T": 0.05,
+      "provenance": "Unchanged provisional published 45# steel input; not a measured material identification"
+    },
+    "magnet": {
+      "name": "N40",
+      "mur": 1.05,
+      "Hc_A_m": 969969.0,
+      "main_left_direction_xz": [
+        -0.17364817766693033,
+        0.984807753012208
+      ],
+      "main_right_direction_xz": [
+        -0.17364817766693033,
+        -0.984807753012208
+      ],
+      "main_magnetization_angles_deg": [
+        100.0,
+        260.0
+      ]
+    },
+    "numerics": {
+      "order": 3,
+      "nonlinear_relative_residual": 2e-14,
+      "max_iterations": 55,
+      "linear_inverse": "sparsecholesky",
+      "baseline_L_mm": 960,
+      "refined_h_factor": 0.5,
+      "expanded_L_mm": 1920,
+      "threads": 8,
+      "priority": "BELOW_NORMAL",
+      "local_air_maxh_mm": 0.22,
+      "base_h_factor": 0.65,
+      "local_air_maxh_mm_base": 0.143,
+      "local_air_maxh_mm_refined": 0.11,
+      "local_air_strip_z_mm": [
+        30.0,
+        40.0
+      ],
+      "near_air_top_mm": 65.0,
+      "near_air_half_width_mm": 50.0
+    },
+    "execution": {
+      "stage1_authorized": true,
+      "stage2_authorized": false,
+      "optimization_authorized": true,
+      "initial_solve_released": true,
+      "ROI_height_confirmed": true,
+      "geometry_confirmed": true
+    },
+    "image_basis": "Parent visually confirmed image: main width20 height10 before rotation. Inner locations are modeler-selected approximate symmetric noncontact arrangement, not exact raster metrology.",
+    "strengths": {
+      "inner_initial": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inner_bounds": [
+        0.0,
+        3.0
+      ],
+      "main_fixed": [
+        1.0,
+        1.0
+      ],
+      "mur_fixed": 1.05,
+      "interpretation": "Nonnegative absolute base-N40 Br/Hc multiplier; reversal represented by the independent magnetic angle",
+      "zero_strength_material": "Keep magnet domain and mur=1.05; only the remanence/coercive source becomes zero"
+    },
+    "source_run": "C:\\Users\\shiro\\Documents\\Codex\\2026-10-26\\task-2\\A80_main20x10_outer10_yoke8_inner6_ROI15x3_z35_mean70_20261027",
+    "change_from_source": "Only all6 inner centers outward2mm/up1mm and fixed absolute meanfloor50mT. Same fresh allleft scale1 initialization.",
+    "active_trial": "Minimize weighted affine residual and slope energy; no point-gradient equality or height optimization",
+    "display_name": "A80 main20x10 / inner6 shiftedout2 up1 / ROI15x3 z35 / fixedmean50mT / affine lambda0.1",
+    "symmetry": {
+      "full_domain_FEM": true,
+      "pairs": [
+        {
+          "pair_index_1based": 1,
+          "left_index_0based": 0,
+          "right_index_0based": 5
+        },
+        {
+          "pair_index_1based": 2,
+          "left_index_0based": 1,
+          "right_index_0based": 4
+        },
+        {
+          "pair_index_1based": 3,
+          "left_index_0based": 2,
+          "right_index_0based": 3
+        }
+      ]
+    },
+    "physical_depth_metadata_note": "Inherited 60mm metadata; inactive in infinite-depth planar2D. Not the separate depth80mm 3D case.",
+    "per_case_constraints": {
+      "mean_field_lower_bound_T": 0.04,
+      "definition": "Area-weighted mean magnitude over the fixed10x2mm ellipse",
+      "sign": "mean_B_T/0.040-1 >= 0"
+    },
+    "depth_note": "Planar 2D infinite-depth field; no finite-depth 60 or 80 mm claim.",
+    "mean_floor_rule": {
+      "type": "fixed_absolute",
+      "fixed_floor_T": 0.05,
+      "quantity": "uniform area mean of total |B| over fixed ROI",
+      "initial_mean_not_used_as_threshold": true,
+      "initial_mean_B_T": 0.0940523332460346,
+      "initial_center_B_T": 0.09344717441400914
+    }
+  },
+  "initial": {
+    "mean_B_T": 0.0940523332460346,
+    "center_Bmag_T": 0.09344717441400914,
+    "gx_T_per_m": 7.337030487094764e-07,
+    "gz_T_per_m": -2.8910783658833634,
+    "RMS_ppm": 23898.603346276483,
+    "residual_RMS_ppm": 6296.303719985024,
+    "slope_RMS_ppm": 23054.279458885067,
+    "weighted_RMS_ppm": 9632.934167279158
+  },
+  "final": {
+    "mean_B_T": 0.050050007394074836,
+    "center_Bmag_T": 0.0500577609956686,
+    "gx_T_per_m": 1.534912212717184e-06,
+    "gz_T_per_m": -0.8762122681512293,
+    "RMS_ppm": 13302.921964503967,
+    "residual_RMS_ppm": 2137.6310505040415,
+    "slope_RMS_ppm": 13130.052029051792,
+    "weighted_RMS_ppm": 4670.042091527626
+  },
+  "mean_floor_T": 0.05,
+  "mean_margin_T": 5.000739407483301e-05,
+  "final_slope_norm_T_per_m": 0.8762122681525737,
+  "iterations": 47,
+  "evaluations": 57,
+  "stop_reason": "Optimization terminated successfully",
+  "strict_KKT_passed": false,
+  "scipy_success": true,
+  "final_KKT": {
+    "mean_B_T": 0.050050007394074836,
+    "requested_mean_floor_T": 0.05,
+    "mean_margin_T": 5.000739407483301e-05,
+    "constraint_scaled": 0.0010001478814967157,
+    "mean_feasible": true,
+    "lambda_estimated": 0.0,
+    "lambda_sign_convention": "L=f_scaled-lambda*(mean/lower-1),lambda>=0",
+    "constraint_active_for_KKT": false,
+    "projected_Lagrangian_gradient_inf": 0.33356163401557276,
+    "objective_projected_gradient_inf": 0.33356163401557276,
+    "complementarity_abs": 0.0,
+    "strength_feasible": true,
+    "full_gradient_scaled": [
+      0.031411906557009,
+      -0.33356163401557276,
+      -0.07337012885238084,
+      -0.1304881625763137,
+      -0.022185345610304098,
+      0.02878869162064906
+    ],
+    "mean_constraint_gradient": [
+      0.10796782763303857,
+      -0.6845598401860273,
+      -0.15250375190381601,
+      -0.25570587938487555,
+      -0.03990800435805687,
+      0.06413639001883689
+    ],
+    "projected_Lagrangian_gradient": [
+      0.031411906557009,
+      -0.33356163401557276,
+      -0.07337012885238084,
+      0.0,
+      0.0,
+      0.02878869162064906
+    ]
+  },
+  "validations": {
+    "base": {
+      "mean_B_T": 0.050050007394074836,
+      "center_Bmag_T": 0.0500577609956686,
+      "gx_T_per_m": 1.534912212717184e-06,
+      "gz_T_per_m": -0.8762122681512293,
+      "RMS_ppm": 13302.921964503967,
+      "residual_RMS_ppm": 2137.6310505040415,
+      "slope_RMS_ppm": 13130.052029051792,
+      "weighted_RMS_ppm": 4670.042091527626,
+      "ndof": 477475,
+      "margin_T": 5.000739407483301e-05,
+      "state_solve": {
+        "wall_s": 42.45542270000442,
+        "start_from": "cold",
+        "history": [
+          {
+            "iteration": 0,
+            "relative_residual": 1.0,
+            "absolute_scaled_residual": 0.014765830062949233,
+            "step": 1.0
+          },
+          {
+            "iteration": 1,
+            "relative_residual": 0.038093563556686486,
+            "absolute_scaled_residual": 0.0005624830859701887,
+            "step": 1.0
+          },
+          {
+            "iteration": 2,
+            "relative_residual": 0.0028377297501564498,
+            "absolute_scaled_residual": 4.190143525538552e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 3,
+            "relative_residual": 0.0010910091228985316,
+            "absolute_scaled_residual": 1.6109655305847012e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 4,
+            "relative_residual": 0.00040192127514404596,
+            "absolute_scaled_residual": 5.9347012474608445e-06,
+            "step": 1.0
+          },
+          {
+            "iteration": 5,
+            "relative_residual": 8.060578030409443e-05,
+            "absolute_scaled_residual": 1.1902112540616786e-06,
+            "step": 1.0
+          },
+          {
+            "iteration": 6,
+            "relative_residual": 1.835376490544065e-05,
+            "absolute_scaled_residual": 2.7100857360905814e-07,
+            "step": 1.0
+          },
+          {
+            "iteration": 7,
+            "relative_residual": 2.46773518610741e-06,
+            "absolute_scaled_residual": 3.643815839842242e-08,
+            "step": 1.0
+          },
+          {
+            "iteration": 8,
+            "relative_residual": 2.475270363162289e-07,
+            "absolute_scaled_residual": 3.6549421542308994e-09,
+            "step": 1.0
+          },
+          {
+            "iteration": 9,
+            "relative_residual": 1.4709320324478613e-08,
+            "absolute_scaled_residual": 2.1719532425273648e-10,
+            "step": 1.0
+          },
+          {
+            "iteration": 10,
+            "relative_residual": 1.1345418954740226e-10,
+            "absolute_scaled_residual": 1.6752452827865729e-12,
+            "step": 1.0
+          },
+          {
+            "iteration": 11,
+            "relative_residual": 9.809427564375474e-15,
+            "absolute_scaled_residual": 1.4484434043037824e-16
+          }
+        ],
+        "phase_timers": {
+          "residual_assembly_norm_s": 5.358026000001701,
+          "Jacobian_assembly_s": 8.963055700005498,
+          "factorization_s": 21.258080899977358,
+          "linear_solve_s": 1.4191934000118636,
+          "line_search_s": 5.330599100037944
+        },
+        "final_relative_residual": 9.809427564375474e-15,
+        "Newton_updates": 11
+      },
+      "steel": {
+        "max_sampled_B_T": 2.0664895446609903,
+        "max_sample_position_reference_m": [
+          -0.0203325210559686,
+          0.0034354561803689896
+        ],
+        "samples": 86835,
+        "sampling": "Seven interior barycentric samples per steel triangle. Corner maximum is mesh dependent; not a certified supremum.",
+        "fraction_samples_above_table_endpoint": 2.3032187482006105e-05,
+        "table_endpoint_B_T": 1.91,
+        "percentiles_T": {
+          "50": 1.007465990308204,
+          "95": 1.1896955295792695,
+          "99": 1.3713077908590046
+        }
+      },
+      "denser_quadrature_metrics": {
+        "mean_B_T": 0.05005000739076944,
+        "RMS_T": 0.0006658113421057561,
+        "RMS_ppm": 13302.921953784758,
+        "total_CV_ppm": 13302.921953784758,
+        "relative_variance": 0.00017696773250848848,
+        "residual_variance_T2": 1.1446528978677332e-08,
+        "slope_variance_T2": 4.3185821429799554e-07,
+        "residual_RMS_ppm": 2137.6311038871054,
+        "slope_RMS_ppm": 13130.05200950037,
+        "weighted_objective": 2.180929331352408e-05,
+        "weighted_RMS_ppm": 4670.0421104658235,
+        "gx_T_per_m": 1.5349804825195391e-06,
+        "gz_T_per_m": -0.876212266788628,
+        "affine_fit_at_ROI_center_T": 0.05005000739076944,
+        "slope_weight": 0.1,
+        "linear_trend_removed": true,
+        "physical_mean_field_lower_bound": null,
+        "denominator_clipped": false,
+        "min_point_B_T": 0.04864064311699526,
+        "projection_variance_identity_error_T2": 4.658681209898652e-21
+      }
+    },
+    "refined": {
+      "mean_B_T": 0.05004978385623353,
+      "center_Bmag_T": 0.05005754155634448,
+      "gx_T_per_m": 8.810037570447276e-07,
+      "gz_T_per_m": -0.8762140833515198,
+      "RMS_ppm": 13303.003467501458,
+      "residual_RMS_ppm": 2137.6109807659464,
+      "slope_RMS_ppm": 13130.137872515454,
+      "weighted_RMS_ppm": 4670.057040360172,
+      "ndof": 807343,
+      "margin_T": 4.9783856233526214e-05,
+      "state_solve": {
+        "wall_s": 74.29481089999899,
+        "start_from": "cold",
+        "history": [
+          {
+            "iteration": 0,
+            "relative_residual": 1.0,
+            "absolute_scaled_residual": 0.012998341174855559,
+            "step": 1.0
+          },
+          {
+            "iteration": 1,
+            "relative_residual": 0.045257045886666285,
+            "absolute_scaled_residual": 0.0005882665230009818,
+            "step": 1.0
+          },
+          {
+            "iteration": 2,
+            "relative_residual": 0.0030397860391583884,
+            "absolute_scaled_residual": 3.9512176035543575e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 3,
+            "relative_residual": 0.0011131195608312188,
+            "absolute_scaled_residual": 1.446870782008957e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 4,
+            "relative_residual": 0.00038145432000761707,
+            "absolute_scaled_residual": 4.958273394081537e-06,
+            "step": 1.0
+          },
+          {
+            "iteration": 5,
+            "relative_residual": 9.929299576853218e-05,
+            "absolute_scaled_residual": 1.2906442352728706e-06,
+            "step": 1.0
+          },
+          {
+            "iteration": 6,
+            "relative_residual": 2.2317873945392844e-05,
+            "absolute_scaled_residual": 2.900953398396359e-07,
+            "step": 1.0
+          },
+          {
+            "iteration": 7,
+            "relative_residual": 4.472265061685337e-06,
+            "absolute_scaled_residual": 5.8132027096172444e-08,
+            "step": 1.0
+          },
+          {
+            "iteration": 8,
+            "relative_residual": 2.4030126925973895e-07,
+            "absolute_scaled_residual": 3.123517882588917e-09,
+            "step": 1.0
+          },
+          {
+            "iteration": 9,
+            "relative_residual": 1.3999720819203782e-09,
+            "absolute_scaled_residual": 1.819731475607391e-11,
+            "step": 1.0
+          },
+          {
+            "iteration": 10,
+            "relative_residual": 1.6542178056355095e-13,
+            "absolute_scaled_residual": 2.150208741517125e-15,
+            "step": 1.0
+          },
+          {
+            "iteration": 11,
+            "relative_residual": 1.0206600695925975e-14,
+            "absolute_scaled_residual": 1.32668878081164e-16
+          }
+        ],
+        "phase_timers": {
+          "residual_assembly_norm_s": 9.093607300019357,
+          "Jacobian_assembly_s": 15.190563999960432,
+          "factorization_s": 38.85254280004301,
+          "linear_solve_s": 2.060258600016823,
+          "line_search_s": 8.964104200014845
+        },
+        "final_relative_residual": 1.0206600695925975e-14,
+        "Newton_updates": 11
+      },
+      "steel": {
+        "max_sampled_B_T": 2.2575918945202234,
+        "max_sample_position_reference_m": [
+          0.02032611970912504,
+          0.00344588282012364
+        ],
+        "samples": 149702,
+        "sampling": "Seven interior barycentric samples per steel triangle. Corner maximum is mesh dependent; not a certified supremum.",
+        "fraction_samples_above_table_endpoint": 1.3359874951570453e-05,
+        "table_endpoint_B_T": 1.91,
+        "percentiles_T": {
+          "50": 1.0113495801322165,
+          "95": 1.1936624441560482,
+          "99": 1.3749821835836438
+        }
+      },
+      "denser_quadrature_metrics": {
+        "mean_B_T": 0.050049783856676036,
+        "RMS_T": 0.0006658124489593326,
+        "RMS_ppm": 13303.00348281167,
+        "total_CV_ppm": 13303.00348281167,
+        "relative_variance": 0.00017696990166369945,
+        "residual_variance_T2": 1.144621150818982e-08,
+        "slope_variance_T2": 4.3186000568102955e-07,
+        "residual_RMS_ppm": 2137.6110070185937,
+        "slope_RMS_ppm": 13130.137883753185,
+        "weighted_objective": 2.1809432901964107e-05,
+        "weighted_RMS_ppm": 4670.057055536271,
+        "gx_T_per_m": 8.81036060541494e-07,
+        "gz_T_per_m": -0.8762140841091939,
+        "affine_fit_at_ROI_center_T": 0.050049783856676036,
+        "slope_weight": 0.1,
+        "linear_trend_removed": true,
+        "physical_mean_field_lower_bound": null,
+        "denominator_clipped": false,
+        "min_point_B_T": 0.04864042093950225,
+        "projection_variance_identity_error_T2": -4.552802091491864e-21
+      }
+    },
+    "expanded": {
+      "mean_B_T": 0.050017452156072076,
+      "center_Bmag_T": 0.05002512688853204,
+      "gx_T_per_m": 1.8119188708766116e-06,
+      "gz_T_per_m": -0.8767995220116042,
+      "RMS_ppm": 13320.335355047033,
+      "residual_RMS_ppm": 2139.4173890469847,
+      "slope_RMS_ppm": 13147.40382000794,
+      "weighted_RMS_ppm": 4675.738389302011,
+      "ndof": 898447,
+      "margin_T": 1.7452156072073066e-05,
+      "state_solve": {
+        "wall_s": 78.92094010001165,
+        "start_from": "cold",
+        "history": [
+          {
+            "iteration": 0,
+            "relative_residual": 1.0,
+            "absolute_scaled_residual": 0.014762540007670365,
+            "step": 1.0
+          },
+          {
+            "iteration": 1,
+            "relative_residual": 0.03954276495811349,
+            "absolute_scaled_residual": 0.0005837516497080562,
+            "step": 1.0
+          },
+          {
+            "iteration": 2,
+            "relative_residual": 0.002880783180948926,
+            "absolute_scaled_residual": 4.252767696218242e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 3,
+            "relative_residual": 0.0011087577284042416,
+            "absolute_scaled_residual": 1.636808032438133e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 4,
+            "relative_residual": 0.00039629576624046524,
+            "absolute_scaled_residual": 5.850332103995251e-06,
+            "step": 1.0
+          },
+          {
+            "iteration": 5,
+            "relative_residual": 8.940283093542985e-05,
+            "absolute_scaled_residual": 1.3198128684832729e-06,
+            "step": 1.0
+          },
+          {
+            "iteration": 6,
+            "relative_residual": 2.5321792167996534e-05,
+            "absolute_scaled_residual": 3.7381396994596294e-07,
+            "step": 1.0
+          },
+          {
+            "iteration": 7,
+            "relative_residual": 3.5090717221024475e-06,
+            "absolute_scaled_residual": 5.1802811687322126e-08,
+            "step": 1.0
+          },
+          {
+            "iteration": 8,
+            "relative_residual": 3.7171659796382676e-07,
+            "absolute_scaled_residual": 5.487481148956113e-09,
+            "step": 1.0
+          },
+          {
+            "iteration": 9,
+            "relative_residual": 7.934764855884336e-09,
+            "absolute_scaled_residual": 1.171372836364493e-10,
+            "step": 1.0
+          },
+          {
+            "iteration": 10,
+            "relative_residual": 1.0321254207907312e-11,
+            "absolute_scaled_residual": 1.523679281735678e-13,
+            "step": 1.0
+          },
+          {
+            "iteration": 11,
+            "relative_residual": 6.8767050594038694e-15,
+            "absolute_scaled_residual": 1.0151763356039884e-16
+          }
+        ],
+        "phase_timers": {
+          "residual_assembly_norm_s": 9.41266309999628,
+          "Jacobian_assembly_s": 15.454945499979658,
+          "factorization_s": 42.266304800024955,
+          "linear_solve_s": 2.347616399958497,
+          "line_search_s": 9.31488849996822
+        },
+        "final_relative_residual": 6.8767050594038694e-15,
+        "Newton_updates": 11
+      },
+      "steel": {
+        "max_sampled_B_T": 2.054429588444296,
+        "max_sample_position_reference_m": [
+          -0.020333654052121952,
+          0.00343721341928601
+        ],
+        "samples": 88606,
+        "sampling": "Seven interior barycentric samples per steel triangle. Corner maximum is mesh dependent; not a certified supremum.",
+        "fraction_samples_above_table_endpoint": 2.2571834864456133e-05,
+        "table_endpoint_B_T": 1.91,
+        "percentiles_T": {
+          "50": 1.0134761233947076,
+          "95": 1.1942120246570005,
+          "99": 1.370802400838606
+        }
+      },
+      "denser_quadrature_metrics": {
+        "mean_B_T": 0.050017452151756105,
+        "RMS_T": 0.0006662492338215297,
+        "RMS_ppm": 13320.335306166486,
+        "total_CV_ppm": 13320.335306166486,
+        "relative_variance": 0.00017743133266870538,
+        "residual_variance_T2": 1.1450756813539626e-08,
+        "slope_variance_T2": 4.324372847542317e-07,
+        "residual_RMS_ppm": 2139.417433128963,
+        "slope_RMS_ppm": 13147.403763311131,
+        "weighted_objective": 2.1862529524728887e-05,
+        "weighted_RMS_ppm": 4675.738393529828,
+        "gx_T_per_m": 1.8115765126992512e-06,
+        "gz_T_per_m": -0.8767995181548567,
+        "affine_fit_at_ROI_center_T": 0.050017452151756105,
+        "slope_weight": 0.1,
+        "linear_trend_removed": true,
+        "physical_mean_field_lower_bound": null,
+        "denominator_clipped": false,
+        "min_point_B_T": 0.04860714772359834,
+        "projection_variance_identity_error_T2": -3.970466940254533e-21
+      }
+    }
+  },
+  "geometry_minimum_gap_mm": 1.0,
+  "gradient_check": {
+    "passed": true,
+    "direction": [
+      0.3126213788479015,
+      -0.2722831364159142,
+      0.41346698492786965,
+      0.2319448939839269,
+      -0.3832133031038792,
+      0.6756655607357871
+    ],
+    "checks": [
+      {
+        "h": 0.001,
+        "objective_FD": -9.408134631660775e-07,
+        "objective_implicit": -9.408134710545834e-07,
+        "objective_abs_error": 7.888505929205814e-15,
+        "objective_rel_error": 8.384771447164093e-09,
+        "mean_FD_T": -0.0007502692063593441,
+        "mean_implicit_T": -0.0007502692063643033,
+        "mean_abs_error_T": 4.959140736948697e-15,
+        "mean_rel_error": 6.6098151102055494e-12
+      },
+      {
+        "h": 0.0005,
+        "objective_FD": -9.408134605165585e-07,
+        "objective_implicit": -9.408134710545834e-07,
+        "objective_abs_error": 1.0538024988217265e-14,
+        "objective_rel_error": 1.1200971619172188e-08,
+        "mean_FD_T": -0.0007502692063593441,
+        "mean_implicit_T": -0.0007502692063643033,
+        "mean_abs_error_T": 4.959140736948697e-15,
+        "mean_rel_error": 6.6098151102055494e-12
+      }
+    ],
+    "objective_and_mean_constraint_tested": true
+  },
+  "EC2_used": false,
+  "finite_depth_80mm": false,
+  "feasibility_restoration": {
+    "reason": "SLSQP endpoint below hard floor; angle-only numerical feasibility correction",
+    "requested_floor_unchanged_T": 0.05,
+    "numerical_target_mean_T": 0.050050000000000004,
+    "raw_endpoint": {
+      "record": {
+        "evaluation": 1,
+        "utc": "2026-10-27T07:43:11.201736+00:00",
+        "phase": "documented_feasibility_restoration",
+        "parameters": [
+          -0.24540264627822111,
+          2.888727877240392,
+          -1.0026432778465562,
+          2.989946076637444,
+          -0.8094759114724893,
+          -2.8274911949268935
+        ],
+        "angles_deg": [
+          -94.69208802007223,
+          15.653871679002645,
+          109.52477468004159,
+          -109.52477468004159,
+          -15.653871679002645,
+          94.69208802007223
+        ],
+        "strengths": [
+          2.9999999999999996,
+          3.0,
+          2.9999999999999996,
+          2.9999999999999996,
+          3.0,
+          2.9999999999999996
+        ],
+        "pair_angles_deg": [
+          94.69208802007223,
+          -15.653871679002645,
+          -109.52477468004159
+        ],
+        "pair_strengths": [
+          2.9999999999999996,
+          3.0,
+          2.9999999999999996
+        ],
+        "full_components_xz": [
+          -0.24540264627822111,
+          2.888727877240392,
+          -1.0026432778465562,
+          -1.0026432778465562,
+          2.888727877240392,
+          -0.24540264627822111,
+          -2.989946076637444,
+          0.8094759114724893,
+          2.8274911949268935,
+          -2.8274911949268935,
+          -0.8094759114724893,
+          2.989946076637444
+        ],
+        "magnetization_symmetry_exact": true,
+        "pair_angle_convention": "Right angle; left is its negative modulo360deg",
+        "mean_B_T": 0.04999999993340008,
+        "RMS_T": 0.0006629541452652526,
+        "RMS_ppm": 13259.082922966129,
+        "total_CV_ppm": 13259.082922966129,
+        "relative_variance": 0.000175803279958092,
+        "residual_variance_T2": 1.1628855010947672e-08,
+        "slope_variance_T2": 4.2787934371343265e-07,
+        "residual_RMS_ppm": 2156.7433822248677,
+        "slope_RMS_ppm": 13082.497389310678,
+        "weighted_objective": 2.1766715810902832e-05,
+        "weighted_RMS_ppm": 4665.481305385633,
+        "gx_T_per_m": 1.5384397626854085e-06,
+        "gz_T_per_m": -0.8721664914250664,
+        "affine_fit_at_ROI_center_T": 0.04999999993340008,
+        "slope_weight": 0.1,
+        "linear_trend_removed": true,
+        "physical_mean_field_lower_bound": 0.05,
+        "denominator_clipped": false,
+        "min_point_B_T": 0.048594553770427276,
+        "projection_variance_identity_error_T2": -1.3234889800848443e-21,
+        "center_Bx_Bz_T": [
+          0.050005756719841615,
+          5.021579853036617e-08
+        ],
+        "center_Bmag_T": 0.050005756719866824,
+        "ROI": {
+          "shape": "ellipse",
+          "allowed_shapes": [
+            "ellipse",
+            "rectangle"
+          ],
+          "center_mm": [
+            0.0,
+            35.0
+          ],
+          "width_mm": 15.0,
+          "thickness_mm": 3.0,
+          "weighting": "uniform physical area",
+          "field_quantity": "|B|",
+          "normalization": "ROI area mean",
+          "remove_linear_trend": true,
+          "optimize_equivalent_objective": "(area_mean(residual_after_affine_fit^2)+slope_weight*area_mean(fitted_slope^2))/area_mean(|B|)^2",
+          "role": "Fixed ellipse with penalized affine trend and residual inhomogeneity",
+          "quadrature": {
+            "radial_squared_Gauss": 100,
+            "azimuth_uniform": 400
+          },
+          "height_reference": {
+            "plane": "central yoke top",
+            "surface_z_mm": 0.0,
+            "distance_mm": 35.0,
+            "absolute_center_z_mm": 35.0,
+            "magnet_top_z_mm": 13.321041083460686,
+            "distance_above_magnet_top_mm": 21.678958916539315,
+            "inner_top_z_mm": 12.0,
+            "main_highest_z_mm": 13.321041083460686
+          },
+          "objective_type": "affine_residual_plus_weighted_slope",
+          "slope_weight": 0.1
+        },
+        "state_solve": {
+          "wall_s": 11.547840099985478,
+          "start_from": "initial_vector_on_new_mesh",
+          "history": [
+            {
+              "iteration": 0,
+              "relative_residual": 0.2960380916226698,
+              "absolute_scaled_residual": 0.0043712482321248275,
+              "step": 1.0
+            },
+            {
+              "iteration": 1,
+              "relative_residual": 0.00010115643084027003,
+              "absolute_scaled_residual": 1.493658694578366e-06,
+              "step": 1.0
+            },
+            {
+              "iteration": 2,
+              "relative_residual": 6.876109750309334e-06,
+              "absolute_scaled_residual": 1.0153146990370028e-07,
+              "step": 1.0
+            },
+            {
+              "iteration": 3,
+              "relative_residual": 2.3887100043398474e-07,
+              "absolute_scaled_residual": 3.5271286631716187e-09,
+              "step": 1.0
+            },
+            {
+              "iteration": 4,
+              "relative_residual": 3.9442277524363863e-10,
+              "absolute_scaled_residual": 5.8239797775452726e-12,
+              "step": 1.0
+            },
+            {
+              "iteration": 5,
+              "relative_residual": 6.876586512823616e-15,
+              "absolute_scaled_residual": 1.0153850969809389e-16
+            }
+          ],
+          "phase_timers": {
+            "residual_assembly_norm_s": 1.2607340000395197,
+            "Jacobian_assembly_s": 1.9473240999795962,
+            "factorization_s": 6.6922199000255205,
+            "linear_solve_s": 0.42295369997737,
+            "line_search_s": 1.1637969000148587
+          },
+          "final_relative_residual": 6.876586512823616e-15,
+          "Newton_updates": 5
+        },
+        "sensitivity": {
+          "total_s": 2.5433959999936633,
+          "constant_RHS_preparation_s": 0.2363852999988012,
+          "Jacobian_assembly_s": 0.40420299998368137,
+          "factorization_s": 1.3621737000066787,
+          "tangent_rhs_solve_ROI_s": [
+            0.0708407000056468,
+            0.10679530000197701,
+            0.09162439999636263,
+            0.09799239999847487,
+            0.09872529999120161,
+            0.07201520001399331
+          ],
+          "tangent_solve_defect_s": [
+            0.06160169999930076,
+            0.0990159000211861,
+            0.08418589999200776,
+            0.08966490000602789,
+            0.09047709999140352,
+            0.06488170000375248
+          ],
+          "ROI_derivative_s": [
+            0.008742599980905652,
+            0.00728060002438724,
+            0.006941999978153035,
+            0.007834500021999702,
+            0.00763480001478456,
+            0.006640399980824441
+          ],
+          "max_relative_linear_defect": 3.5882256450602175e-14,
+          "mean_source_gradient": [
+            -0.000745012159665009,
+            -0.005013975317059917,
+            -0.00346777939729118,
+            -0.012889227453457205,
+            -0.010440274936284724,
+            -0.0021717123733815623
+          ],
+          "method": "one consistent Jacobian factorization and 6 reduced source tangents"
+        },
+        "total_s": 14.123377000010805,
+        "cold_start": false,
+        "strength_constraints_passed": true,
+        "minimum_strength_disk_margin": -1.1102230246251565e-16,
+        "objective_is_height": false,
+        "stationarity_constraints_applied": false,
+        "mean_field_lower_bound_T": 0.05,
+        "mean_field_margin_T": -6.659992002333581e-11,
+        "mean_field_constraint_scaled": -1.3319984004667162e-09,
+        "mean_field_feasible": false
+      },
+      "polar_parameters": [
+        1.652688711538539,
+        6.009973705696297,
+        4.371617376507942,
+        3.0,
+        2.9999999999999996,
+        3.0
+      ],
+      "KKT": {
+        "mean_B_T": 0.04999999993340008,
+        "requested_mean_floor_T": 0.05,
+        "mean_margin_T": -6.659992002333581e-11,
+        "constraint_scaled": -1.3319984004667162e-09,
+        "mean_feasible": false,
+        "lambda_estimated": 0.4350120619326815,
+        "lambda_sign_convention": "L=f_scaled-lambda*(mean/lower-1),lambda>=0",
+        "constraint_active_for_KKT": true,
+        "projected_Lagrangian_gradient_inf": 2.0930452075892947e-06,
+        "objective_projected_gradient_inf": 0.29770282002333587,
+        "complementarity_abs": 5.794353706780599e-10,
+        "strength_feasible": true,
+        "full_gradient_scaled": [
+          0.04690158483726157,
+          -0.29770282002333587,
+          -0.06636256428887582,
+          -0.12270906589416743,
+          -0.025992666421877354,
+          0.023631644819774537
+        ],
+        "mean_constraint_gradient": [
+          0.10781193418795756,
+          -0.6843561098875496,
+          -0.15255325798404976,
+          -0.2557017806657384,
+          -0.040219061360758354,
+          0.06411628876932624
+        ],
+        "projected_Lagrangian_gradient": [
+          2.0930452075892947e-06,
+          3.424350758507444e-07,
+          -5.697868603327105e-08,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "previous_best_feasible_weighted_RMS_ppm": 4695.205593520937,
+    "weighted_objective_change_from_previous_best": -2.3566242878930236e-07,
+    "steps": [
+      {
+        "delta_angles_rad": [
+          0.00021423624968808412,
+          -0.0013599040545718322,
+          -0.0003031430436191189
+        ],
+        "mean_B_T": 0.05005000739407478,
+        "weighted_RMS_ppm": 4670.042091527762
+      }
+    ],
+    "total_angle_change_deg": [
+      0.012274832925844376,
+      -0.07791676286967744,
+      -0.017368816988138178
+    ],
+    "strengths_unchanged": true,
+    "corrected_record": {
+      "evaluation": 2,
+      "utc": "2026-10-27T07:43:19.042727+00:00",
+      "phase": "documented_feasibility_restoration",
+      "parameters": [
+        -0.24604319547590636,
+        2.8876243968873925,
+        -1.0035003660507602,
+        2.989893433880212,
+        -0.8134035545168945,
+        -2.8271871206794907
+      ],
+      "angles_deg": [
+        -94.70436285299809,
+        15.731788441872325,
+        109.54214349702973,
+        -109.54214349702973,
+        -15.731788441872325,
+        94.70436285299809
+      ],
+      "strengths": [
+        3.0,
+        2.999999999999999,
+        3.0,
+        3.0,
+        2.999999999999999,
+        3.0
+      ],
+      "pair_angles_deg": [
+        94.70436285299809,
+        -15.731788441872325,
+        -109.54214349702973
+      ],
+      "pair_strengths": [
+        3.0,
+        2.999999999999999,
+        3.0
+      ],
+      "full_components_xz": [
+        -0.24604319547590636,
+        2.8876243968873925,
+        -1.0035003660507602,
+        -1.0035003660507602,
+        2.8876243968873925,
+        -0.24604319547590636,
+        -2.989893433880212,
+        0.8134035545168945,
+        2.8271871206794907,
+        -2.8271871206794907,
+        -0.8134035545168945,
+        2.989893433880212
+      ],
+      "magnetization_symmetry_exact": true,
+      "pair_angle_convention": "Right angle; left is its negative modulo360deg",
+      "mean_B_T": 0.05005000739407478,
+      "RMS_T": 0.0006658113426861935,
+      "RMS_ppm": 13302.921964503372,
+      "total_CV_ppm": 13302.921964503372,
+      "relative_variance": 0.0001769677327936662,
+      "residual_variance_T2": 1.1446528408490137e-08,
+      "slope_variance_T2": 4.3185821564109964e-07,
+      "residual_RMS_ppm": 2137.631050504909,
+      "slope_RMS_ppm": 13130.052029050863,
+      "weighted_objective": 2.1809293136640992e-05,
+      "weighted_RMS_ppm": 4670.042091527762,
+      "gx_T_per_m": 1.5349122131837448e-06,
+      "gz_T_per_m": -0.8762122681511665,
+      "affine_fit_at_ROI_center_T": 0.05005000739407478,
+      "slope_weight": 0.1,
+      "linear_trend_removed": true,
+      "physical_mean_field_lower_bound": 0.05,
+      "denominator_clipped": false,
+      "min_point_B_T": 0.04864069849422702,
+      "projection_variance_identity_error_T2": -2.0117032497289633e-21,
+      "center_Bx_Bz_T": [
+        0.05005776099564482,
+        5.022544620543359e-08
+      ],
+      "center_Bmag_T": 0.05005776099567002,
+      "ROI": {
+        "shape": "ellipse",
+        "allowed_shapes": [
+          "ellipse",
+          "rectangle"
+        ],
+        "center_mm": [
+          0.0,
+          35.0
+        ],
+        "width_mm": 15.0,
+        "thickness_mm": 3.0,
+        "weighting": "uniform physical area",
+        "field_quantity": "|B|",
+        "normalization": "ROI area mean",
+        "remove_linear_trend": true,
+        "optimize_equivalent_objective": "(area_mean(residual_after_affine_fit^2)+slope_weight*area_mean(fitted_slope^2))/area_mean(|B|)^2",
+        "role": "Fixed ellipse with penalized affine trend and residual inhomogeneity",
+        "quadrature": {
+          "radial_squared_Gauss": 100,
+          "azimuth_uniform": 400
+        },
+        "height_reference": {
+          "plane": "central yoke top",
+          "surface_z_mm": 0.0,
+          "distance_mm": 35.0,
+          "absolute_center_z_mm": 35.0,
+          "magnet_top_z_mm": 13.321041083460686,
+          "distance_above_magnet_top_mm": 21.678958916539315,
+          "inner_top_z_mm": 12.0,
+          "main_highest_z_mm": 13.321041083460686
+        },
+        "objective_type": "affine_residual_plus_weighted_slope",
+        "slope_weight": 0.1
+      },
+      "state_solve": {
+        "wall_s": 5.256512799998745,
+        "start_from": 1,
+        "history": [
+          {
+            "iteration": 0,
+            "relative_residual": 0.000829819646686413,
+            "absolute_scaled_residual": 1.2252975885868147e-05,
+            "step": 1.0
+          },
+          {
+            "iteration": 1,
+            "relative_residual": 8.948332027450775e-10,
+            "absolute_scaled_residual": 1.3212955006418413e-11,
+            "step": 1.0
+          },
+          {
+            "iteration": 2,
+            "relative_residual": 9.744337870638884e-15,
+            "absolute_scaled_residual": 1.4388323707381434e-16
+          }
+        ],
+        "phase_timers": {
+          "residual_assembly_norm_s": 0.9301044999738224,
+          "Jacobian_assembly_s": 0.837353200011421,
+          "factorization_s": 2.8325668000034057,
+          "linear_solve_s": 0.15995580001617782,
+          "line_search_s": 0.4653188999800477
+        },
+        "final_relative_residual": 9.744337870638884e-15,
+        "Newton_updates": 2
+      },
+      "sensitivity": {
+        "total_s": 2.3838411000033375,
+        "constant_RHS_preparation_s": 0.0,
+        "Jacobian_assembly_s": 0.4052798999764491,
+        "factorization_s": 1.440899300010642,
+        "tangent_rhs_solve_ROI_s": [
+          0.07517290001851507,
+          0.10512920000473969,
+          0.09623070000088774,
+          0.10929299998679198,
+          0.07607599999755621,
+          0.07341499999165535
+        ],
+        "tangent_solve_defect_s": [
+          0.06730150000657886,
+          0.09800520000862889,
+          0.08899230000679381,
+          0.10197879999759607,
+          0.06882449999102391,
+          0.06600959997740574
+        ],
+        "ROI_derivative_s": [
+          0.007386099983705208,
+          0.006636599980993196,
+          0.006742599973222241,
+          0.006816499982960522,
+          0.006752599991159514,
+          0.006919400009792298
+        ],
+        "max_relative_linear_defect": 3.5599803801420346e-14,
+        "mean_source_gradient": [
+          -0.0007448234661824903,
+          -0.0050141188240726735,
+          -0.003467996199005659,
+          -0.0128898041036202,
+          -0.010440931988083272,
+          -0.002171884203471164
+        ],
+        "method": "one consistent Jacobian factorization and 6 reduced source tangents"
+      },
+      "total_s": 7.6744849999959115,
+      "cold_start": false,
+      "strength_constraints_passed": true,
+      "minimum_strength_disk_margin": 0.0,
+      "objective_is_height": false,
+      "stationarity_constraints_applied": false,
+      "mean_field_lower_bound_T": 0.05,
+      "mean_field_margin_T": 5.00073940747775e-05,
+      "mean_field_constraint_scaled": 0.0010001478814956055,
+      "mean_field_feasible": true
+    }
+  },
+  "comparison_with_previous_case": {
+    "previous_mean_floor_T": 0.06691928500669622,
+    "current_mean_floor_T": 0.05,
+    "changed": "All inner centers outward2mm/up1mm AND meanfloor50mT; not an isolated geometry-effect comparison",
+    "previous_final": {
+      "mean_B_T": 0.06696928500669612,
+      "center_Bmag_T": 0.0669070613362449,
+      "gx_T_per_m": 7.676660274509792e-07,
+      "gz_T_per_m": -1.7460912359907972,
+      "RMS_ppm": 19614.633641968347,
+      "residual_RMS_ppm": 1531.3841980257096,
+      "slope_RMS_ppm": 19554.76196087984,
+      "weighted_RMS_ppm": 6370.557989425272
+    },
+    "difference": {
+      "mean_B_T": -0.016919277612621283,
+      "center_Bmag_T": -0.016849300340576294,
+      "gx_T_per_m": 7.672461852662048e-07,
+      "gz_T_per_m": 0.8698789678395679,
+      "RMS_ppm": -6311.71167746438,
+      "residual_RMS_ppm": 606.2468524783319,
+      "slope_RMS_ppm": -6424.709931828049,
+      "weighted_RMS_ppm": -1700.515897897646
+    }
+  }
+}
