@@ -1,0 +1,400 @@
+{
+  "complete": true,
+  "scope": "Lambda A100 migration, paired initial-state verification and exactly three GPU-adjoint SLSQP iterations; not final convergence certification",
+  "UTC_completed": "2026-10-30T04:07:09.187742+00:00",
+  "environment": {
+    "python": "3.11.15 (main, Aug  7 2026, 02:25:55) [Clang 22.1.3 ]",
+    "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+    "executable": "/home/ubuntu/ngsolve-benchmarks/d05_gpu_lambda_20261030T0353Z/env/bin/python",
+    "packages": {
+      "python-dateutil": "3.0.0",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "matplotlib": "3.11.2",
+      "netgen-mesher": "6.2.2608",
+      "nvidia-cusparse-cu12": "12.5.10.65",
+      "six": "1.17.0",
+      "pyparsing": "3.3.3",
+      "psutil": "7.2.2",
+      "nvidia-nvjitlink-cu12": "12.9.86",
+      "ngsolve_openblas": "0.3.33",
+      "packaging": "26.3",
+      "nvidia-cuda-nvrtc-cu12": "12.9.86",
+      "cycler": "0.12.1",
+      "tzdata": "2026.6",
+      "nvidia-cublas-cu12": "12.9.2.10",
+      "scipy": "1.17.1",
+      "fonttools": "4.68.0",
+      "nvidia-cuda-runtime-cu12": "12.9.79",
+      "netgen_occt": "7.8.1",
+      "contourpy": "1.3.3",
+      "ngsolve": "6.2.2608",
+      "kiwisolver": "1.5.1"
+    },
+    "ngsolve": "6.2.2608",
+    "use_cuda": true,
+    "backend": "cuda",
+    "device": "NVIDIA A100-SXM4-40GB",
+    "has_float64": true,
+    "gpu_symbols": [
+      "GPUDevice",
+      "GetCPUDevice",
+      "GetGPUDevice",
+      "HasGPUDevice",
+      "SetGPUDevice"
+    ]
+  },
+  "smoke": {
+    "backend": "cuda",
+    "device": "NVIDIA A100-SXM4-40GB",
+    "ndof": 1254,
+    "relative_difference": 3.0864627294719858e-15,
+    "iterations": 16,
+    "conversion_and_solve_s": 1.2069146340004409,
+    "matrix": "DeviceSparseMatrix<double> (nze=50206), h = 1254, w = 1254\n",
+    "preconditioner": "ProductMatrix, h = 1254, w = 1254\n  SumMatrix, h = 1254, w = 1254\n    Identity, h = 1254, w = 1254\n    DeviceSparseMatrix<double> (nze=4648), h = 1254, w = 1254\n  SumMatrix, h = 1254, w = 1254\n    ProductMatrix, h = 1254, w = 1254\n      DeviceSparseCholesky<double>, h = 1254, w = 1254\n      SumMatrix, h = 1254, w = 1254\n        Identity, h = 1254, w = 1254\n        DeviceSparseMatrix<double> (nze=4648), h = 1254, w = 1254\n    DeviceSparseMatrix<double> (nze=7827), h = 1254, w = 1254\n"
+  },
+  "acceptance": {
+    "mesh_sha256": "e4acb043cce69047302e55afd08e8b828b840b07a00205337e2198481e4da84e",
+    "DOF": 922597,
+    "errors": {
+      "ROI_max_component_T": 1.0061396160665481e-16,
+      "mean_mT": 3.552713678800501e-15,
+      "J": 3.469446951953614e-18
+    },
+    "gradient_errors": {
+      "J": {
+        "relative_norm": 1.467227209989757e-14,
+        "max_absolute": 5.364632349458276e-16
+      },
+      "mean_T": {
+        "relative_norm": 2.840787637467806e-16,
+        "max_absolute": 2.0816681711721685e-17
+      }
+    },
+    "tolerances": {
+      "ROI_max_component_T": 1e-10,
+      "mean_mT": 1e-08,
+      "J": 1e-12,
+      "gradient_relative_norm": 1e-07,
+      "nonlinear_residual": 1e-12,
+      "adjoint_true_residual": 1e-09
+    }
+  },
+  "same_mesh_solver_seconds": {
+    "CPU": 92.68550830899994,
+    "GPU": 83.74585275699974,
+    "CPU_over_GPU": 1.1067474419054502
+  },
+  "same_mesh_solver_timing_s": {
+    "CPU": {
+      "nonlinear_residual": 2.550481012999626,
+      "tangent_and_BDDC_refresh": 47.81995972999994,
+      "cg_s": 32.8579108240001,
+      "transfer_in_s": 8.51199911267031e-06,
+      "transfer_out_and_check_s": 0.13007782499971654,
+      "line_search_residual": 2.362723042000198,
+      "tangent_only": 5.951452629999949,
+      "ROI": 0.6581436799997391
+    },
+    "GPU": {
+      "nonlinear_residual": 2.5559188110000832,
+      "tangent_and_BDDC_refresh": 49.43817402500008,
+      "matrix_to_device": 0.3784065809995809,
+      "preconditioner_to_device": 6.4806194640000285,
+      "cg_s": 15.659079670999745,
+      "transfer_in_s": 0.004751982000016142,
+      "transfer_out_and_check_s": 0.13008252299960077,
+      "line_search_residual": 2.369770251000773,
+      "tangent_only": 5.970718198000668,
+      "ROI": 0.6553262390002601
+    }
+  },
+  "benchmark": {
+    "iterations": 3,
+    "gradient_calls": 4,
+    "candidate_FEM_evaluations": 3,
+    "initial": {
+      "mean_mT": 28.99163863726893,
+      "weighted_RMS_ppm": 81827.14727144699,
+      "residual_RMS_ppm": 80829.6216512769,
+      "total_RMS_ppm": 83301.04124214071,
+      "J": 0.006695682030583074,
+      "gz_T_m": -0.778537620976751,
+      "gx_T_m": -1.95919926957125e-06
+    },
+    "selected": {
+      "mean_mT": 56.49436776231276,
+      "weighted_RMS_ppm": 36523.875497811576,
+      "residual_RMS_ppm": 32202.5676069781,
+      "total_RMS_ppm": 42183.831769128185,
+      "J": 0.0013339934813796407,
+      "gz_T_m": -2.0525012625641126,
+      "gx_T_m": -5.668709976206664e-07,
+      "minimum_gap_mm": 0.5000008844850062,
+      "angles10_deg": [
+        108.81984300873533,
+        41.80158222132312,
+        -8.074161627612751,
+        101.5274568413331,
+        9.076516430683588,
+        -107.70259457122435,
+        68.04189946880204,
+        -30.111156639204218,
+        -166.07654320230895,
+        12.644268932372851
+      ],
+      "nonlinear_residual": 2.6984388614823745e-15
+    },
+    "termination": {
+      "reason": "Iteration limit reached",
+      "optimizer_success": false,
+      "strict_KKT_certified": false
+    },
+    "first3_UTC_s": 387.295693,
+    "first3_monotonic_s": 387.2956897949998,
+    "UTC_monotonic_delta_s": 3.205000211892184e-06,
+    "fresh_baseline_same_as_paired_mesh": false,
+    "mesh_note": "CPU/GPU acceptance uses exactly the same saved mesh SHA256. The subsequent fresh baseline is separately remeshed; serialized legacy-v6.2 versus v6.2.2608 mesh files differ, while DOF and initial objective/mean agree. Do not describe separate remeshing as byte-identical."
+  },
+  "resources": {
+    "sample_interval_s": 2,
+    "peak_GPU_MiB": 3433,
+    "peak_subprocess_tree_RSS_GiB": 6.760398864746094,
+    "note": "Sampled, not allocation-exact peaks; no concurrent FEM jobs"
+  },
+  "RTX5090_comparison": {
+    "first3_recorded_UTC_s": 288.884342,
+    "first3_recorded_WSL_monotonic_s": 273.70067253,
+    "Lambda_over_RTX_elapsed_ratio": 1.3406600382654177,
+    "initial_mean_delta_mT": 7.105427357601002e-15,
+    "third_iteration_mean_delta_mT": -5.238194171397481e-05,
+    "third_iteration_objective_delta_ppm": 0.06842724497255404,
+    "source_code_comparison": [
+      {
+        "path": "code/accelerated_solver.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/adjoint.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/adjoint_runtime.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/air_roi.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/case_spec.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/compare_results.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/design3d.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/evaluate_candidate.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/evaluate_gpu_candidate.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/export_final.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/final_checks_adaptive.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/forward3d.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/geometry3d.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/gpu_search.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/gpu_smoke.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/material_inverse.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/outer_geometry.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/plot_final.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/probe_environment.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/profile_fixed_tangent.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/roi_objective.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/run_optimize.py",
+        "same": false,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/run_optimize_cpu.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/test_case_change.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/test_linesearch_fix.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/validate_deliverables.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      },
+      {
+        "path": "code/validate_geometry.py",
+        "same": true,
+        "same_after_newline_normalization": true
+      }
+    ],
+    "caveat": "Historical WSL monotonic drift documented; intermediate UTC logs, not a dedicated Windows host timestamp of the third iteration. Cross-machine ratio is approximate, not GPU-only. CPU/platform differ. Comparison with m8a finite differences additionally changes the gradient algorithm."
+  },
+  "changed_source_files": [
+    "acceleration/linux_python.sh"
+  ],
+  "timing": [
+    {
+      "phase": "setup:source_verification",
+      "start_utc": "2026-10-30T03:51:58.551155+00:00",
+      "end_utc": "2026-10-30T03:51:58.768736+00:00",
+      "seconds": 0.217581,
+      "measurement": "UTC event boundaries"
+    },
+    {
+      "phase": "setup:uv_install",
+      "start_utc": "2026-10-30T03:51:58.768736+00:00",
+      "end_utc": "2026-10-30T03:52:02.106268+00:00",
+      "seconds": 3.337532,
+      "measurement": "UTC event boundaries"
+    },
+    {
+      "phase": "setup:python_install",
+      "start_utc": "2026-10-30T03:52:02.106268+00:00",
+      "end_utc": "2026-10-30T03:52:03.246504+00:00",
+      "seconds": 1.140236,
+      "measurement": "UTC event boundaries"
+    },
+    {
+      "phase": "setup:pinned_dependencies_install",
+      "start_utc": "2026-10-30T03:52:03.246504+00:00",
+      "end_utc": "2026-10-30T03:52:10.295311+00:00",
+      "seconds": 7.048807,
+      "measurement": "UTC event boundaries"
+    },
+    {
+      "phase": "setup:dependencies_installed",
+      "start_utc": "2026-10-30T03:52:10.295311+00:00",
+      "end_utc": "2026-10-30T03:52:10.625530+00:00",
+      "seconds": 0.330219,
+      "measurement": "UTC event boundaries"
+    },
+    {
+      "phase": "environment_probe",
+      "start_utc": "2026-10-30T03:54:08.878423+00:00",
+      "end_utc": "2026-10-30T03:54:10.092286+00:00",
+      "seconds": 1.2133577240001614,
+      "measurement": "Native Linux monotonic; UTC cross-check"
+    },
+    {
+      "phase": "gpu_smoke",
+      "start_utc": "2026-10-30T03:54:10.093019+00:00",
+      "end_utc": "2026-10-30T03:54:12.230550+00:00",
+      "seconds": 2.1372297830002935,
+      "measurement": "Native Linux monotonic; UTC cross-check"
+    },
+    {
+      "phase": "paired_cpu",
+      "start_utc": "2026-10-30T03:54:12.231357+00:00",
+      "end_utc": "2026-10-30T03:56:22.863687+00:00",
+      "seconds": 130.63198930299995,
+      "measurement": "Native Linux monotonic; UTC cross-check"
+    },
+    {
+      "phase": "paired_gpu",
+      "start_utc": "2026-10-30T03:56:22.864294+00:00",
+      "end_utc": "2026-10-30T03:58:34.044021+00:00",
+      "seconds": 131.1792799750001,
+      "measurement": "Native Linux monotonic; UTC cross-check"
+    },
+    {
+      "phase": "fresh_baseline",
+      "start_utc": "2026-10-30T03:58:34.078008+00:00",
+      "end_utc": "2026-10-30T04:00:06.122185+00:00",
+      "seconds": 92.04383842400011,
+      "measurement": "Native Linux monotonic; UTC cross-check"
+    },
+    {
+      "phase": "optimization_three_iterations",
+      "start_utc": "2026-10-30T04:00:06.122820+00:00",
+      "end_utc": "2026-10-30T04:07:09.186830+00:00",
+      "seconds": 423.06367285800025,
+      "measurement": "Native Linux monotonic; UTC cross-check"
+    }
+  ],
+  "limitations": [
+    "Single run per backend; no repeated distribution of runtimes",
+    "GPU adjoint preflight additionally includes CPU solution verification; its whole duration is not GPU-only",
+    "No final cold/p5/outer design certification after three iterations",
+    "No GPU driver, system Python, OS, security, power or Git changes"
+  ]
+}

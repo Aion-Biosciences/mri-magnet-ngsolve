@@ -1,0 +1,153 @@
+{
+  "complete": true,
+  "utc": "2026-10-30T02:48:44.327150+00:00",
+  "tag": "state",
+  "arguments": {
+    "tag": "state",
+    "order": 4,
+    "scale": 1.3,
+    "extent": 480.0,
+    "mesh_from": null,
+    "max_dof": 2500000,
+    "threads": 16
+  },
+  "DOF": 956453,
+  "elements": 89380,
+  "order": 4,
+  "depth_mm": 60.0,
+  "extent_mm": 480.0,
+  "mesh_scale": 1.3,
+  "threads": 16,
+  "BLAS_threads": 1,
+  "priority": "nice5 on Linux",
+  "GPU": false,
+  "MPI": false,
+  "Newton_updates": 8,
+  "CG_iterations_total": 365,
+  "BDDC_refreshes": 4,
+  "nonlinear_relative_residual": 2.3213514187295804e-15,
+  "center_Bxyz_mT": [
+    48.404773631119774,
+    -0.00024321098054793622,
+    2.268114088514853e-05
+  ],
+  "center_Bnorm_mT": 48.40477363173609,
+  "central_plane_ROI": {
+    "mean_mT": 46.40068830277702,
+    "CV_ppm": 50275.46511316495,
+    "min_mT": 41.653729814324294,
+    "max_mT": 52.13991797161144,
+    "p2p_mean_ppm": 225992.0820325322,
+    "center_reference_mT": 48.40477363173609,
+    "max_abs_center_deviation_ppm": 139470.62057915595,
+    "RMS_center_ppm": 63536.0776714124,
+    "mean_center_drift_ppm": -41402.638182055474,
+    "max_abs_By_mT": 0.0006177787042565665,
+    "max_direction_angle_deg": 12.093230438444115,
+    "proton_pm5kHz_weight_fraction": 0.023696150438122926
+  },
+  "ROI_center_z_mm": 35.0,
+  "center_point_gradient": [
+    {
+      "half_step_mm": 0.025,
+      "gradient_uT_per_mm": [
+        0.33659604728453196,
+        0.6191280479961314,
+        -2069.5916109211844
+      ]
+    },
+    {
+      "half_step_mm": 0.05,
+      "gradient_uT_per_mm": [
+        -0.2728345644548158,
+        0.05491593318973642,
+        -2069.638543847618
+      ]
+    },
+    {
+      "half_step_mm": 0.1,
+      "gradient_uT_per_mm": [
+        -0.11599326023986611,
+        -0.006362220646149996,
+        -2069.8856728742358
+      ]
+    }
+  ],
+  "cold_initial_state": "all scalar potential coefficients zero; no saved 2D state loaded",
+  "timing_s": {
+    "geometry_construction": 0.22554440600015369,
+    "mesh_generation": 1.890770307999901,
+    "mesh_volume_checks": 0.09658891400022185,
+    "mesh_and_geometry_save": 0.05665801399982229,
+    "FES_preparation": 0.08157905200005189,
+    "material_and_forms": 0.01785716600033993,
+    "initial_source_residual": 0.07150401699982467,
+    "nonlinear_residual": 0.915341012999761,
+    "tangent_and_BDDC_refresh": 20.0758930410002,
+    "linear_CG": 21.554933292999976,
+    "line_search_residual": 0.8494679629998245,
+    "checkpoints_and_history": 0.32422163299952445,
+    "tangent_only_reusing_BDDC": 2.2826240179992965,
+    "basic_ROI_and_axis": 0.30434645800005455,
+    "final_state_output": 0.07808942700012267
+  },
+  "solver_loop_wall_s": 46.11416950700004,
+  "Python_entry_total_s": 49.441819943000155,
+  "unattributed_s": 0.6164012200010802,
+  "scope": "Python imports, new mesh or documented mesh load, FES/forms, cold solve incl checkpoints, 40000-point ellipse+axis and state output. Full postprocessing and plots excluded.",
+  "memory": {
+    "peak_RSS_bytes": 4804554752,
+    "peak_private_bytes": 4804554752
+  },
+  "ngsolve_version": "6.2.2608",
+  "Python": "3.11.17 (main, Oct 21 2026, 17:46:53) [Clang 23.1.3 ]",
+  "material_inverse": {
+    "law": "Inverse of original ma2015 H(B) PCHIP plus vacuum_c1 tail; inverse approximated with Hermite values and exact derivative, not reversed-table PCHIP",
+    "knots": 1428,
+    "adaptation_rounds": 6,
+    "tested_inverse_max_B_error_T": 1.997790821661738e-10,
+    "tested_inverse_derivative_max_relative_error": 3.818681067357943e-06,
+    "table_max_B_T": 1.91,
+    "inverse_domain_max_H_A_m": 1641140.8362039991,
+    "inverse_domain_max_B_T": 4.0,
+    "beyond_inverse_table": "Vacuum differential slope at B>=4 T where original exponential is below 1e-18",
+    "original_law": {
+      "id": "ma2015",
+      "url": "https://www.extrica.com/article/16015/pdf",
+      "table": "Table 3, printed page 3602; table 2 is NOT 45#",
+      "grade": "45# steel",
+      "H": [
+        0,
+        500,
+        1000,
+        2500,
+        5000,
+        7500,
+        10000,
+        15000
+      ],
+      "B": [
+        0,
+        0.8,
+        1.16,
+        1.67,
+        1.73,
+        1.75,
+        1.81,
+        1.91
+      ],
+      "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+      "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+      "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+      "tail": "vacuum_c1",
+      "tail_transition_T": 0.05,
+      "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+      "endpoint_slope_A_m_T": 55208.33333333347,
+      "last_secant_A_m_T": 50000.000000000065,
+      "natural_cubic_min_dH_dB": 383.17886043899733,
+      "pchip_min_dH_dB": 98.18007662835213,
+      "source_points_modified": false,
+      "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+    }
+  }
+}

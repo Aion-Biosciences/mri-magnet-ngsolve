@@ -1,0 +1,56 @@
+"""Exact source polygons extruded to the configured depth; inputs in mm."""
+import json,time
+from pathlib import Path
+import numpy as np
+import ngsolve as ng
+from netgen.occ import Pnt,Vec,Segment,Wire,Face,Box,Glue,OCCGeometry
+ROOT=Path(__file__).resolve().parents[1]
+def box(a):
+    return Box(Pnt(*(np.array(a[:3])*.001)),Pnt(*(np.array(a[3:])*.001)))
+def polygon_area(v):
+    v=np.asarray(v);return abs(np.sum(v[:,0]*np.roll(v[:,1],-1)-v[:,1]*np.roll(v[:,0],-1)))/2
+def make_geometry(cfg,extent_mm,scale,emit):
+    start=time.perf_counter();depth=cfg['depth_mm'];solids=[];expected={}
+    for data in cfg['layout']['solids']:
+        pts=[Pnt(x*.001,-depth*.0005,z*.001) for x,z in data['vertices_mm']]
+        face=Face(Wire([Segment(p,pts[(i+1)%len(pts)]) for i,p in enumerate(pts)]))
+        obj=face.Extrude(Vec(0,depth*.001,0));name=data['name'];obj.mat(name)
+        obj.faces.name='interface';obj.maxh=(3. if name=='steel' else 2.4)*scale*.001
+        obj.faces.maxh=2.4*scale*.001
+        solids.append(obj);expected[name]=polygon_area(data['vertices_mm'])*depth*1e-9
+    union=solids[0]
+    for s in solids[1:]:union=union+s
+    outer=box([-extent_mm]*3+[extent_mm]*3);outer.faces.name='outer'
+    half=depth/2
+    near=box([-53,-half-9,-20,53,half+9,60])
+    roi_z=float(cfg['ROI']['center_mm'][1])
+    policy=cfg.get('air_partition_policy','original')
+    if policy not in ['original','avoid_magnet_cuts_v1']:raise ValueError(policy)
+    column_bottom=12. if policy=='avoid_magnet_cuts_v1' else roi_z-17
+    axis_halfwidth=.25 if policy=='avoid_magnet_cuts_v1' else 1.
+    column=box([-10,-6,column_bottom,10,6,roi_z+18])
+    roi=box([-8,-5,roi_z-2,8,5,roi_z+2])
+    axis=box([-axis_halfwidth,-axis_halfwidth,roi_z-17,axis_halfwidth,axis_halfwidth,roi_z+18])
+    axis_air=axis-union;axis_air.mat('air_axis');axis_air.maxh=.55*scale*.001
+    roi_air=(roi-axis)-union;roi_air.mat('air_roi');roi_air.maxh=.9*scale*.001
+    column_air=((column-roi)-axis)-union;column_air.mat('air_column');column_air.maxh=2.*scale*.001
+    near_air=(((near-column)-axis) if policy=='avoid_magnet_cuts_v1' else (near-column))-union;near_air.mat('air_near');near_air.maxh=6.*scale*.001
+    far_air=outer-near;far_air.mat('air_far');far_air.maxh=extent_mm*.001/3
+    shape=Glue([far_air,near_air,column_air,roi_air,axis_air]+solids)
+    geo=OCCGeometry(shape);construction=time.perf_counter()-start
+    emit('mesh_generation',geometry_s=construction)
+    t=time.perf_counter();mesh=ng.Mesh(geo.GenerateMesh(maxh=extent_mm*.001/3,grading=.35,curvaturesafety=1.5))
+    meshing=time.perf_counter()-t;t=time.perf_counter()
+    volumes={n:float(ng.Integrate(1,mesh,definedon=mesh.Materials(n))) for n in mesh.GetMaterials()}
+    errors={n:abs(volumes.get(n,0)/v-1) for n,v in expected.items()}
+    if max(errors.values())>1e-7:raise RuntimeError('Material partition volume mismatch '+str(errors))
+    total_expected=(2*extent_mm*.001)**3
+    total_error=abs(sum(volumes.values())/total_expected-1)
+    if total_error>1e-7:raise RuntimeError('Total domain partition mismatch '+str(total_error))
+    assert 'outer' in mesh.GetBoundaries()
+    return mesh,{'expected_volumes_m3':expected,'measured_volumes_m3':volumes,'maximum_relative_volume_error':max(errors.values()),
+      'depth_mm':depth,'extent_mm':extent_mm,'scale':scale,'materials':list(mesh.GetMaterials()),'boundaries':list(mesh.GetBoundaries()),
+      'air_partition_policy':policy,'column_bottom_mm':column_bottom,'axis_halfwidth_mm':axis_halfwidth,'total_domain_volume_relative_error':total_error,
+      'source_polygons':'config/case3d.json exact original x-z vertices; extrusion y +/- depth/2',
+      'timing_s':{'geometry_construction':construction,'mesh_generation':meshing,'mesh_volume_checks':time.perf_counter()-t}}
+

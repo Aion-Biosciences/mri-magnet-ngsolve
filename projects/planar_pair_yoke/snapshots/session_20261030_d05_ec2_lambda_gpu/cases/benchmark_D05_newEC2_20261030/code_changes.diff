@@ -1,0 +1,130 @@
+--- reference/original_code/evaluate_candidate.py
++++ run/code/evaluate_candidate.py
+@@ -6,14 +6,14 @@
+ import ngsolve as ng
+ from forward3d import Runner,dump,utc
+ from roi_objective import analyze
+-R=Path(__file__).resolve().parents[1];request=json.loads((R/'request.json').read_text())
++R=Path(__file__).resolve().parents[1];request=json.loads((R/'request.json').read_text(encoding='utf8'))
+ args=argparse.Namespace(tag='state',order=request.get('order',4),scale=request.get('scale',1.3),extent=request.get('extent',480.),mesh_from=None,max_dof=2500000,threads=request.get('threads',16))
+ ng.SetNumThreads(args.threads);runner=Runner(args)
+ try:
+  with ng.TaskManager():runner.run()
+- d=R/'runs/state';r=json.loads((d/'result.json').read_text());a=np.load(d/'ROI.npz');m=analyze(a['B_T'],a['weights'],a['points_mm'],slope_weight=.4)
++ d=R/'runs/state';r=json.loads((d/'result.json').read_text(encoding='utf8'));a=np.load(d/'ROI.npz');m=analyze(a['B_T'],a['weights'],a['points_mm'],slope_weight=.4)
+  assert r['complete'] and r['nonlinear_relative_residual']<1e-12
+- cfg=json.loads((R/'config/case3d.json').read_text());floor=float(cfg['mean_floor_T'])
++ cfg=json.loads((R/'config/case3d.json').read_text(encoding='utf8'));floor=float(cfg['mean_floor_T'])
+  m.update(center_mT=r['center_Bnorm_mT'],center_Bxyz_mT=r['center_Bxyz_mT'],angles10_rad=request['x_rad'],angles10_deg=np.rad2deg(request['x_rad']).tolist(),depth_mm=r['depth_mm'],DOF=r['DOF'],nonlinear_residual=r['nonlinear_relative_residual'],timing_s=r['timing_s'],total_s=r['Python_entry_total_s'],Newton_updates=r['Newton_updates'],CG_iterations=r['CG_iterations_total'],BDDC_refreshes=r['BDDC_refreshes'],source_folder=str(R),accuracy={'order':args.order,'scale':args.scale,'extent':args.extent},mean_floor_T=floor,mean_margin_mT=m['mean_mT']-floor*1000,mean_feasible=m['mean_mT']>=floor*1000-1e-9,minimum_gap_mm=cfg['layout']['minimum_inner_clearance_mm'],geometry_guard=cfg['geometry_guard'],utc=utc())
+  dump(R/'fit_result.json',m);runner.emit('field_evaluation_complete',mean_mT=m['mean_mT'],weighted_RMS_ppm=m['weighted_RMS_ppm'],mean_margin_mT=m['mean_margin_mT'])
+ except BaseException as e:
+--- reference/original_code/forward3d.py
++++ run/code/forward3d.py
+@@ -71,7 +71,7 @@
+             m=self.proc.memory_info();av=psutil.virtual_memory().available
+             try:dump(self.out/'live.json',{'utc':utc(),'pid':self.proc.pid,'stage':self.stage,'RSS_bytes':m.rss,'peak_RSS_bytes':getattr(m,'peak_wset',m.rss),'peak_private_bytes':getattr(m,'peak_pagefile',m.rss),'available_bytes':av,'elapsed_s':time.perf_counter()-ENTRY})
+             except OSError:pass
+-            if getattr(m,'peak_pagefile',m.rss)>64*2**30 or av<32*2**30:
++            if getattr(m,'peak_pagefile',m.rss)>float(os.environ.get('D05_FEM_MEMORY_LIMIT_GIB','64'))*2**30 or av<float(os.environ.get('D05_MEMORY_RESERVE_GIB','32'))*2**30:
+                 try:dump(self.out/'memory_guard.json',{'utc':utc(),'memory':m._asdict(),'available_bytes':av})
+                 finally:os._exit(3)
+     def run(self):
+@@ -81,7 +81,7 @@
+         self.emit('geometry')
+         if args.mesh_from:
+             with self.timed('mesh_load'):
+-                src=ROOT/'runs'/args.mesh_from;mesh=ng.Mesh(str(src/'mesh.vol'));geom=json.loads((src/'geometry.json').read_text())
++                src=ROOT/'runs'/args.mesh_from;mesh=ng.Mesh(str(src/'mesh.vol'));geom=json.loads((src/'geometry.json').read_text(encoding='utf8'))
+             geom={**geom,'mesh_reused_from':args.mesh_from,'timing_s':{}}
+         else:
+             mesh,geom=make_geometry(cfg,args.extent,args.scale,self.emit)
+--- reference/original_code/run_optimize.py
++++ run/code/run_optimize.py
+@@ -18,12 +18,12 @@
+  return (lambda z:value(point(z))),(lambda z:jacobian(point(z))*unit)
+ class Search:
+  def __init__(self):
+-  self.spec=json.loads((R/'config/experiment.json').read_text());self.template=json.loads((R/'config/geometry_template.json').read_text());self.x0=np.array(self.spec['initial_x_rad']);self.floor=self.spec['mean_floor_T'];self.scale=1/self.spec['initial_J'];self.lock=threading.RLock();self.pool=ThreadPoolExecutor(max_workers=6);self.slots=threading.BoundedSemaphore(6);self.cache={};self.derivatives={};self.counter=0;self.calls=0;self.iteration=0;self.history=[];self.started=time.monotonic();self.active={};self.stop=threading.Event();self.stage='setup';self.last_numerical=None
+-  self.initial=json.loads((R/'baseline/fit_result.json').read_text());cfg=build(self.template,self.x0,self.floor)
++  self.spec=json.loads((R/'config/experiment.json').read_text(encoding='utf8'));self.template=json.loads((R/'config/geometry_template.json').read_text(encoding='utf8'));self.x0=np.array(self.spec['initial_x_rad']);self.floor=self.spec['mean_floor_T'];self.scale=1/self.spec['initial_J'];self.lock=threading.RLock();self.pool=ThreadPoolExecutor(max_workers=int(self.spec['maximum_concurrent_workers']));self.slots=threading.BoundedSemaphore(int(self.spec['maximum_concurrent_workers']));self.cache={};self.derivatives={};self.counter=0;self.calls=0;self.iteration=0;self.history=[];self.started=time.monotonic();self.active={};self.stop=threading.Event();self.stage='setup';self.last_numerical=None
++  self.initial=json.loads((R/'baseline/fit_result.json').read_text(encoding='utf8'));cfg=build(self.template,self.x0,self.floor)
+   self.initial.update(source_folder=str(R/'baseline'),mean_floor_T=self.floor,mean_margin_mT=self.initial['mean_mT']-self.floor*1000,mean_feasible=True,minimum_gap_mm=cfg['layout']['minimum_inner_clearance_mm'],geometry_guard=cfg['geometry_guard'],source_initial_field_reused=True)
+   self.cache[self.key(self.x0)]=self.initial;self.best=self.initial
+   for p in sorted((R/'evaluations').glob('*/fit_result.json')):
+-   row=json.loads(p.read_text());self.cache[self.key(row['angles10_rad'])]=row
++   row=json.loads(p.read_text(encoding='utf8'));self.cache[self.key(row['angles10_rad'])]=row
+    if self.feasible(row) and row['J']<self.best['J']:self.best=row
+   self.counter=len(list((R/'evaluations').iterdir()));self.watch=threading.Thread(target=self.monitor,daemon=True);self.watch.start()
+  def key(self,x):return hashlib.sha256(np.round(np.asarray(x,dtype=float),12).tobytes()).hexdigest()[:16]
+@@ -40,7 +40,7 @@
+    states=[]
+    for label,v in workers.items():
+     p=Path(v['folder'])/'runs/state/status.json'
+-    try:states.append(dict(label=label,pid=v['pid'],status=json.loads(p.read_text()) if p.exists() else None))
++    try:states.append(dict(label=label,pid=v['pid'],status=json.loads(p.read_text(encoding='utf8')) if p.exists() else None))
+     except (OSError,json.JSONDecodeError):pass
+    save(R/'heartbeat.json',dict(heartbeat_utc=utc(),pid=os.getpid(),stage=stage,last_numerical_event_utc=last,elapsed_s=time.monotonic()-self.started,workers=states,available_memory_bytes=psutil.virtual_memory().available,note='Heartbeat alone is not numerical progress; inspect per-worker Newton timestamps/residuals'))
+  def evaluate(self,x,label,settings=None):
+@@ -51,14 +51,14 @@
+     if key in self.cache:return self.cache[key]
+   with self.slots:
+    if (R/'STOP').exists():raise PracticalStop('Explicit stop before new evaluation')
+-   assert psutil.virtual_memory().available>48*2**30
++   assert psutil.virtual_memory().available>float(self.spec['memory_before_eval_gib'])*2**30
+    with self.lock:
+     if not settings and key in self.cache:return self.cache[key]
+     self.counter+=1;folder=R/'evaluations'/f'eval_{self.counter:04d}_{key}_{label}';folder.mkdir(exist_ok=False)
+    for n in ['config','runs','logs','tmp','cache']:(folder/n).mkdir()
+    for name in ['forward3d.py','geometry3d.py','material_inverse.py','roi_objective.py','evaluate_candidate.py']:
+     (folder/'code').mkdir(exist_ok=True);shutil.copy2(R/'code'/name,folder/'code'/name)
+-   shutil.copytree(R/'inputs_2d',folder/'inputs_2d');save(folder/'config/case3d.json',build(self.template,x,self.floor));save(folder/'request.json',dict(x_rad=x.tolist(),label=label,order=settings.get('order',4),scale=settings.get('scale',1.3),extent=settings.get('extent',480.),threads=16))
++   shutil.copytree(R/'inputs_2d',folder/'inputs_2d');save(folder/'config/case3d.json',build(self.template,x,self.floor));save(folder/'request.json',dict(x_rad=x.tolist(),label=label,order=settings.get('order',4),scale=settings.get('scale',1.3),extent=settings.get('extent',480.),threads=int(self.spec['worker_threads'])))
+    env=dict(os.environ);env.update(TMPDIR=str(folder/'tmp'),XDG_CACHE_HOME=str(folder/'cache'),PYTHONDONTWRITEBYTECODE='1');start=time.monotonic();peak=0
+    with (folder/'logs/worker.log').open('x') as f:
+     p=subprocess.Popen([sys.executable,'-u','-B',str(folder/'code/evaluate_candidate.py')],cwd=folder,env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
+@@ -67,13 +67,13 @@
+      while p.poll() is None:
+       try:peak=max(peak,psutil.Process(p.pid).memory_info().rss)
+       except psutil.NoSuchProcess:pass
+-      if time.monotonic()-start>1200 or peak>48*2**30 or psutil.virtual_memory().available<32*2**30:
++      if time.monotonic()-start>float(self.spec['evaluation_timeout_s']) or peak>float(self.spec['max_worker_RSS_gib'])*2**30 or psutil.virtual_memory().available<float(self.spec['memory_reserve_gib'])*2**30:
+        p.terminate();p.wait(timeout=30);raise RuntimeError('Evaluation resource guard '+str(folder))
+       time.sleep(.5)
+     finally:
+      with self.lock:self.active.pop(folder.name,None)
+    if p.returncode!=0:raise RuntimeError('Unconverged/failed field, not accepted: '+str(folder))
+-   row=json.loads((folder/'fit_result.json').read_text());row.update(wall_s=time.monotonic()-start,peak_RSS_bytes=peak,label=label);save(folder/'fit_result.json',row)
++   row=json.loads((folder/'fit_result.json').read_text(encoding='utf8'));row.update(wall_s=time.monotonic()-start,peak_RSS_bytes=peak,label=label);save(folder/'fit_result.json',row)
+    with self.lock:
+     if not settings:self.cache[key]=row
+     if not settings and self.feasible(row) and row['J']<self.best['J']:
+@@ -113,6 +113,7 @@
+   self.iteration+=1
+   if not valid(self.template,x):self.emit('rejected_infeasible_geometry_iterate');return
+   c=self.evaluate(x,'accepted');self.history.append(dict(utc=utc(),iteration=self.iteration,mean_mT=c['mean_mT'],weighted_RMS_ppm=c['weighted_RMS_ppm'],minimum_gap_mm=c['minimum_gap_mm'],angles10_deg=c['angles10_deg'],best_J=self.best['J'],best_mean_mT=self.best['mean_mT'],mean_feasible=self.feasible(c)));save(R/'results/history.json',self.history);save(R/'results/checkpoint.json',c);self.emit('optimizer_iteration',mean_mT=c['mean_mT'],weighted_RMS_ppm=c['weighted_RMS_ppm'],outer_angle_deg=c['angles10_deg'][-1],minimum_gap_mm=c['minimum_gap_mm'])
++  if self.iteration>=int(self.spec.get('benchmark_major_iterations',3)):raise PracticalStop('BENCHMARK_LIMIT: requested three major iterations; not convergence')
+   if len(self.history)>=6 and (self.history[-6]['best_J']-self.best['J'])/self.history[-6]['best_J']<.001:raise PracticalStop('Practical stagnation: <0.1% J improvement over five accepted steps; strict KKT not certified')
+  def optimize(self):
+   save(R/'results/initial.json',self.initial);save(R/'results/best_feasible.json',self.best);self.emit('optimization_started',initial_mean_mT=self.initial['mean_mT'],initial_weighted_RMS_ppm=self.initial['weighted_RMS_ppm'],mean_floor_mT=self.floor*1000)
+--- reference/original_code/test_case_change.py
++++ run/code/test_case_change.py
+@@ -2,7 +2,7 @@
+ import json,ast,numpy as np
+ from design3d import build,valid,stencil
+ R=Path(__file__).resolve().parents[1]
+-t=json.loads((R/'config/geometry_template.json').read_text());s=json.loads((R/'config/experiment.json').read_text());x=np.array(s['initial_x_rad']);c=build(t,x);p=json.loads((R/'source/initial_physical_design_z40.json').read_text())
++t=json.loads((R/'config/geometry_template.json').read_text(encoding='utf8'));s=json.loads((R/'config/experiment.json').read_text(encoding='utf8'));x=np.array(s['initial_x_rad']);c=build(t,x);p=json.loads((R/'source/initial_physical_design_z40.json').read_text(encoding='utf8'))
+ err=max(float(np.max(abs(np.array(a['vertices_mm'])-np.array(b['vertices_mm'])))) for a,b in zip(c['layout']['solids'],p['layout']['solids']))
+ assert err<1e-12 and c['magnets']==p['magnets'] and c['steel']==p['steel']
+ assert c['ROI']['center_mm']==[0.,35.] and c['depth_mm']==60 and c['mean_floor_T']==.028
+--- reference/original_code/test_linesearch_fix.py
++++ run/code/test_linesearch_fix.py
+@@ -1,7 +1,7 @@
+ """No FEM: rejected line-search values must not trigger gradient batches."""
+ import numpy as np,json
+ from run_optimize import Search,R,scaled_objective
+-s=Search.__new__(Search);s.template=json.loads((R/'config/geometry_template.json').read_text());spec=json.loads((R/'config/experiment.json').read_text());x=np.array(spec['initial_x_rad']);s.scale=2.
++s=Search.__new__(Search);s.template=json.loads((R/'config/geometry_template.json').read_text(encoding='utf8'));spec=json.loads((R/'config/experiment.json').read_text(encoding='utf8'));x=np.array(spec['initial_x_rad']);s.scale=2.
+ calls={'evaluate':0,'gradient':0}
+ def evaluate(x,label):calls['evaluate']+=1;return {'J':3.}
+ def gradient(x):calls['gradient']+=1;return np.ones(10),np.ones(10)
