@@ -1,0 +1,10 @@
+{
+  "complete": false,
+  "exit_code": 1,
+  "stage": "first native resident SpMV",
+  "implementation": "superseded generic Buffer subclass alias of GPUBuffer",
+  "exception": "RuntimeError: ngscuda: kernel argument is not a cuda buffer",
+  "location": "gpu_resident_csr_smoke.py:43, y.data=resident*x",
+  "evidence": "Captured from actual tool stdout; the failed test output directory was retained.",
+  "resolution": "Use the native DeviceSparseMatrix-owned CUDA buffer without replacing its dynamic type. GPU scatter writes directly to that allocation. New successful results use the unique _v3 label."
+}

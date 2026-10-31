@@ -1,0 +1,24 @@
+Five-segment depth80 magnet optimization: opt_segment5_depth80_20261031_v1
+92 magnets, 28 angles. Inner15.2mm x5 +1mm x4 gaps; outer/yoke depth80mm.
+Initial angles transferred exactly from 5-segment60mm best feasible.
+Same ellipsoid full dimensions15x10x3mm, center(0,0,35)mm.
+J = volume_mean(detrended_magnitude_residual**2)/mean_B**2 + lambda*norm(g)**2/(1T/m)**2.
+lambda=4.562227340614752e-05, fixed. Gradient1T/m is soft only.
+
+Same p4/scale1.3/outer+-480mm/49152 volume points comparison:
+60_initial: mean=58.832810mT; rawRMS=11921.939ppm; detrendedRMS=6199.486ppm; gradient=0.893101T/m; J=7.48232951046e-05
+60_final: mean=51.051703mT; rawRMS=7172.569ppm; detrendedRMS=5799.902ppm; gradient=0.321143T/m; J=3.83440067313e-05
+80_initial: mean=58.301208mT; rawRMS=6188.563ppm; detrendedRMS=5896.766ppm; gradient=0.163208T/m; J=3.59870772594e-05
+80_final: mean=58.034857mT; rawRMS=6058.233ppm; detrendedRMS=5035.242ppm; gradient=0.291442T/m; J=2.92287507654e-05
+
+Final minimum gap 0.500001453mm; yoke thickness 7.712985983mm.
+Iterations 28; termination Numerical guard failure at trial28: cuDSS coarse matrix symmetry check; converged best27 retained.
+Optimizer success False; global optimum and strict KKT not certified.
+Independent cold/p5/outer/refined ROI accepted True; provenance audit True.
+Inner magnetic volume19824 to26904mm3 (+35.7143%); outer48000 to64000mm3 (+33.3333%).
+Yoke volume increases33.3333% at same angle; its final shape also follows optimized main angle.
+This is a depth/volume change, not a segment-count comparison.
+Windows wall times: initial30.61s; gradient checks2.35min; optimization30.46min; independent checks16.14min.
+See FINAL_SUMMARY.json,comparison_60_vs_80.csv,angles.csv,metrics.csv,slice_*.npz.
+Figures: field_sections.png,residual_sections.png,field_final_60_vs_80.png,residual_final_60_vs_80.png,geometry_3d.png.
+Reproduction: ../../../segmented5_depth80_design/README.txt.

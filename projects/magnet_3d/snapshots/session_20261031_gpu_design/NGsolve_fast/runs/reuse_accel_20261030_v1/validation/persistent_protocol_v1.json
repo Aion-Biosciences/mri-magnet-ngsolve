@@ -1,0 +1,171 @@
+{
+  "execute": true,
+  "folders": {
+    "retained": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1/results/protocol_v1_retained",
+    "reload": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1/results/protocol_v1_reload",
+    "negative": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1/results/protocol_v1_negative"
+  },
+  "output": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1/validation/persistent_protocol_v1.json",
+  "numerical_work": "One cold field; one retained exact adjoint; one reloaded exact adjoint",
+  "threads": 1,
+  "BLAS_threads": 1,
+  "serial": true,
+  "no_benchmark_overlap": true,
+  "guards": {
+    "evaluation_timeout_s": 1200,
+    "max_worker_RSS_gib": 24,
+    "memory_reserve_gib": 8,
+    "memory_before_eval_gib": 16
+  },
+  "complete": true,
+  "checks": {
+    "retained": {
+      "passed": true,
+      "on_demand": true,
+      "field_diagnostic_seconds": 42.142677453000005,
+      "adjoint_diagnostic_seconds": 30.78559094900001,
+      "peak_RSS_bytes": 4815867904,
+      "shared_context": {
+        "reused": true,
+        "reason": "retained_forward_objects",
+        "exact_tangent_refreshed": true,
+        "preconditioner_numeric_refreshed": true,
+        "stale_forward_tangent_used": false
+      },
+      "setup_numeric_deltas": {
+        "cache": {
+          "cold_builds": 0,
+          "refactors": 1,
+          "invalidations": 0,
+          "disabled_builds": 0,
+          "graph_builds": 0,
+          "graph_reuses": 1,
+          "graph_invalidations": 0
+        },
+        "gpu_coarse": {
+          "analysis_calls": 0,
+          "factor_calls": 1,
+          "refactor_calls": 1,
+          "solve_calls": 165,
+          "constructors": 0,
+          "coarse_dofs": 0,
+          "coarse_nnz": 0,
+          "factor_nnz": 0,
+          "device_apply_calls": 165,
+          "host_apply_calls": 0,
+          "device_free_bytes_after_factor": 0,
+          "device_total_bytes": 0,
+          "analysis_realtime_s": 0.0,
+          "factor_realtime_s": 0.2876930236816406,
+          "factor_cuda_event_s": 0.29590167236328135,
+          "values_upload_realtime_s": 0.010283708572387695
+        },
+        "assembly": {
+          "elements": 0,
+          "local_dofs": 0,
+          "quadrature_points": 0,
+          "quadrature_order": 0,
+          "orientation_classes": 0,
+          "preparation_s": 0.0,
+          "basis_bytes": 0,
+          "estimated_device_bytes": 0,
+          "sparse_preparation_s": 0.0,
+          "scatter_map_bytes": 0,
+          "sparse_values_bytes": 0,
+          "numeric_generations": 1,
+          "matrix_mirror_downloads": 1,
+          "matrix_mirror_download_bytes": 554869256,
+          "gpu_values_allocation_count": 0,
+          "resident_matrix": {
+            "generation": 1,
+            "live_device_pointer": 0,
+            "graph_allocations": 0,
+            "graph_uploads": 0,
+            "initial_host_values_upload_bytes": 0,
+            "initial_zero_values_upload_bytes": 0,
+            "csr_values_reupload_bytes": 0,
+            "csr_reuploads_avoided": 1,
+            "csr_reupload_bytes_avoided": 554869256,
+            "device_apply_entry_calls": 165,
+            "host_apply_entry_calls": 0,
+            "nnz": 0,
+            "height": 0,
+            "width": 0
+          }
+        }
+      },
+      "shutdown": {
+        "pid": 486,
+        "returncode": 0,
+        "close_receipt": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1/results/protocol_v1_retained/ipc/6b07fbd7ed1b4705bee1358dd846947d/receipts/000003.json",
+        "child_reaped": true
+      }
+    },
+    "reload": {
+      "passed": true,
+      "copied_state_sha256": {
+        "mesh.vol": "af32dbc3dbc2685b3511116b8d0b511708f74277cf972e8e523ea45cc2161625",
+        "potential.sol": "35473337946e97f351b8deb778f35e263902eb3e4b0f9f4638d0ef8251ecea3f",
+        "ROI.npz": "0f702d01401f20790df45f63d00c31e74a01510b07e342d0c2b424398cb7db93",
+        "result.json": "2b7899be481c287163bb90b7ef67316c61632ec8fec68ebe51809085cc4c4ec5"
+      },
+      "gradient_agreement": {
+        "J": {
+          "max_absolute_difference": 1.679689373701443e-14,
+          "relative_l2_difference": 4.90847297821025e-13
+        },
+        "mean_T": {
+          "max_absolute_difference": 2.723515857283587e-16,
+          "relative_l2_difference": 4.067948573009036e-15
+        }
+      },
+      "shared_context": {
+        "reused": false,
+        "reason": "saved_state_reload",
+        "exact_tangent_refreshed": true,
+        "preconditioner_numeric_refreshed": true,
+        "stale_forward_tangent_used": false
+      },
+      "diagnostic_seconds": 38.813061198999975,
+      "peak_RSS_bytes": 4481409024,
+      "shutdown": {
+        "pid": 524,
+        "returncode": 0,
+        "close_receipt": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1/results/protocol_v1_reload/ipc/e931c1f888da422f9c5b62ffe06293d8/receipts/000002.json",
+        "child_reaped": true
+      }
+    },
+    "negative_configuration": {
+      "passed": true,
+      "fail_closed_before_numerics": true,
+      "child_reaped": true
+    }
+  },
+  "source_code_manifest": {
+    "source_run": "/mnt/c/dev/NGsolve_fast/runs/reuse_accel_20261030_v1",
+    "files": {
+      "evaluate_gpu_candidate.py": "3aef2ced1c296530c2b12fa4c21fdae47906275a0db0f73c67e9cef77160c720",
+      "adjoint_runtime.py": "783f903f17435b9ec29f34ec2b5e958b6736e110014456b05132f2dee7f4fa2e",
+      "accelerated_solver.py": "b467d6f4c169dc494d0d97be666ef41e36d1979ff2e54fcb5cb45868ac8e04b8",
+      "adjoint.py": "76ce2f935c5af1c20c3570526ce38b3e3d823fa51decc1a1bdba815c0ffae543",
+      "forward3d.py": "ed4991c5c0c9ad010d79c9839569f4393ca8854dbd5ec0a2fc7981f02d976c86",
+      "geometry3d.py": "1648793dd452c8ae032491ce3b14ad023de37035ce1a7189bc3418fb3319d5bc",
+      "material_inverse.py": "002189ea097f114c714a46058b7c17766991515412a67c8a079f53fb2d30c6a1",
+      "roi_objective.py": "d966ce7742b7799487acf6a354b68508c3ef6a0a14adf458ef872ee29f3a3a2a",
+      "design3d.py": "dcbd16a234810f27cac10a19fdb3ddba708a15f1dc41ef9b7d6739630d01c4b2",
+      "outer_geometry.py": "de99eeab31252c12051b5218af6e949b1b643287d9d195bc7c631945b1a0e5ee",
+      "case_spec.py": "be1f662077a2505677d43db478d9c94e9ff49f00780b1effc9a4508b51da58f2",
+      "phase_markers.py": "11f619765d6bcdaf7dc9444622d5e4842dad0bb78e7b51bb57a39de2256f847b",
+      "setup_runtime.py": "f7fa46fa087f4bbc4330a5de7cd592bbb3ce43a24fa37559e1d1c13dc2cfbd02",
+      "cache_bddc.py": "cf95bb1726086991cf6cff625e3153aa902ebc2cce940402eb0f53a55b4c4740",
+      "libcache_bddc.so": "a108f1c20bcc3a3e603b799ade4ae510e63fa47dbb1960566095a2f0c1e4bb65",
+      "gpu_coarse.py": "ec8025d69315bc47a4d1ce20e663a7ea7e4ab7a3da255669ba1dff838a3d5857",
+      "libgpu_coarse.so": "e5e9650a779a7d21e7d244bb5edd729d362b348e3f8fafa4f0dc4d1099459487",
+      "cudss_LICENSE.txt": "f69651ac0033428d83b3f67f5637a2ec614f8a713e69ca6004e4844e9907c250",
+      "gpu_assembly.py": "ef89c8503e4372bb57eb1fd784b69b3faf244e76ca57bf2960614f024d9deb30",
+      "gpu_assembly_ext.so": "13f04bc5842735587b40674d17a20004f18ce993d65bb64d51d65093d3cf7ff8",
+      "persistent_worker.py": "66153f076df17602b0a2f536b3e52a6e041a0833031203ab8879b34f2a3fc975",
+      "gpu_resident_csr.so": "d6eb4bebe16fbf0f13463373981fd9fd27fc8a8eebd649513843a2e56824aa68"
+    }
+  }
+}

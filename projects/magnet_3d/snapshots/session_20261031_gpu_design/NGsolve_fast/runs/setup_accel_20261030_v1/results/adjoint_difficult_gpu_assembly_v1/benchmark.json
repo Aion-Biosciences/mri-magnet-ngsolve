@@ -1,0 +1,166 @@
+{
+  "result": {
+    "complete": true,
+    "backend": "gpu",
+    "values": {
+      "J": 0.0008168921821044178,
+      "mean_T": 0.06739423160267037
+    },
+    "gradients_per_radian": {
+      "J": [
+        -9.470724695629629e-05,
+        -0.000124438797491702,
+        -5.8485879670990123e-05,
+        -0.0003180971495004985,
+        -0.00044305888854556885,
+        -0.0001390697801272686,
+        -0.0005918765915459965,
+        -0.0006443329737676097,
+        0.0002966961990968096,
+        0.002987483994747703
+      ],
+      "mean_T": [
+        0.0034341742091956165,
+        -0.0034311158886852207,
+        -0.0014378239310616906,
+        0.002866567703711911,
+        -0.01009225785767165,
+        -0.0040034795460419685,
+        -0.00954000018946781,
+        -0.02503698663316995,
+        0.0012265315306325118,
+        -0.13295890704963148
+      ]
+    },
+    "angles10_rad": [
+      1.8784135914372035,
+      0.7368296936643464,
+      -0.13742065163002778,
+      1.7867252193380123,
+      0.16750095863953993,
+      -1.871820880784338,
+      1.226012695377178,
+      -0.4908015099658517,
+      -2.9185765628887834,
+      0.12528956085314907
+    ],
+    "base_nonlinear_residual": 5.507556435719302e-14,
+    "linear": {
+      "J": {
+        "iterations": 570,
+        "actual_relative_residual": 1.382147045876636e-13,
+        "cg_s": 6.445121579999977,
+        "transfer_in_s": 0.010939147000044613,
+        "transfer_out_and_check_s": 0.04289036700015458,
+        "attempts": [
+          {
+            "iterations": 570,
+            "actual_relative_residual": 1.382147045876636e-13
+          }
+        ],
+        "tolerance": 1e-12
+      },
+      "mean_T": {
+        "iterations": 591,
+        "actual_relative_residual": 1.2931738313954434e-13,
+        "cg_s": 6.58679247699979,
+        "transfer_in_s": 0.0012259140000878688,
+        "transfer_out_and_check_s": 0.0377644089999194,
+        "attempts": [
+          {
+            "iterations": 591,
+            "actual_relative_residual": 1.2931738313954434e-13
+          }
+        ],
+        "tolerance": 1e-12
+      }
+    },
+    "tangent_s": 2.4242072009999447,
+    "transfer_s": {
+      "matrix_to_device": 0.11216235500000948,
+      "preconditioner_to_device": 0.09601759999986825
+    },
+    "total_s": 23.375026716000093,
+    "CPU_agreement": {},
+    "saved_sample_max_error_T": 8.918610019791762e-15,
+    "setup": {
+      "backend": "gpu-assembly",
+      "cache": {
+        "cold_builds": 1,
+        "refactors": 0,
+        "invalidations": 0,
+        "disabled_builds": 0,
+        "graph_builds": 1,
+        "graph_reuses": 0,
+        "graph_invalidations": 0
+      },
+      "gpu_coarse": {
+        "analysis_calls": 1,
+        "factor_calls": 1,
+        "refactor_calls": 0,
+        "solve_calls": 1161,
+        "constructors": 1,
+        "coarse_dofs": 113048,
+        "coarse_nnz": 1670174,
+        "factor_nnz": 74153264,
+        "device_apply_calls": 1161,
+        "host_apply_calls": 0,
+        "device_free_bytes_after_factor": 26565672960,
+        "device_total_bytes": 34190458880,
+        "analysis_realtime_s": 1.0052835941314697,
+        "factor_realtime_s": 0.21780800819396973,
+        "factor_cuda_event_s": 0.22600508117675783,
+        "values_upload_realtime_s": 0.007199764251708984,
+        "precision": "float64",
+        "matrix_type": "SPD",
+        "matrix_view": "lower",
+        "hybrid_execute": false,
+        "factor_downcast": false,
+        "fp64_emulation": false,
+        "reordering_location": "CPU",
+        "device_apply_host_vector_copy": false
+      },
+      "assembly": {
+        "elements": 84753,
+        "local_dofs": 35,
+        "quadrature_points": 46,
+        "quadrature_order": 8,
+        "orientation_classes": 2,
+        "geometry": "affine tetrahedra",
+        "precision": "float64",
+        "preparation_s": 0.277686873,
+        "basis_bytes": 19062320,
+        "estimated_device_bytes": 864415832,
+        "material": "Same inverse cubic Hermite segments and exact derivative; unchanged vacuum tail",
+        "constant_linear_tangents_cached": true,
+        "repeated_update_scope": "Steel tangents recomputed on GPU; unchanged air/magnet element tangents retained from first GPU integration",
+        "clock": "CLOCK_REALTIME; parent must collect Windows markers for actual performance",
+        "sparse_preparation_s": 1.4544246840000001,
+        "scatter_map_bytes": 415289700,
+        "sparse_values_bytes": 545542664
+      }
+    },
+    "timing_note": "Internal timers are diagnostic; Windows phase markers provide authoritative wall time",
+    "method": "Exact saved forward sample mapping and local ALE derivative on the current remeshed field; mesh generator itself is not differentiated"
+  },
+  "gradient_relative_errors": {
+    "J": 1.3165719169414488e-12,
+    "mean_T": 1.7484973958034416e-14
+  },
+  "scope": "Two-RHS adjoint with original observation and shape derivatives; only tangent/BDDC preparation implementation changes",
+  "complete": true,
+  "case": "difficult",
+  "mode": "adjoint",
+  "setup_backend": "gpu-assembly",
+  "linear_backend": "gpu",
+  "threads": 8,
+  "BLAS_threads": 1,
+  "DOF": 907003,
+  "order": 4,
+  "source_SHA256": {
+    "runs/opt_e2e_gpu_v2_20261029T1900Z/evaluations/eval_0008_98cce1b016cf0880_linesearch/config/case3d.json": "dafa8024365e91b6ddddb47142d3e4c3bae9045a1ea6ca908e1dbad505033f43",
+    "runs/opt_e2e_gpu_v2_20261029T1900Z/evaluations/eval_0008_98cce1b016cf0880_linesearch/results/field/mesh.vol": "d7331322f933571227157e1e01b630f5cd7e34820881692a5360f485d82560fc",
+    "runs/opt_e2e_gpu_v2_20261029T1900Z/evaluations/eval_0008_98cce1b016cf0880_linesearch/results/field/potential.sol": "4b0277e7dd31c93fe7c17db1092256ea2a83be617e3fb270d0a58f50cadbd13d"
+  },
+  "driver_sha256": "9a47990079543a2c8c0f458ad0cb7495a69ac97de03b55574934542970ccc321"
+}

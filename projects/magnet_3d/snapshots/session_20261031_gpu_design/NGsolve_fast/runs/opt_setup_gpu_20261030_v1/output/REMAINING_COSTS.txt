@@ -1,0 +1,31 @@
+今回の最適化に残る処理時間（保存済みホスト時刻からの集計）
+総時間 1244.195秒 = 20.737分。順解析33場、随伴30設計点。
+
+接線・BDDC・初回構造準備: 449.044秒 (36.09%)
+CG＋ベクトル転送・真の残差検査: 249.266秒 (20.03%)
+worker起動・メッシュ/有限要素準備・随伴ROI: 162.401秒 (13.05%)
+順解析の残差・線探索・ROI・保存など（未分離）: 161.241秒 (12.96%)
+10方向の形状微分・勾配結果保存: 121.791秒 (9.79%)
+行列・前処理のGPU側更新: 54.170秒 (4.35%)
+上記以外の起動/終了待ち・制御・記録等: 46.282秒 (3.72%)
+
+接線・BDDC・初回構造準備の内訳（上記の内数）:
+forward_basis_geometry: 14.022秒 (1.13% of total)
+forward_sparse_graph: 70.816秒 (5.69% of total)
+forward_initial_other: 9.951秒 (0.80% of total)
+forward_element_integration_and_download: 31.741秒 (2.55% of total)
+forward_sparse_scatter_and_download: 46.997秒 (3.78% of total)
+forward_BDDC_from_element_matrices: 155.883秒 (12.53% of total)
+forward_tangent_other: 4.592秒 (0.37% of total)
+adjoint_initial_setup: 7.159秒 (0.58% of total)
+adjoint_CPU_tangent_and_BDDC_with_GPU_factor: 107.883秒 (8.67% of total)
+
+集計範囲と限界:
+全時間はWindows NTFSの実測。入れ子の親区間と子区間は二重加算していない。独立最終検証は除外。
+形状微分区間は最後の随伴CG終了マーカーからgradient.json保存まで。幾何変位の準備・10方向微分・内積・保存を含む。
+随伴worker開始はログのNTFS作成時刻。全worker区間が非重複で、全体の開始/終了内にあることを確認した。
+順解析の未分離区間は差分。残差評価だけの実測値ではなく、線探索、ROI、保存、記録、終了待ちも含む。
+BDDC構築はCPU局所処理・CPU並べ替えとGPU分解を含む。GPU要素積分/散布の区間にもCPU転送と同期を含む。
+CG区間は前処理適用・疎行列積・内積に加え、ベクトル転送とCPUでの真の残差検査を含む。カーネル別の内訳は未計測。
+diagnostic_guest_timersは補足。WSL内部時計の値をhost実測と加算・差引・正規化していない。
+この処理は保存結果の集計のみ。新しいFEM求解・最適化・インストールは実行していない。

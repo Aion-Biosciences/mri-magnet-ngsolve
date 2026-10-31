@@ -1,0 +1,43 @@
+{
+  "purpose": "Current frozen BFI wrapper build provenance; documentation only, no rebuild",
+  "compile_flags": [
+    "-std=c++20",
+    "-O2",
+    "-shared",
+    "-fPIC",
+    "-DMAX_SYS_DIM=3",
+    "-DUSE_TIMEOFDAY",
+    "-DLAPACK",
+    "-DHAVE_NETGEN_SOURCES"
+  ],
+  "include_directories": [
+    "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/include/netgen",
+    "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/include/netgen/include",
+    "/home/yashiro/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/include/python3.11"
+  ],
+  "library_directory": "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/netgen_mesher.libs",
+  "libraries": [
+    "ngcomp",
+    "ngfem",
+    "ngla",
+    "ngbla",
+    "ngstd",
+    "ngcore"
+  ],
+  "rpath": "same as library_directory",
+  "compiler_command": "g++",
+  "source_sha256": "f57ad240ef1dfaa7e4df39d6a1f8f67ed5857cdc00754d5aafef68ad59160ce2",
+  "library_sha256": "1aaf8c7a174ce310044185a08323152c56f45c8edb0016270260f3aae8910149",
+  "compilation_note": "Built before wheel-specific -march=core-avx2 and -fabi-version=17 flags were discovered. The module only forwards original real-volume BFI numerical methods. Three one-thread nonlinear two-material p2 smoke repeats yielded bitwise-identical tangent matrix vectors. Library was frozen when parent started representative measurement.",
+  "timing_clock": "CLOCK_REALTIME",
+  "timing_semantics": "Summed per-thread elapsed time in original CalcLinearizedElementMatrix or CalcElementMatrix. With one thread, can subtract disjoint callback times from whole assembly wall; with multiple threads, sums are not additive wall components.",
+  "remainder_semantics": "Whole assembly minus integration and preconditioner callback time includes FEM infrastructure and global sparse scatter; it does not isolate sparse scatter alone.",
+  "limitations": [
+    "Volume-only real D05 form; not a general BFI decorator",
+    "At most 16 integrators and 511 NGSolve worker thread slots",
+    "Reset and set_enabled must only be called while assembly is idle",
+    "CLOCK_REALTIME can step with clock synchronization; root should validate against host wall",
+    "Double epoch timestamps quantize very short calls at approximately 0.24 microseconds",
+    "Use original stock bilinear form for Apply/residual calls; wrapper is for tangent assembly"
+  ]
+}

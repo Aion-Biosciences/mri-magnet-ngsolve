@@ -1,0 +1,130 @@
+準備処理の段階的高速化：同一入力による実測比較
+
+全時間はWindowsホスト時計。CPU/GPUの内部タイマーを速度比には使用しない。
+条件: p4 / 8 NGSolve threads / BLAS1 / CG backend=gpu
+stock=従来のCPU準備＋GPU CG、cached=構造再利用、cudss=再利用＋GPU大域数値分解、gpu-assembly=さらにGPU要素積分・組立。
+各区間は固定した入力の部分計測。最適化全体の速度比ではない。
+
+4回の接線・BDDC準備（検証時間を除外）（秒、括弧内はstockに対する倍率）:
+ケース               stock           cached           cudss       gpu-assembly
+初期設計        40.429 (1.000x)    33.759 (1.198x)     9.974 (4.054x)    10.238 (3.949x)
+重い途中設計      41.870 (1.000x)    37.037 (1.130x)     9.908 (4.226x)    10.309 (4.062x)
+最終設計        39.759 (1.000x)    34.011 (1.169x)    10.018 (3.969x)     9.683 (4.106x)
+
+cold非線形求解（秒、括弧内はstockに対する倍率）:
+ケース               stock           cached           cudss       gpu-assembly
+初期設計        66.044 (1.000x)    59.740 (1.106x)    23.315 (2.833x)    19.795 (3.336x)
+重い途中設計     185.735 (1.000x)                未測定    47.875 (3.880x)    44.646 (4.160x)
+最終設計        63.080 (1.000x)                未測定    23.629 (2.670x)    19.090 (3.304x)
+
+2右辺の随伴・形状勾配（秒、括弧内はstockに対する倍率）:
+ケース               stock           cached           cudss       gpu-assembly
+初期設計        22.539 (1.000x)                未測定    11.079 (2.034x)    12.577 (1.792x)
+重い途中設計      68.877 (1.000x)                未測定    22.679 (3.037x)    24.344 (2.829x)
+最終設計        21.449 (1.000x)                未測定    10.831 (1.980x)    12.786 (1.677x)
+
+接線準備の初回／2回目以降（後続3回の平均、接線値は0.7/1/1倍）:
+  difficult / cached: 組立初回=8.999、後続平均=7.198、device更新初回=1.720、後続平均=1.513秒
+  difficult / cudss: 組立初回=3.011、後続平均=1.839、device更新初回=0.270、後続平均=0.206秒
+  difficult / gpu-assembly: 組立初回=2.514、後続平均=1.302、device更新初回=0.223、後続平均=0.224秒
+  difficult / stock: 組立初回=8.934、後続平均=8.820、device更新初回=1.640、後続平均=1.501秒
+  final / cached: 組立初回=8.149、後続平均=6.514、device更新初回=1.671、後続平均=1.490秒
+  final / cudss: 組立初回=3.056、後続平均=1.902、device更新初回=0.245、後続平均=0.199秒
+  final / gpu-assembly: 組立初回=2.507、後続平均=1.161、device更新初回=0.223、後続平均=0.210秒
+  final / stock: 組立初回=8.286、後続平均=8.232、device更新初回=1.589、後続平均=1.626秒
+  initial / cached: 組立初回=8.010、後続平均=6.495、device更新初回=1.428、後続平均=1.440秒
+  initial / cudss: 組立初回=2.997、後続平均=1.830、device更新初回=0.351、後続平均=0.200秒
+  initial / gpu-assembly: 組立初回=2.605、後続平均=1.183、device更新初回=0.221、後続平均=0.209秒
+  initial / stock: 組立初回=8.139、後続平均=8.578、device更新初回=1.411、後続平均=1.486秒
+
+cold求解＋随伴の別実行時間の合計（メッシュ・optimizer・プロセス起動を含まない）:
+  initial / stock: 88.583秒、stock比 1.000倍
+  initial / cudss: 34.394秒、stock比 2.576倍
+  initial / gpu-assembly: 32.372秒、stock比 2.736倍
+  difficult / stock: 254.612秒、stock比 1.000倍
+  difficult / cudss: 70.554秒、stock比 3.609倍
+  difficult / gpu-assembly: 68.990秒、stock比 3.691倍
+  final / stock: 84.529秒、stock比 1.000倍
+  final / cudss: 34.460秒、stock比 2.453倍
+  final / gpu-assembly: 31.876秒、stock比 2.652倍
+
+数値検証:
+  adjoint / difficult / cudss: CG=1165, 線形残差最大=1.458e-13, 勾配相対差最大=4.724e-13
+  adjoint / difficult / gpu-assembly: CG=1161, 線形残差最大=1.382e-13, 勾配相対差最大=1.317e-12
+  adjoint / difficult / stock: CG=1170, 線形残差最大=1.366e-13, 勾配相対差最大=基準
+  adjoint / final / cudss: CG=137, 線形残差最大=1.747e-13, 勾配相対差最大=2.046e-12
+  adjoint / final / gpu-assembly: CG=137, 線形残差最大=1.714e-13, 勾配相対差最大=1.154e-11
+  adjoint / final / stock: CG=137, 線形残差最大=1.747e-13, 勾配相対差最大=基準
+  adjoint / initial / cudss: CG=166, 線形残差最大=1.879e-13, 勾配相対差最大=4.359e-14
+  adjoint / initial / gpu-assembly: CG=166, 線形残差最大=1.874e-13, 勾配相対差最大=5.178e-14
+  adjoint / initial / stock: CG=166, 線形残差最大=1.878e-13, 勾配相対差最大=基準
+  cold / difficult / cudss: Newton=8, CG=2210, 非線形残差=2.947e-15, phi相対差=7.064e-15, ROI成分最大差=2.082e-16 T
+  cold / difficult / gpu-assembly: Newton=8, CG=2198, 非線形残差=3.073e-15, phi相対差=7.073e-15, ROI成分最大差=2.082e-16 T
+  cold / difficult / stock: Newton=8, CG=2212, 非線形残差=2.718e-15, phi相対差=4.753e-14, ROI成分最大差=9.021e-15 T
+  cold / final / cudss: Newton=8, CG=330, 非線形残差=2.560e-15, phi相対差=6.926e-15, ROI成分最大差=2.012e-16 T
+  cold / final / gpu-assembly: Newton=8, CG=329, 非線形残差=2.814e-15, phi相対差=6.978e-15, ROI成分最大差=1.665e-16 T
+  cold / final / stock: Newton=8, CG=331, 非線形残差=2.814e-15, phi相対差=4.116e-14, ROI成分最大差=6.439e-15 T
+  cold / initial / cached: Newton=8, CG=370, 非線形残差=1.904e-15, phi相対差=6.294e-15, ROI成分最大差=1.076e-16 T
+  cold / initial / cudss: Newton=8, CG=370, 非線形残差=1.872e-15, phi相対差=6.214e-15, ROI成分最大差=9.021e-17 T
+  cold / initial / gpu-assembly: Newton=8, CG=371, 非線形残差=1.934e-15, phi相対差=6.396e-15, ROI成分最大差=9.714e-17 T
+  cold / initial / stock: Newton=8, CG=370, 非線形残差=1.870e-15, phi相対差=4.697e-14, ROI成分最大差=5.024e-15 T
+  tangent / difficult / cached: 行列/前処理作用の相対差最大=9.252e-16
+  tangent / difficult / cudss: 行列/前処理作用の相対差最大=1.182e-15
+  tangent / difficult / gpu-assembly: 行列/前処理作用の相対差最大=5.057e-12
+  tangent / difficult / stock: 行列/前処理作用の相対差最大=9.252e-16
+  tangent / final / cached: 行列/前処理作用の相対差最大=9.020e-16
+  tangent / final / cudss: 行列/前処理作用の相対差最大=9.691e-16
+  tangent / final / gpu-assembly: 行列/前処理作用の相対差最大=2.045e-15
+  tangent / final / stock: 行列/前処理作用の相対差最大=9.020e-16
+  tangent / initial / cached: 行列/前処理作用の相対差最大=9.082e-16
+  tangent / initial / cudss: 行列/前処理作用の相対差最大=9.082e-16
+  tangent / initial / gpu-assembly: 行列/前処理作用の相対差最大=2.582e-15
+  tangent / initial / stock: 行列/前処理作用の相対差最大=9.082e-16
+
+保全・比較条件:
+  同じ設計・次数の比較は入力SHA256が一致。
+  現入力を再ハッシュ済み: True。reference再ハッシュ済み: True。
+  すべての採用測定はcomplete=true、元の精度検査に合格。
+
+計時と解釈の注意:
+  接線準備の全体時間はCUDA初期化・準備・4回の組立・転送・後処理を含み、明示した検証区間のみ差し引いた。
+  v1初期stock/cachedはCUDA初期化がdevice_update直前にある。全体時間には含まれるが、初回の工程別時間だけの直接比較は避ける。
+  入れ子の工程時間は全体へ重複加算しない。cold後の独立比較はcold計時外。
+  最適化全体への改善率には、再メッシュ・制約・探索制御などを含む別の実測が必要。
+  cuDSSの並べ替えはCPU。数値分解・求解はGPUで、同一構造内ではanalysisを再利用。
+
+失敗記録（成功結果として集計しない）:
+  results/tangent_initial_gpu_assembly_v1/failure.json
+
+採用した生データ:
+  results/adjoint_difficult_cudss_v1/benchmark.json
+  results/adjoint_difficult_gpu_assembly_v1/benchmark.json
+  results/adjoint_difficult_stock_v1/benchmark.json
+  results/adjoint_final_cudss_v1/benchmark.json
+  results/adjoint_final_gpu_assembly_v1/benchmark.json
+  results/adjoint_final_stock_v1/benchmark.json
+  results/adjoint_initial_cudss_v1/benchmark.json
+  results/adjoint_initial_gpu_assembly_v1/benchmark.json
+  results/adjoint_initial_stock_v1/benchmark.json
+  results/cold_difficult_cudss_v1/benchmark.json
+  results/cold_difficult_gpu_assembly_v1/benchmark.json
+  results/cold_difficult_stock_v1/benchmark.json
+  results/cold_final_cudss_v1/benchmark.json
+  results/cold_final_gpu_assembly_v1/benchmark.json
+  results/cold_final_stock_v1/benchmark.json
+  results/cold_initial_cached_v1/benchmark.json
+  results/cold_initial_cudss_v1/benchmark.json
+  results/cold_initial_gpu_assembly_v1/benchmark.json
+  results/cold_initial_stock_v1/benchmark.json
+  results/tangent_difficult_cached_v1/benchmark.json
+  results/tangent_difficult_cudss_v1/benchmark.json
+  results/tangent_difficult_gpu_assembly_v1/benchmark.json
+  results/tangent_difficult_stock_v1/benchmark.json
+  results/tangent_final_cached_v1/benchmark.json
+  results/tangent_final_cudss_v1/benchmark.json
+  results/tangent_final_gpu_assembly_v1/benchmark.json
+  results/tangent_final_stock_v1/benchmark.json
+  results/tangent_initial_cached_v1/benchmark.json
+  results/tangent_initial_cudss_v1/benchmark.json
+  results/tangent_initial_gpu_assembly_v2/benchmark.json
+  results/tangent_initial_stock_v1/benchmark.json

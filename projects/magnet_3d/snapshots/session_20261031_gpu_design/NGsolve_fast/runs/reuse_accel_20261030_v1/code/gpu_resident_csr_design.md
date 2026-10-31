@@ -1,0 +1,15 @@
+# Resident GPU CSR adapter
+
+`gpu_resident_csr.so` subclasses NGSolve 6.2.2608's native `DeviceSparseMatrix<double>` and retains its original native CUDA storage and SpMV kernels. Constructing from the allocated zero host matrix uploads the CSR graph and its initial zero values once. The assembly scatter kernels write directly into this native value allocation through its exposed CUDA pointer. There is no second GPU value array, D2D value copy, or assembled-value H2D reupload in this path.
+
+The assembler retains the matrix object. The matrix retains its host source, CSR graph, and CUDA values. Destruction finishes the native default queue before releasing owned storage. No external buffer is freed or reinterpreted as a native CUDA wrapper. The original attempt to use a generic Buffer view was rejected by the native CUDA dispatcher's dynamic-type check and is recorded under `results/resident_csr_smoke_p4/failure.json`.
+
+Each update finishes GPU scatter, downloads the current values into the host matrix for independent true-residual checks, then publishes exactly one increasing numerical generation and calls native `NoteWrite`. The live matrix pointer is unchanged across updates; this is a mutable operator and must not be treated as an immutable snapshot. `TangentSetup.device_matrix` supplies it to the linear backend. Forward and adjoint contexts must finish their CG operations before another numerical update.
+
+`TangentSetup(..., resident_matrix=False)` or `NGSOLVE_RESIDENT_CSR=0` selects the prior path. The default is enabled. `setup.info()['assembly']` records enablement, mirror D2H counts/bytes, numerical generations, allocation count, and resident statistics including graph uploads, initial zero-value upload bytes, avoided reuploads, current pointer, GPU/host application calls, and FP64/full-or-symmetric storage.
+
+The CPU host mirror is intentionally retained. Therefore this work removes the return H2D upload and repeated device-CSR construction; it does not claim to eliminate the D2H mirror or all host traffic. Index/basis preparation and first zero-value upload are included in setup cost.
+
+Validation uses separate one-thread p4 and p5 three-material problems, four nonlinear field scales, the unchanged original NGSolve CPU tangent, the prior freshly uploaded GPU tangent, native GPU CG with independent CPU true residual, transpose products, explicit symmetric lower CSR, allocation/generation checks, and operator lifetime after deleting the assembler or original host handle. The successful evidence is in `results/resident_csr_smoke_p4_v3/result.json` and `results/resident_csr_smoke_p5_v3/result.json`. The smoke uses a stricter 1e-15 CG tolerance to meet a 1e-12 true-residual check on its synthetic random RHS; production tolerances remain unchanged.
+
+Runtime deployment needs `gpu_resident_csr.so` in addition to the existing modified `gpu_assembly.py` and `setup_runtime.py`. C++ source and build script are build/provenance artifacts, not runtime imports.

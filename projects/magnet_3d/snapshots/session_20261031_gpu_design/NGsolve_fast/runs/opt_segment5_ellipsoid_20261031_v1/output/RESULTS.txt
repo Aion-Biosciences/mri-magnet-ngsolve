@@ -1,0 +1,45 @@
+内側5分割・28変数・体積ROIの磁石設計
+run: opt_segment5_ellipsoid_20261031_v1
+
+内側90個＋外側2個。各内側長11.2 mm、分割間隙1 mm×4、全長60 mm。
+中央・隣接ペア・最外端ペアの3角度。前後共有、左右符号反転。外側は未分割。
+初期値: 新セグメント中心の旧磁石に対応し、中央=旧中央、隣接/最外端=旧両端。
+新隣接区間は旧境界をまたぐため、完全な移植ではない。
+内側体積20532→19824 mm³（3.448276%減）。自由度だけの比較ではない。
+ROI: 全幅15×奥行10×高さ3 mmの体積楕円体、中心(0,0,35) mm。
+目的 J = 体積平均(傾斜除去残差²)/平均磁場² + λ ||g||²/(1 T/m)²。
+λ=4.562227340614752e-05。3分割時の係数を正確に据え置き、5分割では再校正しない。
+1 T/mはsoft目標。平均28 mT、間隙0.5 mm、ヨーク残厚3 mmはhard制約。
+
+                        初期p4            最終p4（独立cold）
+平均磁場 [mT]          58.832810          51.051703
+全RMS [ppm]           11921.939          7172.569
+傾斜除去RMS [ppm]     6199.486          5799.902
+gx [T/m]              1.05101937e-05          2.13861326e-05
+gy [T/m]              8.84403306e-06          -5.88175273e-06
+gz [T/m]              -0.893101075          -0.321142641
+傾斜ノルム [T/m]      0.893101          0.321143
+複合目的J             7.48232951046e-05          3.83440067313e-05
+
+比較条件は同一体積ROI、p4、scale1.3、外境界±480 mm、49,152体積積分点、同一λ。
+3分割初期: 平均54.809205 mT、全RMS10494.561 ppm、残差RMS6754.426 ppm、傾斜0.656255 T/m。
+3分割最終: 平均53.179535 mT、全RMS7314.601 ppm、残差RMS5930.756 ppm、傾斜0.339402 T/m。
+3分割最終→5分割最終の目的J低下率: 5.157767%。
+独立p5: 平均 51.055912 mT、全RMS 7172.876 ppm、
+傾斜除去RMS 5799.234 ppm、傾斜ノルム 0.321279 T/m。
+
+反復: 30。終了: Iteration limit reached。
+SLSQP成功: False。大域最適・厳密KKTは未認証。
+最小間隙 0.500625917 mm、ヨーク残厚 8.030818436 mm。
+独立cold/p5/外境界検証の合格: True。保存コード・凍結資料監査: True。
+
+Windows実時間: 初期場 45.94秒、勾配検証 6.93分、
+最適化 33.44分、独立最終検証 7.13分。
+これらは実行区間ごとの時間であり、実装作業時間や図の作成時間は含まない。
+CPU/GPU速度比の比較試験ではない。
+
+図: field_sections.png、residual_sections.png、geometry_sections.png、geometry_3d.png、optimization_progress.png。
+3分割最終との直接比較図: field_final_3_vs_5.png、residual_final_3_vs_5.png。
+数値: comparison_3_vs_5.csv、metrics.csv、angles.csv、slice_*.npz、FINAL_SUMMARY.json。
+詳細: ../independent_checks/results.json、../validation/segmented_gradient_validation.json。
+再現手順: ../../../segmented5_design/README.txt。

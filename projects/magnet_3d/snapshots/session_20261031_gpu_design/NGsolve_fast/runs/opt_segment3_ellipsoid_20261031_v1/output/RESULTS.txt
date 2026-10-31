@@ -1,0 +1,38 @@
+内側3分割・19変数・体積ROIの磁石設計
+run: opt_segment3_ellipsoid_20261031_v1
+
+内側54個＋外側2個。内側長58/3 mm、分割間隙1 mm×2、全長60 mm。
+ROI: 全幅15×奥行10×高さ3 mmの体積楕円体、中心(0,0,35) mm。
+目的 J = 体積平均(傾斜除去残差²)/平均磁場² + λ ||g||²/(1 T/m)²。
+λ=4.56222734061e-05。初期の正規化残差分散に等しく固定。
+λ=(6754.426208506/10^6)^2。傾斜1 T/mのコストを初期の傾斜除去分散と等しくする。
+1 T/mはsoft目標。平均28 mT、間隙0.5 mm、ヨーク残厚3 mmはhard制約。
+
+                        初期p4            最終p4（独立cold）
+平均磁場 [mT]          54.809205          53.179535
+全RMS [ppm]           10494.561          7314.601
+傾斜除去RMS [ppm]     6754.426          5930.756
+gx [T/m]              -9.61252245e-06          1.75260024e-05
+gy [T/m]              1.69170552e-05          6.10780975e-06
+gz [T/m]              -0.656255099          -0.339401557
+傾斜ノルム [T/m]      0.656255          0.339402
+複合目的J             6.52704523387e-05          4.0429253274e-05
+
+比較条件は同一体積ROI、p4、scale1.3、外境界±480 mm、49,152体積積分点、同一λ。
+独立p5: 平均 53.183860 mT、全RMS 7314.854 ppm、
+傾斜除去RMS 5930.176 ppm、傾斜ノルム 0.339527 T/m。
+
+反復: 30。終了: Iteration limit reached。
+SLSQP成功: False。大域最適・厳密KKTは未認証。
+最小間隙 0.508156447 mm、ヨーク残厚 8.908256286 mm。
+独立cold/p5/外境界検証の合格: True。保存コード・凍結資料監査: True。
+
+Windows実時間: 初期場 23.42秒、勾配検証 2.84分、
+最適化 21.58分、独立最終検証 10.35分。
+これらは実行区間ごとの時間であり、実装作業時間や図の作成時間は含まない。
+CPU/GPU速度比の比較試験ではない。
+
+図: field_sections.png、residual_sections.png、geometry_sections.png、optimization_progress.png。
+数値: metrics.csv、angles.csv、slice_*.npz、FINAL_SUMMARY.json。
+詳細: ../independent_checks/results.json、../validation/segmented_gradient_validation.json。
+再現手順: ../../../segmented_design/README.txt。

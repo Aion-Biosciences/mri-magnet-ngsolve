@@ -1,0 +1,18 @@
+import ngsolve as ng
+import numpy as np
+ng.SetNumThreads(1)
+m=ng.Mesh(ng.unit_cube.GenerateMesh(maxh=.5));V=ng.H1(m,order=3)
+p=m(.2,.3,.4);eid=ng.ElementId(ng.VOL,p.nr);fe=V.GetFE(eid)
+print('point',p.nr,p.pnt,'dshape',np.asarray(fe.CalcDShape(*p.pnt)).shape)
+print('specialcf',dir(ng.specialcf))
+print('jac',ng.specialcf.JacobianMatrix(3)(p))
+print('many points',m(np.array([.2,.1]),np.array([.3,.2]),np.array([.4,.3])))
+print('mesh point dtype',m(np.array([.2]),np.array([.3]),np.array([.4])).dtype)
+print('order',getattr(V,'globalorder','missing'))
+print('vertices',[(v.nr,v.point) for v in list(m.vertices)[:3]])
+print('element',list(m.Elements())[0],list(m.Elements())[0].vertices)
+print('timers',ng.Timers()[:3])
+g=ng.GridFunction(V);g.Set(ng.x**2+ng.y*ng.z)
+dr=np.asarray(fe.CalcDShape(*p.pnt));J=np.asarray(ng.specialcf.JacobianMatrix(3)(p)).reshape(3,3)
+val=g.vec.FV().NumPy()[list(V.GetDofNrs(eid))]@dr@np.linalg.inv(J)
+print('gradient check',val,ng.grad(g)(p))

@@ -1,0 +1,888 @@
+
+// Profiling-only clone. Numerical statements are copied from NGSolve v6.2.2608.
+// CLOCK_REALTIME intentionally avoids the observed WSL monotonic/TSC drift.
+// Thread-local counters are SUMS of task elapsed times, never parallel wall time.
+#define BDDCMatrix ProfileBDDCMatrix
+#define BASE_BDDCPreconditioner ProfileBaseBDDCPreconditioner
+#define BDDCPreconditioner ProfileBDDCPreconditioner
+#include <time.h>
+#include <array>
+#include <atomic>
+#include <mutex>
+#include <sstream>
+#include <iomanip>
+#include <vector>
+#include <thread>
+#include <cstdint>
+#include <algorithm>
+
+namespace profile_bddc_detail {
+enum Section { Constructor, ElementTotal, Compress, PartitionCopy, LocalInverse,
+               SchurWeights, Scatter, Finalize, Scale, CoarseBuild, CoarseInverse,
+               CoarsePreconditioner, Count };
+const char *names[Count] = {"constructor_wall", "element_callback_sum", "element_compress_sum",
+  "element_partition_copy_sum", "local_inverse_sum", "local_schur_weights_sum",
+  "sparse_scatter_sum", "finalize_wall", "finalize_scale_wall", "coarse_build_wall",
+  "coarse_inverse_wall", "coarse_preconditioner_finalize_wall"};
+struct Item { std::int64_t ns=0; std::uint64_t calls=0; };
+struct Stats {
+  std::array<Item,Count> items{};
+  std::uint64_t elements=0, sum_inner=0, sum_wire=0, max_inner=0, max_wire=0;
+  std::uint64_t clock_regressions=0, coarse_free_dofs=0;
+  std::array<std::uint64_t,256> inner_size_histogram{};
+  std::size_t thread_hash=std::hash<std::thread::id>{}(std::this_thread::get_id());
+};
+std::mutex mutex;
+std::vector<Stats*> registry;
+std::atomic<bool> enabled{true};
+Stats &local() {
+  static thread_local Stats *p=[](){
+    auto v=new Stats(); std::lock_guard<std::mutex> lock(mutex);
+    registry.push_back(v); return v;
+  }();
+  return *p;
+}
+std::int64_t now() { timespec t; clock_gettime(CLOCK_REALTIME,&t); return t.tv_sec*INT64_C(1000000000)+t.tv_nsec; }
+struct Scope {
+  Section section; bool active; std::int64_t start;
+  explicit Scope(Section s):section(s),active(enabled.load(std::memory_order_relaxed)),start(active?now():0) {}
+  ~Scope() { stop(); }
+  void stop() {
+    if(!active)return; auto end=now(); auto &v=local();
+    if(end<start)v.clock_regressions++;
+    else v.items[section].ns+=end-start;
+    v.items[section].calls++;active=false;
+  }
+};
+void size(int i,int w) {
+  if(!enabled.load(std::memory_order_relaxed))return;
+  auto &s=local();s.elements++;s.sum_inner+=i;s.sum_wire+=w;
+  s.max_inner=std::max(s.max_inner,std::uint64_t(i));s.max_wire=std::max(s.max_wire,std::uint64_t(w));
+  if(i<256)s.inner_size_histogram[i]++;
+}
+void dofs(int n) { if(enabled.load(std::memory_order_relaxed))local().coarse_free_dofs=n; }
+}
+extern "C" __attribute__((visibility("default"))) void profile_bddc_enable(int on) {
+  profile_bddc_detail::enabled.store(on!=0,std::memory_order_relaxed);
+}
+extern "C" __attribute__((visibility("default"))) void profile_bddc_reset() {
+  using namespace profile_bddc_detail;
+  std::lock_guard<std::mutex> lock(mutex);
+  for(auto p:registry){auto id=p->thread_hash;*p=Stats();p->thread_hash=id;}
+}
+extern "C" __attribute__((visibility("default"))) const char *profile_bddc_json() {
+  using namespace profile_bddc_detail;
+  static std::string result;std::lock_guard<std::mutex> lock(mutex);
+  std::ostringstream os;os<<std::setprecision(17);
+  os<<"{\"clock\":\"CLOCK_REALTIME\",\"thread_counters_are_task_elapsed_sums\":true,\"threads\":[";
+  bool first=true;
+  for(auto p:registry){
+    if(!first)os<<",";first=false;
+    os<<"{\"thread_id_hash\":\""<<p->thread_hash<<"\",\"clock_regressions\":"<<p->clock_regressions
+      <<",\"element_calls\":"<<p->elements<<",\"sum_inner_size\":"<<p->sum_inner
+      <<",\"sum_wire_size\":"<<p->sum_wire<<",\"max_inner_size\":"<<p->max_inner
+      <<",\"max_wire_size\":"<<p->max_wire<<",\"coarse_free_dofs\":"<<p->coarse_free_dofs<<",\"sections\":{";
+    for(int i=0;i<Count;i++){
+      if(i)os<<",";os<<"\""<<names[i]<<"\":{\"seconds\":"<<p->items[i].ns*1e-9<<",\"calls\":"<<p->items[i].calls<<"}";
+    }
+    os<<"},\"inner_size_histogram\":{";bool hist_first=true;
+    for(int i=0;i<256;i++)if(p->inner_size_histogram[i]){
+      if(!hist_first)os<<",";hist_first=false;os<<"\""<<i<<"\":"<<p->inner_size_histogram[i];
+    }
+    os<<"}}";
+  }
+  os<<"]}";result=os.str();return result.c_str();
+}
+
+// #include <solve.hpp>
+#include "preconditioner.hpp"
+#include "hypre_precond.hpp"
+#include <parallelngs.hpp>
+#include "hcurlhofespace.hpp"
+
+
+namespace ngcomp
+{
+
+ 
+  template <class SCAL, class TV>
+  class BDDCMatrix : public BaseMatrix
+  {
+    shared_ptr<BilinearForm> bfa;
+    shared_ptr<FESpace> fes;
+
+    shared_ptr<BaseMatrix> harmonicext, harmonicexttrans, 
+      innersolve;
+
+    shared_ptr<BaseMatrix> pwbmat;
+    shared_ptr<BaseSparseMatrix> sparse_pwbmat;
+
+    shared_ptr<SparseMatrix<SCAL,TV,TV>> sparse_innersolve, 
+      sparse_harmonicext, sparse_harmonicexttrans;
+
+
+    Array<double> weight;
+    
+    bool block;
+    string blocktype;
+    bool hypre;
+    bool coarse;
+    bool local; // act as bddc for the local matrix
+    
+    shared_ptr<BaseMatrix> inv;
+    shared_ptr<BaseMatrix> inv_coarse;
+    string inversetype;   //sparsecholesky or pardiso or ....
+    string coarsetype;    //general precond.. (e.g. AMG)
+
+    shared_ptr<BaseVector> tmp;
+    shared_ptr<BaseVector> tmp2;
+
+    shared_ptr<BitArray> wb_free_dofs;
+
+  public:
+
+    void SetHypre (bool ah = true) { hypre = ah; }
+    void SetCoarseGridPreconditioner (bool ah = true) { coarse = ah; }
+    
+    BDDCMatrix (shared_ptr<BilinearForm> abfa,
+                shared_ptr<BitArray> freedofs,
+                Flags flags,
+		const string & ainversetype, 
+		const string & acoarsetype, 
+                bool ablock, 
+                bool ahypre
+      )
+      : bfa(abfa), block(ablock), inversetype(ainversetype), coarsetype(acoarsetype)
+    {
+      profile_bddc_detail::Scope profile_constructor(profile_bddc_detail::Constructor);
+      static Timer timer ("BDDC Constructor");
+
+      fes = bfa->GetFESpace();
+      
+      coarse = (coarsetype != "none");
+
+      hypre = ahypre;
+
+      local = flags.GetDefineFlag("local");
+      if (block)
+        blocktype = flags.GetStringFlag ("blocktype", "");
+      // pwbmat = NULL;
+      inv = NULL;
+
+      inv_coarse = NULL;
+      // tmp = NULL;
+      // tmp2 = NULL;
+      RegionTimer reg(timer);
+
+      // auto fes = bfa -> GetFESpace();
+      shared_ptr<MeshAccess> ma = fes->GetMeshAccess();
+
+      Array<int> wbdcnt(ma->GetNE()+ma->GetNSE()+ma->GetNCD2E()+bfa->GetSpecialElements().Size());
+      Array<int> ifcnt(ma->GetNE()+ma->GetNSE()+ma->GetNCD2E()+bfa->GetSpecialElements().Size());
+      wbdcnt = 0;
+      ifcnt = 0;
+
+      LocalHeap lh(10000, "BDDC-constr, dummy heap");
+      
+      for (auto vb : { VOL, BND, BBND })
+        IterateElements 
+          (*fes, vb, lh, 
+           [&] (FESpace::Element el, LocalHeap & lh)
+           {
+             int base = (vb == VOL) ? 0 : ((vb == BND) ? ma->GetNE() : ma->GetNE() + ma->GetNSE());
+             for (auto d : el.GetDofs())
+               {
+                 if (!IsRegularDof(d)) continue;
+                 if (!freedofs->Test(d)) continue;
+                 COUPLING_TYPE ct = fes->GetDofCouplingType(d);
+                 if ( ((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal()) continue;
+		
+                 int ii = base + el.Nr();
+                 if (ct == WIREBASKET_DOF)
+                   wbdcnt[ii]++;
+                 else
+                   ifcnt[ii]++;
+               }
+           });
+      Array<int> dnums;
+      int base = ma->GetNE() + ma->GetNSE() + ma->GetNCD2E();
+      for(auto i : bfa->GetSpecialElements().Range())
+        {
+          auto& el = bfa->GetSpecialElements()[i];
+          dnums.SetSize0();
+          el->GetDofNrs(dnums);
+          for (auto d : dnums) {
+            if (!IsRegularDof(d)) continue;
+            if (!freedofs->Test(d)) continue;
+            COUPLING_TYPE ct = fes->GetDofCouplingType(d);
+            if (((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal())
+              continue;
+
+            int ii = base + i;
+            if (ct == WIREBASKET_DOF)
+              wbdcnt[ii]++;
+            else
+              ifcnt[ii]++;
+          }
+        }
+
+      Table<int> el2wbdofs(wbdcnt);   // wirebasket dofs on each element
+      Table<int> el2ifdofs(ifcnt);    // interface dofs on each element
+      
+      for (auto vb : { VOL, BND, BBND })
+        IterateElements 
+          (*fes, vb, lh, 
+           [&] (FESpace::Element el, LocalHeap & lh)
+           {
+             int base = (vb == VOL) ? 0 : ((vb == BND) ? ma->GetNE() : ma->GetNE() + ma->GetNSE());
+             int lifcnt = 0;
+             int lwbcnt = 0;
+
+             for (auto d : el.GetDofs())
+               {
+                 if (!IsRegularDof(d)) continue;
+                 if (!freedofs->Test(d)) continue;
+                 COUPLING_TYPE ct = fes->GetDofCouplingType(d);
+                 if ( ((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal()) continue;
+		
+                 int ii = base + el.Nr();
+                 if (ct == WIREBASKET_DOF)
+                   el2wbdofs[ii][lwbcnt++] = d;
+                 else
+                   el2ifdofs[ii][lifcnt++] = d;
+               }
+           });
+
+      base = ma->GetNE() + ma->GetNSE() + ma->GetNCD2E();
+      for(auto i : Range(bfa->GetSpecialElements().Range()))
+        {
+          auto& el = bfa->GetSpecialElements()[i];
+          int lifcnt = 0;
+          int lwbcnt = 0;
+          dnums.SetSize0();
+          el->GetDofNrs(dnums);
+          for (auto d : dnums) {
+            if (!IsRegularDof(d))
+              continue;
+            if (!freedofs->Test(d))
+              continue;
+            COUPLING_TYPE ct = fes->GetDofCouplingType(d);
+            if (((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal())
+              continue;
+
+            int ii = base + i;
+            if (ct == WIREBASKET_DOF)
+              el2wbdofs[ii][lwbcnt++] = d;
+            else
+              el2ifdofs[ii][lifcnt++] = d;
+          }
+        }
+
+      auto ndof = fes->GetNDof();      
+
+      wb_free_dofs = make_shared<BitArray> (ndof);
+      wb_free_dofs->Clear();
+
+      // *wb_free_dofs = wbdof;
+      for (auto i : Range(ndof))
+	if (fes->GetDofCouplingType(i) == WIREBASKET_DOF)
+	  wb_free_dofs -> SetBit(i);
+
+      wb_free_dofs -> And (*freedofs);
+      
+      if (!bfa->SymmetricStorage()) 
+	{
+	  harmonicexttrans = sparse_harmonicexttrans =
+	    make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2wbdofs, el2ifdofs, false);
+	  harmonicexttrans -> AsVector() = 0.0;
+	}
+      else
+	harmonicexttrans = sparse_harmonicexttrans = nullptr;
+
+
+      innersolve = sparse_innersolve = bfa->SymmetricStorage() 
+	? make_shared<SparseMatrixSymmetric<SCAL,TV>>(ndof, el2ifdofs)
+	: make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2ifdofs, el2ifdofs, false); // bfa.IsSymmetric());
+      innersolve->AsVector() = 0.0;
+
+      harmonicext = sparse_harmonicext =
+	make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2ifdofs, el2wbdofs, false);
+      harmonicext->AsVector() = 0.0;
+      if (bfa->SymmetricStorage() && !hypre)
+        pwbmat = make_shared<SparseMatrixSymmetric<SCAL,TV>>(ndof, el2wbdofs);
+      else
+        pwbmat = make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2wbdofs, el2wbdofs, false); // bfa.IsSymmetric() && !hypre);
+      pwbmat -> AsVector() = 0.0;
+      pwbmat -> SetInverseType (inversetype);
+      sparse_pwbmat = dynamic_pointer_cast<BaseSparseMatrix>(pwbmat);
+      sparse_pwbmat-> SetSPD ( bfa->IsSPD() );
+      
+      weight.SetSize (fes->GetNDof());
+      weight = 0;
+
+      if (coarse)
+      {
+        Flags cflags = flags;
+        if (flags.FlagsFlagDefined("coarseflags"))
+          cflags = flags.GetFlagsFlag("coarseflags");
+        cflags.SetFlag ("not_register_for_auto_update");
+	auto creator = GetPreconditionerClasses().GetPreconditioner(coarsetype);
+	if(creator == nullptr)
+	  throw Exception("Nothing known about preconditioner " + coarsetype);
+        inv = creator->creatorbf (bfa, cflags, "wirebasket"+coarsetype);
+        dynamic_pointer_cast<Preconditioner>(inv) -> InitLevel(wb_free_dofs);
+        // cout << "create coarse preconditioner, type = " << coarsetype << endl;
+        // cout << "flags = " << endl << flags << endl;
+      }
+    }
+
+    bool IsComplex() const override { return pwbmat -> IsComplex(); }
+    
+    void AddMatrix (FlatMatrix<SCAL> elmat, FlatArray<int> dnums, 
+		    ElementId id, LocalHeap & lh)
+
+    {
+      profile_bddc_detail::Scope profile_partition(profile_bddc_detail::PartitionCopy);
+      static Timer timer ("BDDC - Addmatrix", NoTracing);
+      RegionTimer reg (timer);
+      static Timer timer2("BDDC - Add to sparse", NoTracing, NoTiming);
+      static Timer timer3("BDDC - compute", NoTracing, NoTiming);
+
+      HeapReset hr(lh);
+
+      // auto fes = bfa->GetFESpace();
+      
+      ArrayMem<int, 100> localwbdofs, localintdofs;
+      
+      for (int k : Range(dnums))
+	{
+	  COUPLING_TYPE ct = fes->GetDofCouplingType(dnums[k]);	      
+	  if (ct == WIREBASKET_DOF)
+	    localwbdofs.Append (k);
+	  else
+	    localintdofs.Append (k);
+	}
+
+      int sizew = localwbdofs.Size();
+      int sizei = localintdofs.Size();
+      profile_bddc_detail::size(sizei,sizew);
+      
+      FlatArray<double> el2ifweight(sizei, lh);
+      for (int k = 0; k < sizei; k++)
+	el2ifweight[k] = fabs (elmat(localintdofs[k],
+				     localintdofs[k]));
+
+	/*
+	if (typeid(SCAL) == typeid(double))
+	  el2ifweight[k] = fabs (elmat(localintdofs[k],
+				       localintdofs[k]));
+	else
+	  el2ifweight[k] = 1;
+	*/
+
+      
+      FlatMatrix<SCAL> a = elmat.Rows(localwbdofs).Cols(localwbdofs) | lh;
+      FlatMatrix<SCAL> b = elmat.Rows(localwbdofs).Cols(localintdofs) | lh;
+      FlatMatrix<SCAL> c = elmat.Rows(localintdofs).Cols(localwbdofs) | lh;
+      FlatMatrix<SCAL> d = elmat.Rows(localintdofs).Cols(localintdofs) | lh;
+      FlatMatrix<SCAL> het (sizew, sizei, lh);
+      FlatMatrix<SCAL> he (sizei, sizew, lh);
+	  
+
+      profile_partition.stop();
+      if (sizei)
+	{      
+          RegionTimer regcompute (timer3);
+          regcompute.AddFlops (sizei*sizei*sizei + 2*sizei*sizei*sizew);
+
+          { profile_bddc_detail::Scope profile_inverse(profile_bddc_detail::LocalInverse); CalcInverse (d); }
+          profile_bddc_detail::Scope profile_schur(profile_bddc_detail::SchurWeights);
+          
+	  if (sizew)
+	    {
+              he = -d*c;
+              a += b*he;
+	      //R * E
+	      for (size_t k = 0; k < sizei; k++)
+		he.Row(k) *= el2ifweight[k]; 
+
+	      if (!bfa->SymmetricStorage())
+		{
+                  het = -b*d;
+                  
+		  //E * R^T
+		  for (size_t l = 0; l < sizei; l++)
+		    het.Col(l) *= el2ifweight[l];
+		}
+	    }
+	  //R * A_ii^(-1) * R^T
+	  for (size_t k = 0; k < sizei; k++) d.Row(k) *= el2ifweight[k]; 
+	  for (size_t l = 0; l < sizei; l++) d.Col(l) *= el2ifweight[l]; 
+	}
+
+      profile_bddc_detail::Scope profile_scatter(profile_bddc_detail::Scatter);
+      RegionTimer regadd (timer2);
+      
+      FlatArray<int> wbdofs(localwbdofs.Size(), lh);
+      FlatArray<int> intdofs(localintdofs.Size(), lh);   
+      wbdofs = dnums[localwbdofs];
+      intdofs = dnums[localintdofs];
+
+
+      for (int j = 0; j < intdofs.Size(); j++)
+        weight[intdofs[j]] += el2ifweight[j];
+      
+      sparse_harmonicext->AddElementMatrix(intdofs,wbdofs,he);
+      
+      if (!bfa->SymmetricStorage())
+        sparse_harmonicexttrans->AddElementMatrix(wbdofs,intdofs,het);
+      
+      sparse_innersolve -> AddElementMatrix(intdofs,intdofs,d);
+
+      dynamic_pointer_cast<SparseMatrix<SCAL,TV,TV>>(pwbmat)
+        ->AddElementMatrix(wbdofs,wbdofs,a);
+      if (coarse)
+        dynamic_pointer_cast<Preconditioner>(inv)->AddElementMatrix(wbdofs,a,id,lh);
+    }
+
+
+    
+    void Finalize()
+    {
+      profile_bddc_detail::Scope profile_finalize(profile_bddc_detail::Finalize);
+      profile_bddc_detail::Scope profile_scale(profile_bddc_detail::Scale);
+      static Timer timer ("BDDC Finalize");
+      RegionTimer reg(timer);
+
+      // auto fes = bfa->GetFESpace();
+      int ndof = fes->GetNDof();      
+
+      if (!local)
+        if (auto pd = fes->GetParallelDofs(); pd)
+          pd -> AllReduceDofData (weight, NG_MPI_SUM);
+      
+      ParallelFor (weight.Size(),
+                   [&] (size_t i)
+                   {
+                     if (weight[i]) weight[i] = 1.0/weight[i];
+                   });
+
+      ParallelFor (sparse_innersolve->Height(),
+                   [&] (size_t i)
+                   {
+                     FlatArray cols = sparse_innersolve -> GetRowIndices(i);
+                     FlatVector<SCAL> values = sparse_innersolve->GetRowValues(i);
+                     double wi = weight[i];
+                     for (int j = 0; j < cols.Size(); j++)
+                       values(j) *= wi * weight[cols[j]];
+                   }, TasksPerThread(5));
+
+      ParallelFor (sparse_harmonicext->Height(),
+                   [&] (size_t i)
+                   {
+                     sparse_harmonicext->GetRowValues(i) *= weight[i];                     
+                   }, TasksPerThread(5));
+      
+      if (!bfa->SymmetricStorage())
+        {
+          ParallelFor (// sparse_harmonicexttrans->Height(),
+                       sparse_harmonicexttrans->GetBalancing(),
+                       [&] (size_t i)
+                       {
+                         FlatArray rowind = sparse_harmonicexttrans->GetRowIndices(i);
+                         FlatVector<SCAL> values = sparse_harmonicexttrans->GetRowValues(i);
+                         for (int j = 0; j < rowind.Size(); j++)
+                           values[j] *= weight[rowind[j]];
+                       }, TasksPerThread(5));
+        }
+      
+      profile_scale.stop();
+      profile_bddc_detail::Scope profile_coarse_build(profile_bddc_detail::CoarseBuild);
+      // now generate wire-basked solver
+
+      if (block)
+	{
+          if (coarse)
+            throw Exception("combination of coarse and block not implemented! ");
+
+	  //Smoothing Blocks
+	  Flags flags;
+	  flags.SetFlag("eliminate_internal");
+	  flags.SetFlag("subassembled");
+          if (blocktype != "")
+            flags.SetFlag ("blocktype", blocktype);
+	  cout << IM(3) << "call Create Smoothing Blocks of " << bfa->GetFESpace()->GetName() << endl;
+	  shared_ptr<Table<int>> blocks = (bfa->GetFESpace()->CreateSmoothingBlocks(flags));
+	  cout << IM(3) << "has blocks" << endl << endl;
+          // cout << "blocks = " << endl << *blocks << endl;
+	  // *testout << "pwbmat = " << endl << *pwbmat << endl;
+	  cout << IM(3) << "call block-jacobi inverse" << endl;
+
+	  inv = sparse_pwbmat->CreateBlockJacobiPrecond(blocks, 0, 0, 0);
+	  // inv = dynamic_cast<BaseSparseMatrix*> (pwbmat)->CreateJacobiPrecond(wb_free_dofs);
+
+	  cout << IM(3) << "has inverse" << endl << endl;
+	  // *testout << "blockjacobi = " << endl << *inv << endl;
+	  
+	  //Coarse Grid of Wirebasket
+	  cout << IM(3) << "call directsolverclusters inverse" << endl;
+	  auto clusters = bfa->GetFESpace()->CreateDirectSolverClusters(flags);
+	  cout << IM(3) << "has clusters" << endl << endl;
+
+          // cout << "clusters = " << endl << *clusters << endl;
+	  cout << IM(3) << "call coarse wirebasket grid inverse" << endl;
+          if (clusters)
+            { profile_bddc_detail::Scope profile_coarse(profile_bddc_detail::CoarseInverse); inv_coarse = pwbmat->InverseMatrix(clusters); }
+	  cout << IM(3) << "has inverse" << endl << endl;
+	  
+	  tmp = make_shared<VVector<>>(ndof);
+	  tmp2 = make_shared<VVector<>>(ndof);
+	}
+      else
+	{
+	  if (bfa->GetFESpace()->IsParallel() && !local)
+	    {
+	      shared_ptr<ParallelDofs> pardofs = bfa->GetFESpace()->GetParallelDofs();
+
+	      pwbmat = make_shared<ParallelMatrix> (pwbmat, pardofs);
+	      pwbmat -> SetInverseType (inversetype);
+
+#ifdef HYPRE
+	      if (hypre)
+		inv = make_shared<HyprePreconditioner> (*pwbmat, wb_free_dofs);
+	      else
+#endif
+                if (coarse)
+                {
+                  { profile_bddc_detail::Scope profile_coarse(profile_bddc_detail::CoarsePreconditioner); dynamic_pointer_cast<Preconditioner>(inv) -> FinalizeLevel(pwbmat.get()); }
+                }
+                else
+                  { profile_bddc_detail::Scope profile_coarse(profile_bddc_detail::CoarseInverse); inv = pwbmat -> InverseMatrix (wb_free_dofs); }
+
+	      tmp = make_unique<ParallelVVector<TV>>(pardofs);
+	      innersolve =
+                ComposeOperators(make_shared<ParallelMatrix> (innersolve, pardofs, pardofs, C2D),
+                                 make_shared<CumulationOperator> (pardofs));
+	      innersolve =
+                ComposeOperators(make_shared<CumulationOperator> (pardofs), innersolve);
+              
+	      harmonicext =
+                ComposeOperators(make_shared<CumulationOperator> (pardofs),
+                                 make_shared<ParallelMatrix> (harmonicext, pardofs, pardofs, C2D));
+              
+	      if (harmonicexttrans)
+		harmonicexttrans = ComposeOperators(make_shared<ParallelMatrix> (harmonicexttrans, pardofs, pardofs, C2D),
+                                                    make_shared<CumulationOperator> (pardofs));
+	    }
+	  else
+	    {
+
+              int cntfreedofs = 0;
+              for (int i = 0; i < wb_free_dofs->Size(); i++)
+                if (wb_free_dofs->Test(i)) cntfreedofs++;
+              profile_bddc_detail::dofs(cntfreedofs);
+
+              if (coarse)
+              {
+                cout << IM(3) << "call wirebasket preconditioner finalize ( with " << cntfreedofs
+                     << " free dofs out of " << pwbmat->Height() << " )" << endl;
+                // throw Exception("combination of coarse and block not implemented! ");
+                { profile_bddc_detail::Scope profile_coarse(profile_bddc_detail::CoarsePreconditioner); dynamic_pointer_cast<Preconditioner>(inv) -> FinalizeLevel(pwbmat.get()); }
+              }
+              else
+              {
+                cout << IM(3) << "call wirebasket inverse ( with " << cntfreedofs
+                     << " free dofs out of " << pwbmat->Height() << " )" << endl;
+                { profile_bddc_detail::Scope profile_coarse(profile_bddc_detail::CoarseInverse); inv = pwbmat->InverseMatrix(wb_free_dofs); }
+              }
+	      cout << IM(3) << "has inverse" << endl;
+	      tmp = make_unique<VVector<TV>>(ndof);
+	    }
+	}
+    }
+
+    ~BDDCMatrix()  { } 
+
+
+    VecFormat RowFormat () const override { return bfa->GetMatrix().ColFormat(); }
+    VecFormat ColFormat () const override { return bfa->GetMatrix().RowFormat(); }
+
+    int VHeight() const override { return bfa->GetMatrix().VHeight(); }
+    int VWidth() const override { return bfa->GetMatrix().VHeight(); }
+
+    
+    void Mult (const BaseVector & x, BaseVector & y) const override
+    {
+      static Timer timer ("Apply BDDC preconditioner");
+      static Timer timerifs ("Apply BDDC preconditioner - apply ifs");
+      static Timer timerwb ("Apply BDDC preconditioner - wb solve");
+      static Timer timerharmonicext ("Apply BDDC preconditioner - harmonic extension");
+      static Timer timerharmonicexttrans ("Apply BDDC preconditioner - harmonic extension trans");
+      
+
+      RegionTimer reg (timer);
+
+      x.Distribute();
+      y = x;
+      
+      timerharmonicexttrans.Start();
+
+      if (bfa->SymmetricStorage())
+	y += Transpose(*harmonicext) * x; 
+      else
+	y += *harmonicexttrans * x;
+
+      timerharmonicexttrans.Stop();
+
+      timerwb.Start();
+      *tmp = 0;
+      if (block)
+	{
+          if (coarse)
+            throw Exception("combination of coarse and block not implemented! ");
+	  if (true) //GS
+	    {
+	      dynamic_cast<BaseBlockJacobiPrecond*>(inv.get())->GSSmoothResiduum (*tmp, y, *tmp2 ,1);
+	      
+	      if (inv_coarse)
+		*tmp += (*inv_coarse) * *tmp2; 
+	      dynamic_cast<BaseBlockJacobiPrecond*>(inv.get())->GSSmoothBack (*tmp, y);
+	    }
+	  else
+	    { //jacobi only (old)
+	      *tmp = (*inv) * y;
+	      *tmp += (*inv_coarse) * y; 
+	    }
+	}
+      else
+	{
+          *tmp = (*inv) * y;
+	}
+      timerwb.Stop();
+
+      timerifs.Start();
+      // tmp->Distribute(); 
+      *tmp += *innersolve * x;
+      timerifs.Stop();
+
+      timerharmonicext.Start();
+
+      // tmp->Cumulate();
+      y = *tmp;
+      y += *harmonicext * *tmp;
+
+      timerharmonicext.Stop();
+
+      y.Cumulate();
+    }
+
+    // the operator applied by Mult, as a composition:
+    //   (I + E) ( inv (I + E^T) + innersolve )
+    shared_ptr<BaseMatrix> CreateDeviceMatrix() const override
+    {
+      if (block)   // Gauss-Seidel variant: no composition, apply on the host
+        return BaseMatrix::CreateDeviceMatrix();
+      shared_ptr<BaseMatrix> id = make_shared<IdentityMatrix> (VHeight(), IsComplex());
+      shared_ptr<BaseMatrix> ext = id + harmonicext;
+      shared_ptr<BaseMatrix> exttrans =
+        id + (bfa->SymmetricStorage() ? TransposeOperator (harmonicext) : harmonicexttrans);
+      shared_ptr<BaseMatrix> op = ext * (inv * exttrans + innersolve);
+      return op->CreateDeviceMatrix();
+    }
+    
+  };
+
+  
+  BASE_BDDCPreconditioner :: 
+  BASE_BDDCPreconditioner (shared_ptr<BilinearForm> abfa, const Flags & aflags,
+                           const string aname)
+    : Preconditioner (abfa, aflags, aname)
+  { ; } 
+
+
+  DocInfo BASE_BDDCPreconditioner :: GetDocu ()
+  {
+    DocInfo docu = Preconditioner::GetDocu();
+    docu.short_docu = "element-level BDDC preconditioner.";
+    docu.long_docu =
+      R"raw_string(TODO
+)raw_string";      
+
+    docu.Arg("coarsetype") = "direct\n"
+      "  preconditioner for wirebasket system, available: 'direct', 'h1amg'";
+    docu.Arg("coarseflags") = "{}\n"
+      "  flags for coarse preconditioner";
+    docu.Arg("inverse") = "sparsecholesky\n"
+      "  inverse type for the wirebasket system, available: 'sparsecholesky', 'pardiso', 'hypre'";
+    
+    return docu;    
+  }
+  
+  shared_ptr<Preconditioner> BASE_BDDCPreconditioner :: Create (shared_ptr<BilinearForm> bfa, const Flags & cflags) const
+  {
+    Flags allflags{flags};
+    // allflags += cflags;
+    allflags.Update (cflags); // needs checking
+
+    if (auto bfa_d = dynamic_pointer_cast<T_BilinearForm<double>> (bfa))
+      return make_shared<BDDCPreconditioner<double>> (bfa, allflags);
+    if (auto bfa_c = dynamic_pointer_cast<T_BilinearForm<Complex>> (bfa))
+      return make_shared<BDDCPreconditioner<Complex>> (bfa, allflags);
+    return nullptr;
+  }
+  
+
+  
+  template <class SCAL, class TV>
+  BDDCPreconditioner<SCAL, TV> ::
+  BDDCPreconditioner (shared_ptr<BilinearForm> abfa, const Flags & aflags,
+                      const string aname)
+    : BASE_BDDCPreconditioner (abfa, aflags, aname)
+  {
+    bfa = dynamic_pointer_cast<S_BilinearForm<SCAL>> (abfa);
+    // bfa -> SetPreconditioner (this);
+    inversetype = flags.GetStringFlag("inverse", "sparsecholesky");
+    coarsetype = flags.GetStringFlag("coarsetype", "none");
+    if(coarsetype=="myamg_hcurl")
+      (dynamic_pointer_cast<HCurlHighOrderFESpace>(bfa->GetFESpace()))->DoCouplingDofUpgrade(false);
+    if (flags.GetDefineFlag("refelement")) Exception ("refelement - BDDC not supported");
+    block = flags.GetDefineFlag("block");
+    hypre = flags.GetDefineFlag("usehypre");
+    // pre = NULL;
+    if (bfa)
+      fes = bfa->GetFESpace();
+  }
+  
+  template <class SCAL, class TV>
+  void BDDCPreconditioner<SCAL, TV> ::
+  InitLevel (shared_ptr<BitArray> _freedofs) 
+    {
+      freedofs = _freedofs;
+      /*
+      if (additional_dirichlet_constraints)
+        {
+          BitArray dofs = bfa->GetFESpace()->GetDofs(*additional_dirichlet_constraints);
+          dofs.Invert();
+          dofs.And(*freedofs);
+          freedofs = make_shared<BitArray>(std::move(dofs));
+        }
+      */
+      if (additional_dirichlet_boundaries.Size())
+        {
+          freedofs = make_shared<BitArray>(*freedofs);
+          for (auto dbc : additional_dirichlet_boundaries)
+            {
+              Region reg(ma, dbc.vbn.vb, dbc.vbn.name);
+              BitArray dofs = bfa->GetFESpace()->GetDofs(reg, dbc.proxy->Evaluator().get());
+              dofs.Invert();
+              freedofs->And(dofs);
+            }
+        }
+
+      pre = nullptr;
+      pre = make_shared<BDDCMatrix<SCAL,TV>>(bfa, freedofs, flags, inversetype, coarsetype, block, hypre);
+      pre -> SetHypre (hypre);
+    }
+
+
+  template <class SCAL, class TV>
+  void BDDCPreconditioner<SCAL, TV> ::
+  FinalizeLevel (const BaseMatrix *)
+  {
+    pre -> Finalize();
+    if (test) Test();
+    timestamp = bfa->GetTimeStamp();      
+  }
+
+
+  template <class SCAL, class TV>
+  void BDDCPreconditioner<SCAL, TV> ::
+  AddElementMatrix (FlatArray<int> dnums,
+		    FlatMatrix<SCAL> elmat,
+		    ElementId id, 
+		    LocalHeap & lh)
+  {
+    profile_bddc_detail::Scope profile_element(profile_bddc_detail::ElementTotal);
+    profile_bddc_detail::Scope profile_compress(profile_bddc_detail::Compress);
+    // auto fes = bfa->GetFESpace();
+    int used = 0;
+    for (int i : Range(dnums))
+      if (IsRegularDof(dnums[i]) && freedofs->Test(dnums[i])) used++;
+    
+    FlatArray<int> compress(used, lh);
+    int cnt = 0;
+    for (int i : Range(dnums))
+      if (IsRegularDof(dnums[i]) && freedofs->Test(dnums[i]))
+        compress[cnt++] = i;
+
+    FlatArray<int> hdnums(used, lh);
+    FlatMatrix<SCAL> helmat(used,used, lh);
+    hdnums = dnums[compress];
+    helmat = elmat.Rows(compress).Cols(compress);
+    
+    bool profile_nonzero = L2Norm (helmat) != 0;
+    profile_compress.stop();
+    if (profile_nonzero)
+      pre -> AddMatrix(helmat, hdnums, id, lh);
+  }
+
+
+  template <class SCAL, class TV>
+  const BaseMatrix & BDDCPreconditioner<SCAL, TV> ::
+  GetMatrix() const
+  {
+    if (!pre)
+      ThrowPreconditionerNotReady();        
+    return *pre;
+  }
+
+  template <class SCAL, class TV>  
+  shared_ptr<BaseMatrix> BDDCPreconditioner<SCAL, TV> ::
+  GetMatrixPtr()
+  {
+    if (!pre)
+      ThrowPreconditionerNotReady();        
+    return pre;
+  }
+  
+  
+  template <class SCAL, class TV>
+  void BDDCPreconditioner<SCAL, TV> ::
+  Mult (const BaseVector & x, BaseVector & y) const
+  {
+    y = 0.0;
+    pre -> MultAdd (1, x, y);
+  }
+
+
+  template <class SCAL, class TV>
+  void BDDCPreconditioner<SCAL, TV> ::
+  MultAdd (double s, const BaseVector & x, BaseVector & y) const
+  {
+    pre -> MultAdd (s, x, y);
+  }
+
+
+
+
+
+
+  template class BDDCPreconditioner<double>;
+  template class BDDCPreconditioner<double, Complex>;
+
+
+  template <>
+  shared_ptr<Preconditioner> RegisterPreconditioner<BDDCPreconditioner<double>>::
+  CreateBF(shared_ptr<BilinearForm> bfa, const Flags & flags, const string & name)
+  {
+    // cout << "complex bddc ? " << bfa->GetFESpace()->IsComplex() << endl;
+    if (bfa->GetFESpace()->IsComplex())
+      return make_shared<BDDCPreconditioner<Complex>> (bfa, flags, name);
+    else
+      return make_shared<BDDCPreconditioner<double>> (bfa, flags, name);
+  }
+
+  static RegisterPreconditioner<BDDCPreconditioner<double> > initpre ("profile_bddc");
+  static RegisterPreconditioner<BDDCPreconditioner<Complex> > initpre2 ("profile_bddcc");
+  static RegisterPreconditioner<BDDCPreconditioner<double,Complex> > initpre3 ("profile_bddcrc");
+}

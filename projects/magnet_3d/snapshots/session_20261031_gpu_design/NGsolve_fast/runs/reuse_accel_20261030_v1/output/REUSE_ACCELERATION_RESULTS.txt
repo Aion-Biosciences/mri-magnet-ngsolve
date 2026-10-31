@@ -1,0 +1,35 @@
+同一メッシュでの順解析＋2右辺随伴：共有・残差再利用・GPU行列再利用の実測比較
+
+Windows NTFSの外側区間から検証区間だけを除外。終了時の解放処理を含む。
+各行の内訳は入れ子になっているため、総時間に加算しない。
+
+case       prior[s]    reuse[s]    speedup  Newton prior/reuse  CG(field) prior/reuse
+initial        30.676     25.153     1.220x  8/8  371/372
+  prior: field=20.152s, adjoint=10.461s, cleanup=0.012s; adjoint追加analysis=1, factor=1, refactor=0。
+  reuse: field=17.122s, adjoint=7.894s, cleanup=0.088s; adjoint追加analysis=0, factor=1, refactor=1。
+difficult      67.680     61.956     1.092x  8/8  2207/2211
+  prior: field=45.517s, adjoint=22.112s, cleanup=0.011s; adjoint追加analysis=1, factor=1, refactor=0。
+  reuse: field=42.231s, adjoint=19.595s, cleanup=0.084s; adjoint追加analysis=0, factor=1, refactor=1。
+final          29.810     24.201     1.232x  8/8  330/330
+  prior: field=19.254s, adjoint=10.494s, cleanup=0.012s; adjoint追加analysis=1, factor=1, refactor=0。
+  reuse: field=16.225s, adjoint=7.837s, cleanup=0.088s; adjoint追加analysis=0, factor=1, refactor=1。
+
+初期設計の機能別比較（指定フラグを無効化、総時間に対する差）:
+  resident_csr: 26.711s、全部有効との差 +1.558s。
+  residual_reuse: 27.144s、全部有効との差 +1.991s。
+  shared_context: 27.568s、全部有効との差 +2.415s。
+  shared_context無効時は、随伴も共有gpu-assemblyから独立cudss（以前の最速構成）に変わる。この差は共有方式と随伴準備方式を合わせた比較であり、キャッシュ共有だけの効果ではない。
+  residual_reuseとresident_csrは、それぞれ該当フラグだけを変更した比較。
+  各差には機能間の相互作用があるため、3つの差を合計して全体短縮量とは解釈しない。
+
+範囲と検証:
+  prior=以前のgpu-assembly順解析＋独立cudss随伴、reuse=共有コンテキスト・残差再利用を有効化した新実装。
+  保存済みinitial/difficult/finalの同一メッシュをcoldから計算し、順解析の場と2随伴勾配を比較。
+  非線形残差<1e-12、相対ポテンシャル差<1e-9、ROI成分差<1e-10T、相対勾配差<1e-8を確認。
+  新共有実装の最終接線は、同じphiで独立にCPU組み立てした作用と相対1e-12未満で比較。
+  これは固定入力の処理時間。メッシュ生成、worker起動、最適化経路を含む全体速度比は別の完走比較で測る。
+  cuDSS解析はCPU順序付けを含み、CG内部の粗問題・局所前処理・SpMVは個別計時していない。
+  共有コンテキストのsetupカウンタは累積値。随伴追加分は順解析時点との差を使う。
+  CPU有限差分の推定時間は使用しない。
+
+詳細: reuse_acceleration_comparison.json

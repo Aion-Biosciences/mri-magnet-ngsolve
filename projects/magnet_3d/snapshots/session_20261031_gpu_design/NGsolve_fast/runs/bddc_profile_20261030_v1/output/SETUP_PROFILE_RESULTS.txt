@@ -1,0 +1,169 @@
+接線行列組立・BDDC構築の内訳測定
+
+保存済み収束場の接線を使用。p4・物理条件・材料則・積分則は保持。非線形再求解・最適化・再メッシュなし。
+8 threads / BLAS1 を実用計測、1 thread / BLAS1 を排他的な内訳計測に使用。
+全体時間: Windows NTFS時刻。基本内訳: CLOCK_REALTIME。追加の大域分解はWindows位相マーカーでも照合。warmは初回組立を除く。
+
+8スレッドの実用時間（warm中央値、秒）:
+ケース             stock    clone無計時   計時付き    計時付き/stock差   大域逆演算子構築[内部秒/内部%]
+初期設計         8.522       8.356      8.447        -0.88%      6.274 / 74.2%
+重い途中設計       8.888       8.833      9.061        +1.95%      7.104 / 78.9%
+最終設計         8.405       7.886      7.878        -6.27%      6.234 / 76.6%
+
+1スレッドの排他的内訳（計時付きwarm平均。Linux CLOCK_REALTIME秒 / 同じ時計による割合）:
+  初期設計 DOF=922,597, 要素数=86,202, 合計=29.864秒
+    要素積分・材料則・接線評価: 6.947秒 / 23.26%
+    BDDC接続・マスク・疎行列構造/確保/初期化: 1.121秒 / 3.75%
+    BDDC自由度分類・局所行列コピー: 0.165秒 / 0.55%
+    BDDC局所逆行列・Schur計算: 0.368秒 / 1.23%
+    BDDC疎行列への足し込み: 1.463秒 / 4.90%
+    BDDC重み・スケーリング: 0.059秒 / 0.20%
+    wirebasket大域逆演算子の構築: 18.616秒 / 62.34%
+    その他基盤処理（大域接線行列への足し込み等を含む）: 1.125秒 / 3.77%
+    局所行列最大サイズ=25、wirebasket自由度=115049、局所サイズ分布={'4': 3, '9': 57, '12': 3, '14': 98, '16': 256, '21': 24, '23': 309, '25': 85452}
+  重い途中設計 DOF=907,003, 要素数=84,753, 合計=32.725秒
+    要素積分・材料則・接線評価: 7.419秒 / 22.67%
+    BDDC接続・マスク・疎行列構造/確保/初期化: 1.114秒 / 3.40%
+    BDDC自由度分類・局所行列コピー: 0.168秒 / 0.51%
+    BDDC局所逆行列・Schur計算: 0.370秒 / 1.13%
+    BDDC疎行列への足し込み: 1.531秒 / 4.68%
+    BDDC重み・スケーリング: 0.061秒 / 0.19%
+    wirebasket大域逆演算子の構築: 20.910秒 / 63.90%
+    その他基盤処理（大域接線行列への足し込み等を含む）: 1.153秒 / 3.52%
+    局所行列最大サイズ=25、wirebasket自由度=113048、局所サイズ分布={'4': 3, '9': 58, '12': 3, '14': 96, '16': 256, '21': 28, '23': 314, '25': 83995}
+  最終設計 DOF=905,769, 要素数=84,640, 合計=29.844秒
+    要素積分・材料則・接線評価: 7.351秒 / 24.63%
+    BDDC接続・マスク・疎行列構造/確保/初期化: 1.152秒 / 3.86%
+    BDDC自由度分類・局所行列コピー: 0.166秒 / 0.56%
+    BDDC局所逆行列・Schur計算: 0.370秒 / 1.24%
+    BDDC疎行列への足し込み: 2.001秒 / 6.71%
+    BDDC重み・スケーリング: 0.061秒 / 0.20%
+    wirebasket大域逆演算子の構築: 17.564秒 / 58.85%
+    その他基盤処理（大域接線行列への足し込み等を含む）: 1.178秒 / 3.95%
+    局所行列最大サイズ=25、wirebasket自由度=112883、局所サイズ分布={'4': 3, '9': 58, '12': 3, '14': 104, '16': 248, '21': 20, '23': 316, '25': 83888}
+
+初回とwarm、計時挿入の影響:
+  initial t1: stock初回=31.040秒、warm=29.808秒 [min=29.748, max=29.868, n=2]、clone差=-0.24%、計時カウンタ追加差=+0.14%
+  initial t8: stock初回=8.890秒、warm=8.522秒 [min=8.308, max=8.646, n=3]、clone差=-1.95%、計時カウンタ追加差=+1.09%
+  difficult t1: stock初回=32.762秒、warm=31.910秒 [min=31.850, max=31.969, n=2]、clone差=+0.12%、計時カウンタ追加差=+2.43%
+  difficult t8: stock初回=8.754秒、warm=8.888秒 [min=8.838, max=9.326, n=3]、clone差=-0.62%、計時カウンタ追加差=+2.59%
+  final t1: stock初回=31.279秒、warm=29.880秒 [min=29.820, max=29.940, n=2]、clone差=-0.09%、計時カウンタ追加差=-0.43%
+  final t8: stock初回=8.674秒、warm=8.405秒 [min=8.189, max=8.427, n=3]、clone差=-6.17%、計時カウンタ追加差=-0.10%
+
+同じ固定ランダムベクトルによるstock比較: 行列作用の最大相対誤差=0.000e+00、BDDC作用=8.381e-17。
+1スレッドの残余は大域接線行列への足し込み・制御・メモリ処理等を含み、その単独時間を測ったものではない。
+要素積分は元の要素接線呼出し全体（積分・材料則・接線評価等）。BDDC構築は接続/マスク/4種の疎行列構造・確保・ゼロ初期化/重みを含む。
+大域逆演算子構築は順序付け・記号処理・確保・数値分解を含む。数値Choleskyだけの時間ではない。
+8スレッドの要素積分や局所処理の累積時間は並行したworker-timeであり、壁時計時間に加算しない。
+内訳割合の分母はLinux CLOCK_REALTIMEの合計で統一。Windows時間とは時計差があるため、厳密なWindows時間割合として扱わない。
+CPU内訳の測定であり、GPU移植後の速度は未測定。最終接線の結果を全Newton反復へそのまま外挿しない。
+
+8スレッドの大域直接解法の位相時間（warm平均、Windows NTFS。実時間の割合にはこちらを使用）:
+  初期設計: 全接線+BDDC=8.476秒、中央値=8.468秒
+    順序付け・消去グラフ解析: 1.561秒 / 全接線+BDDCの18.42%
+    因子構造・依存関係の確保: 0.058秒 / 全接線+BDDCの0.69%
+    FactorNew内の数値分解以外（主に行列値設定）: 0.126秒 / 全接線+BDDCの1.48%
+    数値分解: 4.726秒 / 全接線+BDDCの55.75%
+    残余（要素積分・BDDC局所処理・大域構築の残余等）: 2.005秒 / 全接線+BDDCの23.66%
+    数値分解時間だけを仮にゼロにした場合の、この固定接線setupの理想上限=2.260倍（GPU実測・最適化全体の予測ではない）。
+    数値分解の外側FactorSPDと内側FactorSPD1の差=0.0047秒（境界処理・入れ子マーカーI/O等を含む）。
+  重い途中設計: 全接線+BDDC=8.935秒、中央値=8.880秒
+    順序付け・消去グラフ解析: 1.507秒 / 全接線+BDDCの16.86%
+    因子構造・依存関係の確保: 0.053秒 / 全接線+BDDCの0.60%
+    FactorNew内の数値分解以外（主に行列値設定）: 0.137秒 / 全接線+BDDCの1.53%
+    数値分解: 5.101秒 / 全接線+BDDCの57.10%
+    残余（要素積分・BDDC局所処理・大域構築の残余等）: 2.136秒 / 全接線+BDDCの23.91%
+    数値分解時間だけを仮にゼロにした場合の、この固定接線setupの理想上限=2.331倍（GPU実測・最適化全体の予測ではない）。
+    数値分解の外側FactorSPDと内側FactorSPD1の差=0.0049秒（境界処理・入れ子マーカーI/O等を含む）。
+  最終設計: 全接線+BDDC=8.224秒、中央値=8.291秒
+    順序付け・消去グラフ解析: 1.466秒 / 全接線+BDDCの17.83%
+    因子構造・依存関係の確保: 0.050秒 / 全接線+BDDCの0.61%
+    FactorNew内の数値分解以外（主に行列値設定）: 0.116秒 / 全接線+BDDCの1.41%
+    数値分解: 4.557秒 / 全接線+BDDCの55.41%
+    残余（要素積分・BDDC局所処理・大域構築の残余等）: 2.035秒 / 全接線+BDDCの24.74%
+    数値分解時間だけを仮にゼロにした場合の、この固定接線setupの理想上限=2.243倍（GPU実測・最適化全体の予測ではない）。
+    数値分解の外側FactorSPDと内側FactorSPD1の差=0.0034秒（境界処理・入れ子マーカーI/O等を含む）。
+  Windows位相計測の残余は全接線setupからの差分。要素積分・局所BDDC処理等を含み、大域構築だけの残余ではない。
+  位相マーカーのファイルI/Oを含む。入れ子のマーカーI/Oは親位相にも含まれるため、極短い位相は境界コストの影響を受ける。
+
+8スレッドの大域逆演算子構築の追加分解（warm平均、Linux CLOCK_REALTIME。時計差に注意）:
+  初期設計: 全接線+BDDC=8.473内部秒、大域逆演算子構築=6.597内部秒、Windows全体中央値=8.468秒
+    順序付け・消去グラフ解析: 1.556秒 / 大域構築の23.59% / 全接線+BDDCの18.37%
+    因子構造・依存関係の確保: 0.054秒 / 大域構築の0.82% / 全接線+BDDCの0.64%
+    FactorNew内の数値分解以外（主に行列値設定）: 0.126秒 / 大域構築の1.91% / 全接線+BDDCの1.48%
+    数値分解: 4.723秒 / 大域構築の71.59% / 全接線+BDDCの55.75%
+    残余（グラフ生成・確保・基盤処理等）: 0.138秒 / 大域構築の2.09% / 全接線+BDDCの1.63%
+  重い途中設計: 全接線+BDDC=8.813内部秒、大域逆演算子構築=6.883内部秒、Windows全体中央値=8.880秒
+    順序付け・消去グラフ解析: 1.461秒 / 大域構築の21.23% / 全接線+BDDCの16.58%
+    因子構造・依存関係の確保: 0.049秒 / 大域構築の0.72% / 全接線+BDDCの0.56%
+    FactorNew内の数値分解以外（主に行列値設定）: 0.135秒 / 大域構築の1.96% / 全接線+BDDCの1.53%
+    数値分解: 5.081秒 / 大域構築の73.82% / 全接線+BDDCの57.66%
+    残余（グラフ生成・確保・基盤処理等）: 0.156秒 / 大域構築の2.27% / 全接線+BDDCの1.77%
+  最終設計: 全接線+BDDC=8.474内部秒、大域逆演算子構築=6.558内部秒、Windows全体中央値=8.291秒
+    順序付け・消去グラフ解析: 1.724秒 / 大域構築の26.29% / 全接線+BDDCの20.35%
+    因子構造・依存関係の確保: 0.047秒 / 大域構築の0.72% / 全接線+BDDCの0.55%
+    FactorNew内の数値分解以外（主に行列値設定）: 0.116秒 / 大域構築の1.76% / 全接線+BDDCの1.36%
+    数値分解: 4.547秒 / 大域構築の69.32% / 全接線+BDDCの53.65%
+    残余（グラフ生成・確保・基盤処理等）: 0.125秒 / 大域構築の1.91% / 全接線+BDDCの1.48%
+  追加hookの無効warm対照は未測定。初回無効/後続有効の差をhook overheadとは解釈しない。
+  FactorSPD1はFactorSPDの内側の確認用計時。重複加算せず、数値分解にはFactorSPD/legacyの外側時間を使用。
+  追加測定の残余もグラフ生成・確保等の混在時間であり、グラフ生成だけを分離計時した値ではない。
+
+時計差の最大値（全mode・初回含む）:
+  initial t1: |Windows - Linux realtime| <= 0.986秒 / 3.31%
+  initial t8: |Windows - Linux realtime| <= 0.887秒 / 10.70%
+  difficult t1: |Windows - Linux realtime| <= 0.093秒 / 0.28%
+  difficult t8: |Windows - Linux realtime| <= 0.909秒 / 10.29%
+  final t1: |Windows - Linux realtime| <= 0.932秒 / 3.01%
+  final t8: |Windows - Linux realtime| <= 0.918秒 / 11.67%
+
+性能・内訳の集計から除外した記録（数値一致の検証には保持）:
+  difficult_t1/instrumented_1: Compilation of the separate coarse-factor interposer (about 0.75 s) overlapped this measurement near 07:36:22-24 UTC on 2026-10-30.
+  difficult_t1のinstrumentedは残りwarm 1回で集計。測定ファイルは削除・変更していない。
+
+測定上の注意:
+  initial_t1/stock_2: Windows and Linux realtime durations differ by 0.986 s
+  initial_t8/stock_0: Windows and Linux realtime durations differ by 0.205 s
+  initial_t8/stock_1: Windows and Linux realtime durations differ by 0.887 s
+  initial_t8/stock_2: Windows and Linux realtime durations differ by 0.367 s
+  initial_t8/stock_3: Windows and Linux realtime durations differ by 0.300 s
+  initial_t8/clone_disabled_0: Windows and Linux realtime durations differ by 0.202 s
+  initial_t8/clone_disabled_1: Windows and Linux realtime durations differ by 0.870 s
+  initial_t8/clone_disabled_2: Windows and Linux realtime durations differ by 0.385 s
+  initial_t8/clone_disabled_3: Windows and Linux realtime durations differ by 0.320 s
+  initial_t8/instrumented_0: Windows and Linux realtime durations differ by 0.172 s
+  initial_t8/instrumented_1: Windows and Linux realtime durations differ by 0.816 s
+  initial_t8/instrumented_2: Windows and Linux realtime durations differ by 0.445 s
+  initial_t8/instrumented_3: Windows and Linux realtime durations differ by 0.230 s
+  difficult_t1/instrumented: only 1 warm repetition remains after documented exclusions; no repeat-variability estimate is available for this mode
+  difficult_t8/stock_0: Windows and Linux realtime durations differ by 0.901 s
+  difficult_t8/stock_1: Windows and Linux realtime durations differ by 0.372 s
+  difficult_t8/stock_2: Windows and Linux realtime durations differ by 0.329 s
+  difficult_t8/stock_3: Windows and Linux realtime durations differ by 0.199 s
+  difficult_t8/clone_disabled_0: Windows and Linux realtime durations differ by 0.678 s
+  difficult_t8/clone_disabled_1: Windows and Linux realtime durations differ by 0.437 s
+  difficult_t8/clone_disabled_2: Windows and Linux realtime durations differ by 0.206 s
+  difficult_t8/clone_disabled_3: Windows and Linux realtime durations differ by 0.909 s
+  difficult_t8/instrumented_0: Windows and Linux realtime durations differ by 0.413 s
+  difficult_t8/instrumented_1: Windows and Linux realtime durations differ by 0.295 s
+  difficult_t8/instrumented_2: Windows and Linux realtime durations differ by 0.214 s
+  difficult_t8/instrumented_3: Windows and Linux realtime durations differ by 0.850 s
+  final_t1/stock_2: Windows and Linux realtime durations differ by 0.834 s
+  final_t1/clone_disabled_0: Windows and Linux realtime durations differ by 0.932 s
+  final_t8/stock_0: Windows and Linux realtime durations differ by 0.309 s
+  final_t8/stock_1: Windows and Linux realtime durations differ by 0.205 s
+  final_t8/stock_2: Windows and Linux realtime durations differ by 0.915 s
+  final_t8/stock_3: Windows and Linux realtime durations differ by 0.396 s
+  final_t8/clone_disabled_0: Windows and Linux realtime durations differ by 0.301 s
+  final_t8/clone_disabled_1: Windows and Linux realtime durations differ by 0.207 s
+  final_t8/clone_disabled_2: Windows and Linux realtime durations differ by 0.904 s
+  final_t8/clone_disabled_3: Windows and Linux realtime durations differ by 0.431 s
+  final_t8/instrumented_0: Windows and Linux realtime durations differ by 0.301 s
+  final_t8/instrumented_1: Windows and Linux realtime durations differ by 0.194 s
+  final_t8/instrumented_2: Windows and Linux realtime durations differ by 0.918 s
+  final_t8/instrumented_3: Windows and Linux realtime durations differ by 0.420 s
+  difficult_coarse_t8/coarse_0: Windows and Linux realtime durations differ by 0.415 s
+  difficult_coarse_t8/coarse_1: Windows and Linux realtime durations differ by 0.360 s
+  final_coarse_t8/coarse_2: Windows and Linux realtime durations differ by 0.784 s
+
+保全監査: validation/integrity.json（詳細はJSON）
