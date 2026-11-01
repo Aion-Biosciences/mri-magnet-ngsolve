@@ -1,0 +1,1014 @@
+{
+  "complete": true,
+  "backend": "gpu",
+  "device": {
+    "backend": "cuda",
+    "device": "NVIDIA GeForce RTX 5090",
+    "precision": "float64",
+    "matrix": "DeviceSparseMatrix<double> (nze=79053097), h = 1051307, w = 1051307\n",
+    "preconditioner": "ProductMatrix, h = 1051307, w = 1051307\n  SumMatrix, h = 1051307, w = 1051307\n    Identity, h = 1051307, w = 1051307\n    DeviceSparseMatrix<double> (nze=14567060), h = 1051307, w = 1051307\n  SumMatrix, h = 1051307, w = 1051307\n    ProductMatrix, h = 1051307, w = 1051307\n      DeviceSparseCholesky<double>, h = 1051307, w = 1051307\n      SumMatrix, h = 1051307, w = 1051307\n        Identity, h = 1051307, w = 1051307\n        DeviceSparseMatrix<double> (nze=14567060), h = 1051307, w = 1051307\n    DeviceSparseMatrix<double> (nze=45800029), h = 1051307, w = 1051307\n"
+  },
+  "DOF": 1051307,
+  "order": 4,
+  "nonlinear_relative_residual": 1.2742464989710093e-14,
+  "Newton_updates": 8,
+  "CG_iterations": 2095,
+  "solver_wall_s": 189.571188858,
+  "total_wall_s": 190.132231224,
+  "timing_s": {
+    "source_residual": 0.34110860300000034,
+    "nonlinear_residual": 3.9816263959999922,
+    "tangent_and_BDDC_refresh": 72.05019902900003,
+    "matrix_to_device": 2.0361087050000037,
+    "preconditioner_to_device": 8.939083518000022,
+    "cg_s": 94.60797861299996,
+    "transfer_in_s": 0.012598388000000682,
+    "transfer_out_and_check_s": 0.336908459,
+    "line_search_residual": 3.619503807999994,
+    "tangent_only": 2.586667957000003,
+    "ROI": 0.5524476949999837
+  },
+  "metrics": {
+    "J": 2.6051866028444648e-05,
+    "objective_score_ppm": 5104.102862251568,
+    "objective_score_note": "sqrt(composite dimensionless J)*1e6; not magnetic-field RMS",
+    "residual_variance_normalized": 2.3107472417658616e-05,
+    "gradient_penalty_unweighted": 0.06453851136645199,
+    "gradient_penalty_weighted": 2.9443936107860318e-06,
+    "gradient_weight": 4.562227340614752e-05,
+    "gradient_reference_T_m": 1.0,
+    "gradient_soft_target_only": true,
+    "mean_mT": 43.099940445410006,
+    "gx_T_m": -9.11678241968755e-07,
+    "gy_T_m": 0.0014717703217385321,
+    "gz_T_m": -0.25404004656301904,
+    "gradient_norm_T_m": 0.254044309848601,
+    "ROI_definition": "Uniform volume ellipsoid 15x10x3 mm; center from actual weighted sample coordinates",
+    "ROI_center_xyz_mm": [
+      -2.0340183327243778e-16,
+      4.085327254880176e-17,
+      35.999999999999964
+    ],
+    "mean_floor_T": 0.028,
+    "residual_RMS_ppm": 4807.023238726709,
+    "residual_RMS_mT": 0.20718241530882306,
+    "slope_RMS_ppm": 3954.692655012618,
+    "slope_RMS_mT": 0.17044701791094422,
+    "total_RMS_ppm": 6224.714163542636,
+    "total_RMS_mT": 0.26828480973838775
+  },
+  "history": [
+    {
+      "iteration": 0,
+      "relative_residual": 1.0,
+      "BDDC_refreshed": true,
+      "assembly_s": 10.001851389999999,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 151,
+        "actual_relative_residual": 0.00025443046531575147,
+        "cg_s": 7.161518433000001,
+        "transfer_in_s": 0.0022778290000005086,
+        "transfer_out_and_check_s": 0.0428166100000027,
+        "attempts": [
+          {
+            "iterations": 151,
+            "actual_relative_residual": 0.00025443046531575147
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": 4.8895656980133575,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": 0.11911653508111777,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": 0.06794156158576006,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 22.35978475190625,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 22.35979794140293,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 22.359803908102414,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "relative_residual": 0.2787207014887906,
+      "BDDC_refreshed": false,
+      "assembly_s": 2.586667957000003,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 256,
+        "actual_relative_residual": 3.8245581329311705e-05,
+        "cg_s": 12.181102829000004,
+        "transfer_in_s": 0.001467251000001113,
+        "transfer_out_and_check_s": 0.0415115889999953,
+        "attempts": [
+          {
+            "iterations": 256,
+            "actual_relative_residual": 3.8245581329311705e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 2.375546001372391,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 3.961273430202649e-06,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 2.5785357583243673,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "relative_residual": 0.0921224736280763,
+      "BDDC_refreshed": true,
+      "assembly_s": 10.690118775999998,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 179,
+        "actual_relative_residual": 4.20500929146194e-05,
+        "cg_s": 7.775866478000005,
+        "transfer_in_s": 0.0019400569999987738,
+        "transfer_out_and_check_s": 0.0408164309999961,
+        "attempts": [
+          {
+            "iterations": 179,
+            "actual_relative_residual": 4.20500929146194e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": -0.013367236232634477,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": 0.39247859787218875,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": 0.001939220321129087,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": -0.005282155411425238,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 36.53937670608096,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 36.53937848652023,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": -2.375546001372391,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": -3.961273430202649e-06,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 33.960842049156284,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 3,
+      "relative_residual": 0.016648872209507302,
+      "BDDC_refreshed": true,
+      "assembly_s": 10.210998593,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 193,
+        "actual_relative_residual": 4.004964048199667e-05,
+        "cg_s": 9.175708423999993,
+        "transfer_in_s": 0.0015979890000039632,
+        "transfer_out_and_check_s": 0.04350291599999423,
+        "attempts": [
+          {
+            "iterations": 193,
+            "actual_relative_residual": 4.004964048199667e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": -0.00737193361907617,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": -0.35043940630332937,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": -0.004061531867497539,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": -0.007576950229168877,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 21.78122069339591,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 21.7812230747413,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 21.78122237436404,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 4,
+      "relative_residual": 0.0024925528524560934,
+      "BDDC_refreshed": true,
+      "assembly_s": 9.710164468000002,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 194,
+        "actual_relative_residual": 1.788222916983485e-05,
+        "cg_s": 8.422170936,
+        "transfer_in_s": 0.0012503499999922951,
+        "transfer_out_and_check_s": 0.04012740199999598,
+        "attempts": [
+          {
+            "iterations": 194,
+            "actual_relative_residual": 1.788222916983485e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": -0.007442543694516437,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": -0.04224589793318323,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": -0.0016055799954622918,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": 0.00026532687255190895,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 22.42660863693027,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 22.42661220941902,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 22.426613614252773,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 5,
+      "relative_residual": 4.964296678548454e-05,
+      "BDDC_refreshed": true,
+      "assembly_s": 10.987147699000005,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 249,
+        "actual_relative_residual": 1.8002208901368578e-06,
+        "cg_s": 10.802566423000002,
+        "transfer_in_s": 0.0012873550000023215,
+        "transfer_out_and_check_s": 0.04441413099999636,
+        "attempts": [
+          {
+            "iterations": 249,
+            "actual_relative_residual": 1.8002208901368578e-06
+          }
+        ],
+        "tolerance": 4.964296678548454e-06
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": -0.007178199295594912,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": 0.10769170004958362,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": -4.462143570355126e-05,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": -0.0005567164390649845,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 22.556517276766556,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 22.556518994448012,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 22.55651857020517,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 6,
+      "relative_residual": 2.235362872710189e-07,
+      "BDDC_refreshed": true,
+      "assembly_s": 10.070631321000008,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 347,
+        "actual_relative_residual": 8.66123250408248e-09,
+        "cg_s": 15.510756841999978,
+        "transfer_in_s": 0.0015197609999972883,
+        "transfer_out_and_check_s": 0.04150367600001914,
+        "attempts": [
+          {
+            "iterations": 347,
+            "actual_relative_residual": 8.66123250408248e-09
+          }
+        ],
+        "tolerance": 2.235362872710189e-08
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": -0.009094967693783212,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": -0.013420060742642015,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": 0.0014989284193154678,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": 0.0009374031624971649,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 25.039901737658155,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 25.039897153513394,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 25.039896774142377,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 7,
+      "relative_residual": 1.2148300188039935e-11,
+      "BDDC_refreshed": true,
+      "assembly_s": 10.379286782000008,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 526,
+        "actual_relative_residual": 5.722299507381647e-13,
+        "cg_s": 23.57828824799998,
+        "transfer_in_s": 0.0012577960000044186,
+        "transfer_out_and_check_s": 0.04221570400000019,
+        "attempts": [
+          {
+            "iterations": 526,
+            "actual_relative_residual": 5.722299507381647e-13
+          }
+        ],
+        "tolerance": 1.2148300188039935e-12
+      },
+      "native_timers": {
+        "DeviceSparseCholesky::MultAdd": {
+          "time": -0.01207992215274818,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD - setup dense cholesky": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky::Factor SPD": {
+          "time": 0.22812545393812655,
+          "counts": 0
+        },
+        "SparseCholesky - fill factor": {
+          "time": 0.0026883415593150772,
+          "counts": 0
+        },
+        "SparseCholesky - build mdo graph": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "SparseCholesky - allocate": {
+          "time": 0.004251782818327596,
+          "counts": 0
+        },
+        "SparseCholesky - total": {
+          "time": 30.1924013168765,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 30.192404917292464,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 3": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - co dim 2": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - boundary": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - volume": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization - SpecialElements": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "Assemble Linearization": {
+          "time": 30.192405087366154,
+          "counts": 0
+        },
+        "bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    }
+  ],
+  "material_inverse": {
+    "law": "Inverse of original ma2015 H(B) PCHIP plus vacuum_c1 tail; inverse approximated with Hermite values and exact derivative, not reversed-table PCHIP",
+    "knots": 1428,
+    "adaptation_rounds": 6,
+    "tested_inverse_max_B_error_T": 1.997790821661738e-10,
+    "tested_inverse_derivative_max_relative_error": 3.818681067357943e-06,
+    "table_max_B_T": 1.91,
+    "inverse_domain_max_H_A_m": 1641140.8362039991,
+    "inverse_domain_max_B_T": 4.0,
+    "beyond_inverse_table": "Vacuum differential slope at B>=4 T where original exponential is below 1e-18",
+    "original_law": {
+      "id": "ma2015",
+      "url": "https://www.extrica.com/article/16015/pdf",
+      "table": "Table 3, printed page 3602; table 2 is NOT 45#",
+      "grade": "45# steel",
+      "H": [
+        0,
+        500,
+        1000,
+        2500,
+        5000,
+        7500,
+        10000,
+        15000
+      ],
+      "B": [
+        0,
+        0.8,
+        1.16,
+        1.67,
+        1.73,
+        1.75,
+        1.81,
+        1.91
+      ],
+      "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+      "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+      "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+      "tail": "vacuum_c1",
+      "tail_transition_T": 0.05,
+      "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+      "endpoint_slope_A_m_T": 55208.33333333347,
+      "last_secant_A_m_T": 50000.000000000065,
+      "natural_cubic_min_dH_dB": 383.17886043899733,
+      "pchip_min_dH_dB": 98.18007662835213,
+      "source_points_modified": false,
+      "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+    }
+  },
+  "setup": {
+    "backend": "stock"
+  },
+  "residual_reuse": {
+    "source_evaluations": 1,
+    "iteration_evaluations": 9,
+    "line_search_evaluations": 8,
+    "reused_iteration_residuals": 0,
+    "enabled": false
+  },
+  "timing_note": "Internal timers are diagnostic; Windows NTFS phase markers provide authoritative wall time"
+}
