@@ -1,0 +1,11 @@
+--- opt_outer2_lower1_depth62_z50_20261102_v2/code/design3d.py
++++ opt_outer2_lower1_depth62_z40_20261102_v1/code/design3d.py
+@@ -28,7 +28,7 @@
+  cfg['physical_angles_30_rad']=expand(x).tolist()
+  cfg['segment_variables']=remap(cfg['segment_variables']);cfg['outer_variables']=remap(cfg['outer_variables'])
+  cfg['angle_reduction']=dict(variables=29,physical_variables=30,full_to_reduced=FULL_TO_REDUCED.tolist(),outer_front_back_shared=True)
+- cfg['ROI_definition']='uniform volume ellipsoid15x10x3 at z50'
++ cfg['ROI_definition']='uniform volume ellipsoid15x10x3 at z'+str(template['ROI']['center_xyz_mm'][2])
+  return cfg
+ def stencil(template,x,j,h):
+  for scale in (1.,.5,.25,.125,.0625):

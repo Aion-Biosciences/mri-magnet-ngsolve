@@ -1,0 +1,67 @@
+Traceback (most recent call last):
+  File "/mnt/c/dev/NGsolve_fast/outer2_lower1_depth62_z50_design/run_study.py", line 100, in <module>
+    globals()[args.stage]()
+  File "/mnt/c/dev/NGsolve_fast/outer2_lower1_depth62_z50_design/run_study.py", line 88, in optimize
+    try:s.optimize()
+        ^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/code/run_optimize_cpu.py", line 127, in optimize
+    res=minimize(objective_value_z,np.zeros(len(self.x0)),jac=objective_jac_z,method='SLSQP',bounds=bounds,constraints=cons,callback=lambda z:self.callback(physical(z)),options={'maxiter':self.spec['max_accepted_iterations'],'ftol':1e-5,'disp':True})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/scipy/optimize/_minimize.py", line 796, in minimize
+    res = _minimize_slsqp(fun, x0, args, jac, bounds,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/scipy/optimize/_slsqp_py.py", line 528, in _minimize_slsqp
+    g = sf.grad(x)
+        ^^^^^^^^^^
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/scipy/optimize/_differentiable_functions.py", line 400, in grad
+    self._update_grad()
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/scipy/optimize/_differentiable_functions.py", line 375, in _update_grad
+    self.g = self._wrapped_grad(self.x, f0=self.f)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/scipy/optimize/_differentiable_functions.py", line 39, in __call__
+    g = np.atleast_1d(self.grad(np.copy(x), *self.args))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/code/run_optimize_cpu.py", line 18, in <lambda>
+    return (lambda z:value(point(z))),(lambda z:jacobian(point(z))*unit)
+                                                ^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/code/run_optimize_cpu.py", line 105, in objective_jac
+    return self.gradient(x)[0]*self.scale
+           ^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/code/gpu_search.py", line 160, in gradient
+    if not (folder/'gradient.json').exists():self.launch(folder,'gradient')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/code/gpu_search.py", line 122, in launch
+    result=self.retained_worker.run(mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/code/persistent_worker.py", line 121, in run
+    raise RuntimeError(f'Unconverged/failed {mode}: {receipt.get("error")}')
+RuntimeError: Unconverged/failed gradient: Traceback (most recent call last):
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/evaluations/eval_0003_3d21893f2cd4ed24_linesearch/code/evaluate_gpu_candidate.py", line 131, in serve
+    else:execute(mode,args,context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/evaluations/eval_0003_3d21893f2cd4ed24_linesearch/code/evaluate_gpu_candidate.py", line 88, in execute
+    r=gradient(mesh,fes,cfg,phi,backend='gpu',emit=ev.emit,compare_cpu=mode=='validate-gradient',mapped_points=samples,
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/evaluations/eval_0003_3d21893f2cd4ed24_linesearch/code/adjoint_runtime.py", line 82, in gradient
+    d=np.eye(len(cfg['angles_rad']))[j];V=motion.make(direction=d)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/opt_outer2_lower1_depth62_z50_20261102_v1/evaluations/eval_0003_3d21893f2cd4ed24_linesearch/code/adjoint.py", line 147, in make
+    if int(n) in done:np.testing.assert_allclose(val,done[int(n)],rtol=0,atol=1e-10)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/numpy/testing/_private/utils.py", line 1768, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+  File "/home/yashiro/.local/share/ngsolve-fast-envs/gpu_adjoint_20261029T123102Z/lib/python3.11/site-packages/numpy/testing/_private/utils.py", line 983, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=0, atol=1e-10
+
+Mismatched elements: 1 / 2 (50%)
+Mismatch at index:
+ [1]: 0.0 (ACTUAL), -0.01786057109949175 (DESIRED)
+Max absolute difference among violations: 0.01786057
+Max relative difference among violations: 1.
+ ACTUAL: array([0., 0.])
+ DESIRED: array([ 0.      , -0.017861])
+
+4368395040301], "minimum_gap_mm": 0.5734697055604566}
+{"utc": "2026-11-02T02:33:35.094149+00:00", "stage": "adjoint_gradient", "pid": 276, "elapsed_s": 184.18032773800002, "iteration": 3, "gradient_evaluations": 3, "FEM_evaluations": 3, "best_mean_mT": 32.48495542601033, "best_objective_score_ppm": 9761.653640410857, "best_margin_mT": 4.48495542601033, "center_mean_mT": 32.48495542601033, "center_objective_score_ppm": 9761.653640410857}

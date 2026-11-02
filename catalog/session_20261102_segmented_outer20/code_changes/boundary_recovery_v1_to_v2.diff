@@ -1,0 +1,69 @@
+--- opt_outer2_lower1_depth62_z50_20261102_v1/code/adjoint_runtime.py
++++ opt_outer2_lower1_depth62_z50_20261102_v2/code/adjoint_runtime.py
+@@ -78,12 +78,17 @@
+     with markers.phase('adjoint_shape_derivatives'):
+         motion=GeometryMotion(mesh,cfg,obs.elements)
+         gradients={key:[] for key in rhs}
++        from design3d import HI
++        boundary_columns=[j for j in range(27,len(cfg['angles_rad'])) if HI-cfg['angles_rad'][j]<=1e-8]
+         for j in range(len(cfg['angles_rad'])):
++            if j in boundary_columns:
++                for key in gradients:gradients[key].append(None)
++                continue
+             d=np.eye(len(cfg['angles_rad']))[j];V=motion.make(direction=d)
+             r=residual_shape(mesh,fes,cfg,inv,phi,V,motion.dbr(d))
+             for key,lam in lambdas.items():gradients[key].append(-float(lam.FV().NumPy()[free]@r.FV().NumPy()[free]))
+     after=setup.info()
+-    return dict(complete=True,backend=backend,values=values,gradients_per_radian=gradients,
++    return dict(complete=not boundary_columns,boundary_fd_columns=boundary_columns,backend=backend,values=values,gradients_per_radian=gradients,
+         angles_rad=cfg['angles_rad'],base_nonlinear_residual=residual,linear=stats,
+         tangent_s=assembly,transfer_s=transfer,total_s=time.perf_counter()-started,CPU_agreement=agreement,
+         saved_sample_max_error_T=sample_error,
+--- opt_outer2_lower1_depth62_z50_20261102_v1/code/evaluate_gpu_candidate.py
++++ opt_outer2_lower1_depth62_z50_20261102_v2/code/evaluate_gpu_candidate.py
+@@ -92,7 +92,7 @@
+                 if delta_J>=1e-12 or delta_mean>=1e-12:
+                     raise RuntimeError(f'Forward/adjoint objective mismatch: J={delta_J}, mean_T={delta_mean}')
+                 dump(ROOT/('gradient_validation.json' if mode=='validate-gradient' else 'gradient.json'),r)
+-                ev.emit('gradient_complete',seconds=r['total_s'])
++                ev.emit('gradient_complete' if r['complete'] else 'partial_adjoint_at_CAD_boundary',seconds=r['total_s'],boundary_fd_columns=r.get('boundary_fd_columns',[]))
+     except BaseException:
+         dump(ev.folder/'failure.json',dict(error=traceback.format_exc()));raise
+     finally:ev.close()
+--- opt_outer2_lower1_depth62_z50_20261102_v1/code/gpu_search.py
++++ opt_outer2_lower1_depth62_z50_20261102_v2/code/gpu_search.py
+@@ -158,7 +158,33 @@
+         center=self.evaluate(x,'center');folder=Path(center['source_folder'])
+         self.emit('adjoint_gradient',center_mean_mT=center['mean_mT'],center_objective_score_ppm=center['objective_score_ppm'])
+         if not (folder/'gradient.json').exists():self.launch(folder,'gradient')
+-        r=json.loads((folder/'gradient.json').read_text());assert r['complete']
++        r=json.loads((folder/'gradient.json').read_text())
++        if not r['complete']:
++            pending=r.get('boundary_fd_columns',[]);assert pending,'Incomplete adjoint with no diagnosed CAD boundary'
++            if not (folder/'partial_adjoint.json').exists():save(folder/'partial_adjoint.json',r)
++            records=[]
++            for j in pending:
++                h=np.deg2rad(self.spec['FD_step_deg']);rows={}
++                for factor in (.5,1.,2.):
++                    point=np.array(x,float);point[j]-=factor*h
++                    if not valid(self.template,point):raise RuntimeError('No feasible inward CAD-boundary difference stencil')
++                    rows[factor]=self.evaluate(point,f'boundary_fd{j}_{factor}')
++                derivatives={}
++                for key,metric,unit in [('J','J',1.),('mean_T','mean_mT',.001)]:
++                    coarse=(3*center[metric]-4*rows[1.][metric]+rows[2.][metric])*unit/(2*h)
++                    fine=(3*center[metric]-4*rows[.5][metric]+rows[1.][metric])*unit/h
++                    error=abs(coarse-fine)/max(abs(fine),1e-12)
++                    derivatives[key]=dict(coarse=coarse,fine=fine,relative_step_difference=error)
++                    if error>=.03:
++                        save(folder/'boundary_fd_failure.json',dict(variable=j,derivatives=derivatives))
++                        raise RuntimeError('CAD-boundary finite difference not stable at original3% gradient validation gate')
++                    r['gradients_per_radian'][key][j]=float(fine)
++                records.append(dict(variable=j,h_deg=self.spec['FD_step_deg'],derivatives=derivatives,
++                    stencil_sources={str(k):q['source_folder'] for k,q in rows.items()}))
++            r.update(complete=True,boundary_fd_validation=records,
++                method='Implicit adjoint except CAD topology-boundary outer columns: inward second-order remeshed differences with h/h2 stability check')
++            save(folder/'gradient.json',r)
++        assert r['complete']
+         if r.get('setup',{}).get('backend')!=selected_setup(self.spec,'gradient'):
+             raise RuntimeError('Stored gradient was generated by a different setup backend')
+         assert np.max(np.abs(np.asarray(r['angles_rad'])-x))<1e-11
