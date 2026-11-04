@@ -1,0 +1,1588 @@
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/analyze_exact_trace.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/analyze_exact_trace.py
+@@ -0,0 +1,33 @@
++import numpy as np,json
++from pathlib import Path
++from decimal import Decimal,localcontext
++def highprec_schur(A,B,D,precision=70):
++ with localcontext() as ctx:
++  ctx.prec=precision;dec=lambda v:Decimal.from_float(float(v))
++  n=len(D);m=A.shape[0];aug=[[dec(v) for v in row]+[dec(v) for v in rhs] for row,rhs in zip(D,B.T)]
++  for k in range(n):
++   p=max(range(k,n),key=lambda i:abs(aug[i][k]));aug[k],aug[p]=aug[p],aug[k]
++   for i in range(k+1,n):
++    z=aug[i][k]/aug[k][k];aug[i][k]=Decimal(0)
++    for j in range(k+1,n+m):aug[i][j]-=z*aug[k][j]
++  X=[[Decimal(0)]*m for _ in range(n)]
++  for i in range(n-1,-1,-1):
++   for j in range(m):X[i][j]=(aug[i][n+j]-sum((aug[i][k]*X[k][j] for k in range(i+1,n)),Decimal(0)))/aug[i][i]
++  out=np.array([[float(dec(A[i,j])-sum((dec(B[i,k])*X[k][j] for k in range(n)),Decimal(0))) for j in range(m)] for i in range(m)])
++  return out
++
++R=Path(__file__).resolve().parents[1]
++data={}
++for mode in ('legacy','stable'):
++ lines=(R/'validation'/('exact_'+mode+'_input.txt')).read_text().splitlines()
++ n,w,i=map(int,lines[0].split());wb=np.array(list(map(int,lines[1].split())));ii=np.array(list(map(int,lines[2].split())))
++ K=np.loadtxt(lines[3:]);assert K.shape==(n,n) and np.array_equal(K,K.T)
++ data[mode]=(K,wb,ii,np.loadtxt(R/'validation'/('exact_'+mode+'_schur.txt')))
++K,wb,ii,_=data['stable'];assert np.array_equal(K,data['legacy'][0])
++ref=highprec_schur(K[np.ix_(wb,wb)],K[np.ix_(wb,ii)],K[np.ix_(ii,ii)])
++out=dict(exact_CUDA_input_identical=True,element=68046,input_exact_symmetric=True,local_D_condition=float(np.linalg.cond(K[np.ix_(ii,ii)])),methods={})
++for mode,(_,_,_,S) in data.items():
++ out['methods'][mode]=dict(max_error_vs_70digit=float(np.max(abs(S-ref))),asymmetry=float(np.max(abs(S-S.T))))
++out['passed']=bool(out['methods']['stable']['max_error_vs_70digit']<1e-12 and out['methods']['stable']['max_error_vs_70digit']<out['methods']['legacy']['max_error_vs_70digit']/100)
++assert out['passed'],out
++(R/'validation/exact_CUDA_local_trace.json').write_text(json.dumps(out,indent=2));print(json.dumps(out),flush=True)
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/cache_bddc.cpp
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/cache_bddc.cpp
+@@ -9,6 +9,10 @@
+ #include <algorithm>
+ #include <type_traits>
+ #include <vector>
++#include <fstream>
++#include <iomanip>
++#include <cstdlib>
++#include <cmath>
+ 
+ namespace cache_bddc_detail {
+ std::atomic<unsigned long> cold{0}, reused{0}, invalidated{0}, disabled{0};
+@@ -421,6 +425,17 @@
+ 	*/
+ 
+       
++
++      if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>) {
++        const char *base=std::getenv("NGSOLVE_BDDC_TRACE_PREFIX");
++        if(base && id.Nr()==68046) {
++          std::ofstream out(std::string(base)+"_input.txt");out<<std::setprecision(17);
++          out<<elmat.Height()<<" "<<sizew<<" "<<sizei<<"\n";
++          for(auto k:localwbdofs)out<<k<<" ";out<<"\n";
++          for(auto k:localintdofs)out<<k<<" ";out<<"\n";
++          for(int i=0;i<elmat.Height();++i){for(int j=0;j<elmat.Width();++j)out<<elmat(i,j)<<" ";out<<"\n";}
++        }
++      }
+       FlatMatrix<SCAL> a = elmat.Rows(localwbdofs).Cols(localwbdofs) | lh;
+       FlatMatrix<SCAL> b = elmat.Rows(localwbdofs).Cols(localintdofs) | lh;
+       FlatMatrix<SCAL> c = elmat.Rows(localintdofs).Cols(localwbdofs) | lh;
+@@ -434,6 +449,54 @@
+           RegionTimer regcompute (timer3);
+           regcompute.AddFlops (sizei*sizei*sizei + 2*sizei*sizei*sizew);
+ 
++
++          bool stable=false;
++          if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>) {
++            const char *mode=std::getenv("NGSOLVE_BDDC_LOCAL_ALGEBRA");
++            stable=(!mode || std::string(mode)!="legacy");
++            if(stable) {
++              // This branch is only for the exactly symmetric GPU element contract.
++              // Reject invalid input; do not average either the element or coarse matrix.
++              for(int i=0;i<elmat.Height();++i) for(int j=0;j<elmat.Width();++j)
++                if(!std::isfinite(elmat(i,j)) || elmat(i,j)!=elmat(j,i))
++                  throw Exception("stable BDDC requires finite exactly symmetric element input");
++              FlatMatrix<double> L(sizei,sizei,lh), Linv(sizei,sizei,lh), X(sizei,sizew,lh);
++              L=0.;Linv=0.;X=0.;
++              for(int i=0;i<sizei;++i) for(int j=0;j<=i;++j) {
++                double v=d(i,j);
++                for(int k=0;k<j;++k) v-=L(i,k)*L(j,k);
++                if(i==j) {
++                  if(!(v>0.) || !std::isfinite(v)) throw Exception("stable BDDC local Cholesky pivot is not positive finite");
++                  L(i,j)=std::sqrt(v);
++                } else L(i,j)=v/L(j,j);
++              }
++              // Solve D X = C directly, without multiplying by an explicit inverse.
++              for(int j=0;j<sizew;++j) {
++                for(int i=0;i<sizei;++i) {
++                  double v=c(i,j);for(int k=0;k<i;++k) v-=L(i,k)*X(k,j);
++                  X(i,j)=v/L(i,i);
++                }
++                for(int i=sizei-1;i>=0;--i) {
++                  double v=X(i,j);for(int k=i+1;k<sizei;++k) v-=L(k,i)*X(k,j);
++                  X(i,j)=v/L(i,i);
++                }
++              }
++              he=-X;
++              a+=b*he; // Raw full Schur complement: no post-hoc symmetrization.
++              for(int k=0;k<sizei;++k) he.Row(k)*=el2ifweight[k];
++              if(!bfa->SymmetricStorage()) het=Trans(he);
++              // Inner inverse required by BDDC, formed from the same stable factor.
++              for(int j=0;j<sizei;++j) for(int i=0;i<sizei;++i) {
++                double v=(i==j)?1.:0.;for(int k=0;k<i;++k) v-=L(i,k)*Linv(k,j);
++                Linv(i,j)=v/L(i,i);
++              }
++              for(int i=0;i<sizei;++i) for(int j=0;j<sizei;++j) {
++                double v=0.;for(int k=0;k<sizei;++k) v+=Linv(k,i)*Linv(k,j);
++                d(i,j)=v;
++              }
++            }
++          }
++          if(!stable) {
+           CalcInverse (d);
+           
+ 	  if (sizew)
+@@ -453,6 +516,8 @@
+ 		    het.Col(l) *= el2ifweight[l];
+ 		}
+ 	    }
++
++          }
+ 	  //R * A_ii^(-1) * R^T
+ 	  for (size_t k = 0; k < sizei; k++) d.Row(k) *= el2ifweight[k]; 
+ 	  for (size_t l = 0; l < sizei; l++) d.Col(l) *= el2ifweight[l]; 
+@@ -466,6 +531,14 @@
+       intdofs = dnums[localintdofs];
+ 
+ 
++
++      if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>) {
++        const char *base=std::getenv("NGSOLVE_BDDC_TRACE_PREFIX");
++        if(base && id.Nr()==68046) {
++          std::ofstream out(std::string(base)+"_schur.txt");out<<std::setprecision(17);
++          for(int i=0;i<sizew;++i){for(int j=0;j<sizew;++j)out<<a(i,j)<<" ";out<<"\n";}
++        }
++      }
+       for (int j = 0; j < intdofs.Size(); j++)
+         weight[intdofs[j]] += el2ifweight[j];
+       
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/cache_bddc_generate.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/cache_bddc_generate.py
+@@ -1,171 +1,3 @@
+-"""Generate a minimally changed BDDC clone with per-instance symbolic reuse."""
+ from pathlib import Path
+-import hashlib
+-
+ p=Path(__file__).resolve().parent
+-source=p/'cache_bddc_upstream.cpp'
+-assert hashlib.sha256(source.read_bytes()).hexdigest()=='b58ff3f10df33e0ae17c22599f78b49e74785ae3a6f5d244718dcc8212a7cbbe'
+-s=source.read_text()
+-prefix=r'''
+-// Exact v6.2.2608 BDDC element algebra; only coarse solver lifetime changes.
+-#define BDDCMatrix CachedBDDCMatrix
+-#define BASE_BDDCPreconditioner CachedBaseBDDCPreconditioner
+-#define BDDCPreconditioner CachedBDDCPreconditioner
+-#include <sparsecholesky.hpp>
+-#include <atomic>
+-#include <sstream>
+-#include <algorithm>
+-#include <type_traits>
+-#include <vector>
+-
+-namespace cache_bddc_detail {
+-std::atomic<unsigned long> cold{0}, reused{0}, invalidated{0}, disabled{0};
+-std::atomic<unsigned long> graph_built{0}, graph_reused{0}, graph_invalidated{0};
+-struct State {
+-  std::shared_ptr<ngla::BaseSparseMatrix> source;
+-  std::shared_ptr<ngla::BaseMatrix> inverse;
+-  std::shared_ptr<ngcore::BitArray> mask;
+-  std::string type;
+-  bool Same(const std::shared_ptr<ngla::BaseSparseMatrix>& next,
+-            const std::shared_ptr<ngcore::BitArray>& free,const std::string& itype) const {
+-    if(!source || !inverse || !mask || type!=itype) return false;
+-    if(source->Height()!=next->Height() || source->Width()!=next->Width() ||
+-       source->IsComplex()!=next->IsComplex() || source->IsSPD()!=next->IsSPD() ||
+-       typeid(*source)!=typeid(*next) || mask->Size()!=free->Size()) return false;
+-    auto a=source->GetFirstArray(),b=next->GetFirstArray();
+-    auto ai=source->GetColIndices(),bi=next->GetColIndices();
+-    if(a.Size()!=b.Size() || ai.Size()!=bi.Size()) return false;
+-    if(!std::equal(a.begin(),a.end(),b.begin()) || !std::equal(ai.begin(),ai.end(),bi.begin())) return false;
+-    for(size_t i=0;i<mask->Size();i++) if(mask->Test(i)!=free->Test(i)) return false;
+-    auto factor=std::dynamic_pointer_cast<ngla::SparseFactorization>(inverse);
+-    return factor && factor->SupportsUpdate();
+-  }
+-  std::shared_ptr<ngla::BaseMatrix> Build(std::shared_ptr<ngla::BaseSparseMatrix> next,
+-       std::shared_ptr<ngcore::BitArray> free,const std::string& itype,bool enabled) {
+-    if(enabled && Same(next,free,itype)) {
+-      // Factorization retains a weak reference to its original matrix: keep it
+-      // alive and replace all values before numerical refactorization.
+-      if(source!=next) source->AsVector()=next->AsVector();
+-      inverse->Update(); ++reused; return inverse;
+-    }
+-    if(source && enabled) ++invalidated;
+-    if(!enabled) ++disabled;
+-    source=next; mask=std::make_shared<ngcore::BitArray>(*free); type=itype;
+-    if(itype=="sparsecholesky")
+-      inverse=ngla::BaseSparseCholesky::Create(source,mask,nullptr,true);
+-    else inverse=source->InverseMatrix(mask);
+-    ++cold; return inverse;
+-  }
+-};
+-}
+-extern "C" const char* cache_bddc_json() {
+-  static thread_local std::string data;
+-  std::ostringstream o;
+-  o << "{\"cold_builds\":" << cache_bddc_detail::cold.load()
+-    << ",\"refactors\":" << cache_bddc_detail::reused.load()
+-    << ",\"invalidations\":" << cache_bddc_detail::invalidated.load()
+-    << ",\"disabled_builds\":" << cache_bddc_detail::disabled.load()
+-    << ",\"graph_builds\":" << cache_bddc_detail::graph_built.load()
+-    << ",\"graph_reuses\":" << cache_bddc_detail::graph_reused.load()
+-    << ",\"graph_invalidations\":" << cache_bddc_detail::graph_invalidated.load() << "}";
+-  data=o.str();return data.c_str();
+-}
+-extern "C" void cache_bddc_reset_stats() {
+-  cache_bddc_detail::cold=0;cache_bddc_detail::reused=0;
+-  cache_bddc_detail::invalidated=0;cache_bddc_detail::disabled=0;
+-  cache_bddc_detail::graph_built=0;cache_bddc_detail::graph_reused=0;
+-  cache_bddc_detail::graph_invalidated=0;
+-}
+-'''
+-def sub(old,new,count=1):
+-    global s
+-    assert s.count(old)==count,(old,s.count(old))
+-    s=s.replace(old,new)
+-
+-sub('    shared_ptr<BitArray> wb_free_dofs;', '''    shared_ptr<BitArray> wb_free_dofs;
+-    shared_ptr<cache_bddc_detail::State> coarse_cache=make_shared<cache_bddc_detail::State>();
+-    bool symbolic_cache_enabled=true;
+-    bool graph_cache_enabled=false;
+-    bool graph_symmetric=false,graph_eliminate=false,graph_spd=false;
+-    size_t graph_mesh_timestamp=0;
+-    std::vector<int> graph_coupling,graph_element_dofs;
+-    std::vector<unsigned char> graph_free;
+-
+-    bool CheckElementDofs(bool capture) {
+-      size_t position=0;
+-      auto check=[&](int value) {
+-        if(capture) {graph_element_dofs.push_back(value);return true;}
+-        return position<graph_element_dofs.size() && graph_element_dofs[position++]==value;
+-      };
+-      if(capture) graph_element_dofs.clear();
+-      for(auto vb : {VOL,BND,BBND}) {
+-        if(!check(fes->GetMeshAccess()->GetNE(vb))) return false;
+-        for(auto el : fes->Elements(vb)) {
+-          auto dofs=el.GetDofs();
+-          if(!check(el.Nr()) || !check(dofs.Size())) return false;
+-          for(auto d : dofs) if(!check(d)) return false;
+-        }
+-      }
+-      return capture || position==graph_element_dofs.size();
+-    }
+-
+-    void CaptureGraph(shared_ptr<BitArray> free) {
+-      graph_mesh_timestamp=fes->GetMeshAccess()->GetTimeStamp();
+-      graph_symmetric=bfa->SymmetricStorage();
+-      graph_eliminate=bfa->UsesEliminateInternal();
+-      graph_spd=bfa->IsSPD();
+-      graph_coupling.resize(fes->GetNDof());graph_free.resize(free->Size());
+-      for(size_t i=0;i<graph_coupling.size();i++) graph_coupling[i]=int(fes->GetDofCouplingType(i));
+-      for(size_t i=0;i<graph_free.size();i++) graph_free[i]=free->Test(i);
+-      CheckElementDofs(true);
+-    }
+-''')
+-sub('  public:\n\n    void SetHypre', '''  public:
+-    void AdoptCache(shared_ptr<BDDCMatrix<SCAL,TV>> previous) {
+-      if(previous) coarse_cache=previous->coarse_cache;
+-    }
+-
+-    bool ResetIfUnchanged(shared_ptr<BitArray> free) {
+-      if(!graph_cache_enabled) return false;
+-      bool same=graph_mesh_timestamp==fes->GetMeshAccess()->GetTimeStamp()
+-        && graph_coupling.size()==fes->GetNDof() && graph_free.size()==free->Size()
+-        && graph_symmetric==bfa->SymmetricStorage()
+-        && graph_eliminate==bfa->UsesEliminateInternal()
+-        && graph_spd==bfa->IsSPD()
+-        && bfa->GetSpecialElements().Size()==0 && !fes->IsParallel();
+-      if(same) for(size_t i=0;i<graph_coupling.size();i++)
+-        if(graph_coupling[i]!=int(fes->GetDofCouplingType(i))) {same=false;break;}
+-      if(same) for(size_t i=0;i<graph_free.size();i++)
+-        if(graph_free[i]!=free->Test(i)) {same=false;break;}
+-      if(same) same=CheckElementDofs(false);
+-      if(!same) {++cache_bddc_detail::graph_invalidated;return false;}
+-      sparse_innersolve->AsVector()=0.0;
+-      sparse_harmonicext->AsVector()=0.0;
+-      if(sparse_harmonicexttrans) sparse_harmonicexttrans->AsVector()=0.0;
+-      sparse_pwbmat->AsVector()=0.0;
+-      weight=0;
+-      ++cache_bddc_detail::graph_reused;
+-      return true;
+-    }
+-
+-    void SetHypre''')
+-sub('      coarse = (coarsetype != "none");', '      symbolic_cache_enabled=!flags.GetDefineFlag("cache_disabled");\n      coarse = (coarsetype != "none");')
+-sub('      weight = 0;', '''      weight = 0;
+-      ++cache_bddc_detail::graph_built;
+-      graph_cache_enabled=symbolic_cache_enabled && !flags.GetDefineFlag("cache_graphs_disabled")
+-        && std::is_same_v<SCAL,double> && std::is_same_v<TV,double>
+-        && !block && !hypre && !coarse && !fes->IsParallel() && bfa->GetSpecialElements().Size()==0;
+-      if(graph_cache_enabled) CaptureGraph(freedofs);''')
+-sub('                inv = pwbmat->InverseMatrix(wb_free_dofs);', '''                if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>)
+-                  inv = coarse_cache->Build(sparse_pwbmat,wb_free_dofs,inversetype,symbolic_cache_enabled);
+-                else
+-                  inv = pwbmat->InverseMatrix(wb_free_dofs);''')
+-sub('      pre = nullptr;\n      pre = make_shared<BDDCMatrix<SCAL,TV>>(bfa, freedofs, flags, inversetype, coarsetype, block, hypre);', '''      if(pre && pre->ResetIfUnchanged(freedofs)) return;
+-      auto previous=pre;
+-      pre = make_shared<BDDCMatrix<SCAL,TV>>(bfa, freedofs, flags, inversetype, coarsetype, block, hypre);
+-      pre->AdoptCache(previous);''')
+-sub('initpre ("bddc")','initpre ("cache_bddc")')
+-sub('initpre2 ("bddcc")','initpre2 ("cache_bddcc")')
+-sub('initpre3 ("bddcrc")','initpre3 ("cache_bddcrc")')
+-(p/'cache_bddc.cpp').write_text(prefix+s)
+-print('Generated cache_bddc.cpp')
++p.joinpath('cache_bddc.cpp').write_bytes(p.joinpath('cache_bddc_stable_source.cpp').read_bytes())
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/cache_bddc_stable_source.cpp
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/cache_bddc_stable_source.cpp
+@@ -0,0 +1,994 @@
++
++// Exact v6.2.2608 BDDC element algebra; only coarse solver lifetime changes.
++#define BDDCMatrix CachedBDDCMatrix
++#define BASE_BDDCPreconditioner CachedBaseBDDCPreconditioner
++#define BDDCPreconditioner CachedBDDCPreconditioner
++#include <sparsecholesky.hpp>
++#include <atomic>
++#include <sstream>
++#include <algorithm>
++#include <type_traits>
++#include <vector>
++#include <fstream>
++#include <iomanip>
++#include <cstdlib>
++#include <cmath>
++
++namespace cache_bddc_detail {
++std::atomic<unsigned long> cold{0}, reused{0}, invalidated{0}, disabled{0};
++std::atomic<unsigned long> graph_built{0}, graph_reused{0}, graph_invalidated{0};
++struct State {
++  std::shared_ptr<ngla::BaseSparseMatrix> source;
++  std::shared_ptr<ngla::BaseMatrix> inverse;
++  std::shared_ptr<ngcore::BitArray> mask;
++  std::string type;
++  bool Same(const std::shared_ptr<ngla::BaseSparseMatrix>& next,
++            const std::shared_ptr<ngcore::BitArray>& free,const std::string& itype) const {
++    if(!source || !inverse || !mask || type!=itype) return false;
++    if(source->Height()!=next->Height() || source->Width()!=next->Width() ||
++       source->IsComplex()!=next->IsComplex() || source->IsSPD()!=next->IsSPD() ||
++       typeid(*source)!=typeid(*next) || mask->Size()!=free->Size()) return false;
++    auto a=source->GetFirstArray(),b=next->GetFirstArray();
++    auto ai=source->GetColIndices(),bi=next->GetColIndices();
++    if(a.Size()!=b.Size() || ai.Size()!=bi.Size()) return false;
++    if(!std::equal(a.begin(),a.end(),b.begin()) || !std::equal(ai.begin(),ai.end(),bi.begin())) return false;
++    for(size_t i=0;i<mask->Size();i++) if(mask->Test(i)!=free->Test(i)) return false;
++    auto factor=std::dynamic_pointer_cast<ngla::SparseFactorization>(inverse);
++    return factor && factor->SupportsUpdate();
++  }
++  std::shared_ptr<ngla::BaseMatrix> Build(std::shared_ptr<ngla::BaseSparseMatrix> next,
++       std::shared_ptr<ngcore::BitArray> free,const std::string& itype,bool enabled) {
++    if(enabled && Same(next,free,itype)) {
++      // Factorization retains a weak reference to its original matrix: keep it
++      // alive and replace all values before numerical refactorization.
++      if(source!=next) source->AsVector()=next->AsVector();
++      inverse->Update(); ++reused; return inverse;
++    }
++    if(source && enabled) ++invalidated;
++    if(!enabled) ++disabled;
++    source=next; mask=std::make_shared<ngcore::BitArray>(*free); type=itype;
++    if(itype=="sparsecholesky")
++      inverse=ngla::BaseSparseCholesky::Create(source,mask,nullptr,true);
++    else inverse=source->InverseMatrix(mask);
++    ++cold; return inverse;
++  }
++};
++}
++extern "C" const char* cache_bddc_json() {
++  static thread_local std::string data;
++  std::ostringstream o;
++  o << "{\"cold_builds\":" << cache_bddc_detail::cold.load()
++    << ",\"refactors\":" << cache_bddc_detail::reused.load()
++    << ",\"invalidations\":" << cache_bddc_detail::invalidated.load()
++    << ",\"disabled_builds\":" << cache_bddc_detail::disabled.load()
++    << ",\"graph_builds\":" << cache_bddc_detail::graph_built.load()
++    << ",\"graph_reuses\":" << cache_bddc_detail::graph_reused.load()
++    << ",\"graph_invalidations\":" << cache_bddc_detail::graph_invalidated.load() << "}";
++  data=o.str();return data.c_str();
++}
++extern "C" void cache_bddc_reset_stats() {
++  cache_bddc_detail::cold=0;cache_bddc_detail::reused=0;
++  cache_bddc_detail::invalidated=0;cache_bddc_detail::disabled=0;
++  cache_bddc_detail::graph_built=0;cache_bddc_detail::graph_reused=0;
++  cache_bddc_detail::graph_invalidated=0;
++}
++// #include <solve.hpp>
++#include "preconditioner.hpp"
++#include "hypre_precond.hpp"
++#include <parallelngs.hpp>
++#include "hcurlhofespace.hpp"
++
++
++namespace ngcomp
++{
++
++ 
++  template <class SCAL, class TV>
++  class BDDCMatrix : public BaseMatrix
++  {
++    shared_ptr<BilinearForm> bfa;
++    shared_ptr<FESpace> fes;
++
++    shared_ptr<BaseMatrix> harmonicext, harmonicexttrans, 
++      innersolve;
++
++    shared_ptr<BaseMatrix> pwbmat;
++    shared_ptr<BaseSparseMatrix> sparse_pwbmat;
++
++    shared_ptr<SparseMatrix<SCAL,TV,TV>> sparse_innersolve, 
++      sparse_harmonicext, sparse_harmonicexttrans;
++
++
++    Array<double> weight;
++    
++    bool block;
++    string blocktype;
++    bool hypre;
++    bool coarse;
++    bool local; // act as bddc for the local matrix
++    
++    shared_ptr<BaseMatrix> inv;
++    shared_ptr<BaseMatrix> inv_coarse;
++    string inversetype;   //sparsecholesky or pardiso or ....
++    string coarsetype;    //general precond.. (e.g. AMG)
++
++    shared_ptr<BaseVector> tmp;
++    shared_ptr<BaseVector> tmp2;
++
++    shared_ptr<BitArray> wb_free_dofs;
++    shared_ptr<cache_bddc_detail::State> coarse_cache=make_shared<cache_bddc_detail::State>();
++    bool symbolic_cache_enabled=true;
++    bool graph_cache_enabled=false;
++    bool graph_symmetric=false,graph_eliminate=false,graph_spd=false;
++    size_t graph_mesh_timestamp=0;
++    std::vector<int> graph_coupling,graph_element_dofs;
++    std::vector<unsigned char> graph_free;
++
++    bool CheckElementDofs(bool capture) {
++      size_t position=0;
++      auto check=[&](int value) {
++        if(capture) {graph_element_dofs.push_back(value);return true;}
++        return position<graph_element_dofs.size() && graph_element_dofs[position++]==value;
++      };
++      if(capture) graph_element_dofs.clear();
++      for(auto vb : {VOL,BND,BBND}) {
++        if(!check(fes->GetMeshAccess()->GetNE(vb))) return false;
++        for(auto el : fes->Elements(vb)) {
++          auto dofs=el.GetDofs();
++          if(!check(el.Nr()) || !check(dofs.Size())) return false;
++          for(auto d : dofs) if(!check(d)) return false;
++        }
++      }
++      return capture || position==graph_element_dofs.size();
++    }
++
++    void CaptureGraph(shared_ptr<BitArray> free) {
++      graph_mesh_timestamp=fes->GetMeshAccess()->GetTimeStamp();
++      graph_symmetric=bfa->SymmetricStorage();
++      graph_eliminate=bfa->UsesEliminateInternal();
++      graph_spd=bfa->IsSPD();
++      graph_coupling.resize(fes->GetNDof());graph_free.resize(free->Size());
++      for(size_t i=0;i<graph_coupling.size();i++) graph_coupling[i]=int(fes->GetDofCouplingType(i));
++      for(size_t i=0;i<graph_free.size();i++) graph_free[i]=free->Test(i);
++      CheckElementDofs(true);
++    }
++
++
++  public:
++    void AdoptCache(shared_ptr<BDDCMatrix<SCAL,TV>> previous) {
++      if(previous) coarse_cache=previous->coarse_cache;
++    }
++
++    bool ResetIfUnchanged(shared_ptr<BitArray> free) {
++      if(!graph_cache_enabled) return false;
++      bool same=graph_mesh_timestamp==fes->GetMeshAccess()->GetTimeStamp()
++        && graph_coupling.size()==fes->GetNDof() && graph_free.size()==free->Size()
++        && graph_symmetric==bfa->SymmetricStorage()
++        && graph_eliminate==bfa->UsesEliminateInternal()
++        && graph_spd==bfa->IsSPD()
++        && bfa->GetSpecialElements().Size()==0 && !fes->IsParallel();
++      if(same) for(size_t i=0;i<graph_coupling.size();i++)
++        if(graph_coupling[i]!=int(fes->GetDofCouplingType(i))) {same=false;break;}
++      if(same) for(size_t i=0;i<graph_free.size();i++)
++        if(graph_free[i]!=free->Test(i)) {same=false;break;}
++      if(same) same=CheckElementDofs(false);
++      if(!same) {++cache_bddc_detail::graph_invalidated;return false;}
++      sparse_innersolve->AsVector()=0.0;
++      sparse_harmonicext->AsVector()=0.0;
++      if(sparse_harmonicexttrans) sparse_harmonicexttrans->AsVector()=0.0;
++      sparse_pwbmat->AsVector()=0.0;
++      weight=0;
++      ++cache_bddc_detail::graph_reused;
++      return true;
++    }
++
++    void SetHypre (bool ah = true) { hypre = ah; }
++    void SetCoarseGridPreconditioner (bool ah = true) { coarse = ah; }
++    
++    BDDCMatrix (shared_ptr<BilinearForm> abfa,
++                shared_ptr<BitArray> freedofs,
++                Flags flags,
++		const string & ainversetype, 
++		const string & acoarsetype, 
++                bool ablock, 
++                bool ahypre
++      )
++      : bfa(abfa), block(ablock), inversetype(ainversetype), coarsetype(acoarsetype)
++    {
++      static Timer timer ("BDDC Constructor");
++
++      fes = bfa->GetFESpace();
++      
++      symbolic_cache_enabled=!flags.GetDefineFlag("cache_disabled");
++      coarse = (coarsetype != "none");
++
++      hypre = ahypre;
++
++      local = flags.GetDefineFlag("local");
++      if (block)
++        blocktype = flags.GetStringFlag ("blocktype", "");
++      // pwbmat = NULL;
++      inv = NULL;
++
++      inv_coarse = NULL;
++      // tmp = NULL;
++      // tmp2 = NULL;
++      RegionTimer reg(timer);
++
++      // auto fes = bfa -> GetFESpace();
++      shared_ptr<MeshAccess> ma = fes->GetMeshAccess();
++
++      Array<int> wbdcnt(ma->GetNE()+ma->GetNSE()+ma->GetNCD2E()+bfa->GetSpecialElements().Size());
++      Array<int> ifcnt(ma->GetNE()+ma->GetNSE()+ma->GetNCD2E()+bfa->GetSpecialElements().Size());
++      wbdcnt = 0;
++      ifcnt = 0;
++
++      LocalHeap lh(10000, "BDDC-constr, dummy heap");
++      
++      for (auto vb : { VOL, BND, BBND })
++        IterateElements 
++          (*fes, vb, lh, 
++           [&] (FESpace::Element el, LocalHeap & lh)
++           {
++             int base = (vb == VOL) ? 0 : ((vb == BND) ? ma->GetNE() : ma->GetNE() + ma->GetNSE());
++             for (auto d : el.GetDofs())
++               {
++                 if (!IsRegularDof(d)) continue;
++                 if (!freedofs->Test(d)) continue;
++                 COUPLING_TYPE ct = fes->GetDofCouplingType(d);
++                 if ( ((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal()) continue;
++		
++                 int ii = base + el.Nr();
++                 if (ct == WIREBASKET_DOF)
++                   wbdcnt[ii]++;
++                 else
++                   ifcnt[ii]++;
++               }
++           });
++      Array<int> dnums;
++      int base = ma->GetNE() + ma->GetNSE() + ma->GetNCD2E();
++      for(auto i : bfa->GetSpecialElements().Range())
++        {
++          auto& el = bfa->GetSpecialElements()[i];
++          dnums.SetSize0();
++          el->GetDofNrs(dnums);
++          for (auto d : dnums) {
++            if (!IsRegularDof(d)) continue;
++            if (!freedofs->Test(d)) continue;
++            COUPLING_TYPE ct = fes->GetDofCouplingType(d);
++            if (((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal())
++              continue;
++
++            int ii = base + i;
++            if (ct == WIREBASKET_DOF)
++              wbdcnt[ii]++;
++            else
++              ifcnt[ii]++;
++          }
++        }
++
++      Table<int> el2wbdofs(wbdcnt);   // wirebasket dofs on each element
++      Table<int> el2ifdofs(ifcnt);    // interface dofs on each element
++      
++      for (auto vb : { VOL, BND, BBND })
++        IterateElements 
++          (*fes, vb, lh, 
++           [&] (FESpace::Element el, LocalHeap & lh)
++           {
++             int base = (vb == VOL) ? 0 : ((vb == BND) ? ma->GetNE() : ma->GetNE() + ma->GetNSE());
++             int lifcnt = 0;
++             int lwbcnt = 0;
++
++             for (auto d : el.GetDofs())
++               {
++                 if (!IsRegularDof(d)) continue;
++                 if (!freedofs->Test(d)) continue;
++                 COUPLING_TYPE ct = fes->GetDofCouplingType(d);
++                 if ( ((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal()) continue;
++		
++                 int ii = base + el.Nr();
++                 if (ct == WIREBASKET_DOF)
++                   el2wbdofs[ii][lwbcnt++] = d;
++                 else
++                   el2ifdofs[ii][lifcnt++] = d;
++               }
++           });
++
++      base = ma->GetNE() + ma->GetNSE() + ma->GetNCD2E();
++      for(auto i : Range(bfa->GetSpecialElements().Range()))
++        {
++          auto& el = bfa->GetSpecialElements()[i];
++          int lifcnt = 0;
++          int lwbcnt = 0;
++          dnums.SetSize0();
++          el->GetDofNrs(dnums);
++          for (auto d : dnums) {
++            if (!IsRegularDof(d))
++              continue;
++            if (!freedofs->Test(d))
++              continue;
++            COUPLING_TYPE ct = fes->GetDofCouplingType(d);
++            if (((ct & CONDENSABLE_DOF) != 0) && bfa->UsesEliminateInternal())
++              continue;
++
++            int ii = base + i;
++            if (ct == WIREBASKET_DOF)
++              el2wbdofs[ii][lwbcnt++] = d;
++            else
++              el2ifdofs[ii][lifcnt++] = d;
++          }
++        }
++
++      auto ndof = fes->GetNDof();      
++
++      wb_free_dofs = make_shared<BitArray> (ndof);
++      wb_free_dofs->Clear();
++
++      // *wb_free_dofs = wbdof;
++      for (auto i : Range(ndof))
++	if (fes->GetDofCouplingType(i) == WIREBASKET_DOF)
++	  wb_free_dofs -> SetBit(i);
++
++      wb_free_dofs -> And (*freedofs);
++      
++      if (!bfa->SymmetricStorage()) 
++	{
++	  harmonicexttrans = sparse_harmonicexttrans =
++	    make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2wbdofs, el2ifdofs, false);
++	  harmonicexttrans -> AsVector() = 0.0;
++	}
++      else
++	harmonicexttrans = sparse_harmonicexttrans = nullptr;
++
++
++      innersolve = sparse_innersolve = bfa->SymmetricStorage() 
++	? make_shared<SparseMatrixSymmetric<SCAL,TV>>(ndof, el2ifdofs)
++	: make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2ifdofs, el2ifdofs, false); // bfa.IsSymmetric());
++      innersolve->AsVector() = 0.0;
++
++      harmonicext = sparse_harmonicext =
++	make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2ifdofs, el2wbdofs, false);
++      harmonicext->AsVector() = 0.0;
++      if (bfa->SymmetricStorage() && !hypre)
++        pwbmat = make_shared<SparseMatrixSymmetric<SCAL,TV>>(ndof, el2wbdofs);
++      else
++        pwbmat = make_shared<SparseMatrix<SCAL,TV,TV>>(ndof, ndof, el2wbdofs, el2wbdofs, false); // bfa.IsSymmetric() && !hypre);
++      pwbmat -> AsVector() = 0.0;
++      pwbmat -> SetInverseType (inversetype);
++      sparse_pwbmat = dynamic_pointer_cast<BaseSparseMatrix>(pwbmat);
++      sparse_pwbmat-> SetSPD ( bfa->IsSPD() );
++      
++      weight.SetSize (fes->GetNDof());
++      weight = 0;
++      ++cache_bddc_detail::graph_built;
++      graph_cache_enabled=symbolic_cache_enabled && !flags.GetDefineFlag("cache_graphs_disabled")
++        && std::is_same_v<SCAL,double> && std::is_same_v<TV,double>
++        && !block && !hypre && !coarse && !fes->IsParallel() && bfa->GetSpecialElements().Size()==0;
++      if(graph_cache_enabled) CaptureGraph(freedofs);
++
++      if (coarse)
++      {
++        Flags cflags = flags;
++        if (flags.FlagsFlagDefined("coarseflags"))
++          cflags = flags.GetFlagsFlag("coarseflags");
++        cflags.SetFlag ("not_register_for_auto_update");
++	auto creator = GetPreconditionerClasses().GetPreconditioner(coarsetype);
++	if(creator == nullptr)
++	  throw Exception("Nothing known about preconditioner " + coarsetype);
++        inv = creator->creatorbf (bfa, cflags, "wirebasket"+coarsetype);
++        dynamic_pointer_cast<Preconditioner>(inv) -> InitLevel(wb_free_dofs);
++        // cout << "create coarse preconditioner, type = " << coarsetype << endl;
++        // cout << "flags = " << endl << flags << endl;
++      }
++    }
++
++    bool IsComplex() const override { return pwbmat -> IsComplex(); }
++    
++    void AddMatrix (FlatMatrix<SCAL> elmat, FlatArray<int> dnums, 
++		    ElementId id, LocalHeap & lh)
++
++    {
++      static Timer timer ("BDDC - Addmatrix", NoTracing);
++      RegionTimer reg (timer);
++      static Timer timer2("BDDC - Add to sparse", NoTracing, NoTiming);
++      static Timer timer3("BDDC - compute", NoTracing, NoTiming);
++
++      HeapReset hr(lh);
++
++      // auto fes = bfa->GetFESpace();
++      
++      ArrayMem<int, 100> localwbdofs, localintdofs;
++      
++      for (int k : Range(dnums))
++	{
++	  COUPLING_TYPE ct = fes->GetDofCouplingType(dnums[k]);	      
++	  if (ct == WIREBASKET_DOF)
++	    localwbdofs.Append (k);
++	  else
++	    localintdofs.Append (k);
++	}
++
++      int sizew = localwbdofs.Size();
++      int sizei = localintdofs.Size();
++      
++      FlatArray<double> el2ifweight(sizei, lh);
++      for (int k = 0; k < sizei; k++)
++	el2ifweight[k] = fabs (elmat(localintdofs[k],
++				     localintdofs[k]));
++
++	/*
++	if (typeid(SCAL) == typeid(double))
++	  el2ifweight[k] = fabs (elmat(localintdofs[k],
++				       localintdofs[k]));
++	else
++	  el2ifweight[k] = 1;
++	*/
++
++      
++
++      if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>) {
++        const char *base=std::getenv("NGSOLVE_BDDC_TRACE_PREFIX");
++        if(base && id.Nr()==68046) {
++          std::ofstream out(std::string(base)+"_input.txt");out<<std::setprecision(17);
++          out<<elmat.Height()<<" "<<sizew<<" "<<sizei<<"\n";
++          for(auto k:localwbdofs)out<<k<<" ";out<<"\n";
++          for(auto k:localintdofs)out<<k<<" ";out<<"\n";
++          for(int i=0;i<elmat.Height();++i){for(int j=0;j<elmat.Width();++j)out<<elmat(i,j)<<" ";out<<"\n";}
++        }
++      }
++      FlatMatrix<SCAL> a = elmat.Rows(localwbdofs).Cols(localwbdofs) | lh;
++      FlatMatrix<SCAL> b = elmat.Rows(localwbdofs).Cols(localintdofs) | lh;
++      FlatMatrix<SCAL> c = elmat.Rows(localintdofs).Cols(localwbdofs) | lh;
++      FlatMatrix<SCAL> d = elmat.Rows(localintdofs).Cols(localintdofs) | lh;
++      FlatMatrix<SCAL> het (sizew, sizei, lh);
++      FlatMatrix<SCAL> he (sizei, sizew, lh);
++	  
++
++      if (sizei)
++	{      
++          RegionTimer regcompute (timer3);
++          regcompute.AddFlops (sizei*sizei*sizei + 2*sizei*sizei*sizew);
++
++
++          bool stable=false;
++          if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>) {
++            const char *mode=std::getenv("NGSOLVE_BDDC_LOCAL_ALGEBRA");
++            stable=(!mode || std::string(mode)!="legacy");
++            if(stable) {
++              // This branch is only for the exactly symmetric GPU element contract.
++              // Reject invalid input; do not average either the element or coarse matrix.
++              for(int i=0;i<elmat.Height();++i) for(int j=0;j<elmat.Width();++j)
++                if(!std::isfinite(elmat(i,j)) || elmat(i,j)!=elmat(j,i))
++                  throw Exception("stable BDDC requires finite exactly symmetric element input");
++              FlatMatrix<double> L(sizei,sizei,lh), Linv(sizei,sizei,lh), X(sizei,sizew,lh);
++              L=0.;Linv=0.;X=0.;
++              for(int i=0;i<sizei;++i) for(int j=0;j<=i;++j) {
++                double v=d(i,j);
++                for(int k=0;k<j;++k) v-=L(i,k)*L(j,k);
++                if(i==j) {
++                  if(!(v>0.) || !std::isfinite(v)) throw Exception("stable BDDC local Cholesky pivot is not positive finite");
++                  L(i,j)=std::sqrt(v);
++                } else L(i,j)=v/L(j,j);
++              }
++              // Solve D X = C directly, without multiplying by an explicit inverse.
++              for(int j=0;j<sizew;++j) {
++                for(int i=0;i<sizei;++i) {
++                  double v=c(i,j);for(int k=0;k<i;++k) v-=L(i,k)*X(k,j);
++                  X(i,j)=v/L(i,i);
++                }
++                for(int i=sizei-1;i>=0;--i) {
++                  double v=X(i,j);for(int k=i+1;k<sizei;++k) v-=L(k,i)*X(k,j);
++                  X(i,j)=v/L(i,i);
++                }
++              }
++              he=-X;
++              a+=b*he; // Raw full Schur complement: no post-hoc symmetrization.
++              for(int k=0;k<sizei;++k) he.Row(k)*=el2ifweight[k];
++              if(!bfa->SymmetricStorage()) het=Trans(he);
++              // Inner inverse required by BDDC, formed from the same stable factor.
++              for(int j=0;j<sizei;++j) for(int i=0;i<sizei;++i) {
++                double v=(i==j)?1.:0.;for(int k=0;k<i;++k) v-=L(i,k)*Linv(k,j);
++                Linv(i,j)=v/L(i,i);
++              }
++              for(int i=0;i<sizei;++i) for(int j=0;j<sizei;++j) {
++                double v=0.;for(int k=0;k<sizei;++k) v+=Linv(k,i)*Linv(k,j);
++                d(i,j)=v;
++              }
++            }
++          }
++          if(!stable) {
++          CalcInverse (d);
++          
++	  if (sizew)
++	    {
++              he = -d*c;
++              a += b*he;
++	      //R * E
++	      for (size_t k = 0; k < sizei; k++)
++		he.Row(k) *= el2ifweight[k]; 
++
++	      if (!bfa->SymmetricStorage())
++		{
++                  het = -b*d;
++                  
++		  //E * R^T
++		  for (size_t l = 0; l < sizei; l++)
++		    het.Col(l) *= el2ifweight[l];
++		}
++	    }
++
++          }
++	  //R * A_ii^(-1) * R^T
++	  for (size_t k = 0; k < sizei; k++) d.Row(k) *= el2ifweight[k]; 
++	  for (size_t l = 0; l < sizei; l++) d.Col(l) *= el2ifweight[l]; 
++	}
++
++      RegionTimer regadd (timer2);
++      
++      FlatArray<int> wbdofs(localwbdofs.Size(), lh);
++      FlatArray<int> intdofs(localintdofs.Size(), lh);   
++      wbdofs = dnums[localwbdofs];
++      intdofs = dnums[localintdofs];
++
++
++
++      if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>) {
++        const char *base=std::getenv("NGSOLVE_BDDC_TRACE_PREFIX");
++        if(base && id.Nr()==68046) {
++          std::ofstream out(std::string(base)+"_schur.txt");out<<std::setprecision(17);
++          for(int i=0;i<sizew;++i){for(int j=0;j<sizew;++j)out<<a(i,j)<<" ";out<<"\n";}
++        }
++      }
++      for (int j = 0; j < intdofs.Size(); j++)
++        weight[intdofs[j]] += el2ifweight[j];
++      
++      sparse_harmonicext->AddElementMatrix(intdofs,wbdofs,he);
++      
++      if (!bfa->SymmetricStorage())
++        sparse_harmonicexttrans->AddElementMatrix(wbdofs,intdofs,het);
++      
++      sparse_innersolve -> AddElementMatrix(intdofs,intdofs,d);
++
++      dynamic_pointer_cast<SparseMatrix<SCAL,TV,TV>>(pwbmat)
++        ->AddElementMatrix(wbdofs,wbdofs,a);
++      if (coarse)
++        dynamic_pointer_cast<Preconditioner>(inv)->AddElementMatrix(wbdofs,a,id,lh);
++    }
++
++
++    
++    void Finalize()
++    {
++      static Timer timer ("BDDC Finalize");
++      RegionTimer reg(timer);
++
++      // auto fes = bfa->GetFESpace();
++      int ndof = fes->GetNDof();      
++
++      if (!local)
++        if (auto pd = fes->GetParallelDofs(); pd)
++          pd -> AllReduceDofData (weight, NG_MPI_SUM);
++      
++      ParallelFor (weight.Size(),
++                   [&] (size_t i)
++                   {
++                     if (weight[i]) weight[i] = 1.0/weight[i];
++                   });
++
++      ParallelFor (sparse_innersolve->Height(),
++                   [&] (size_t i)
++                   {
++                     FlatArray cols = sparse_innersolve -> GetRowIndices(i);
++                     FlatVector<SCAL> values = sparse_innersolve->GetRowValues(i);
++                     double wi = weight[i];
++                     for (int j = 0; j < cols.Size(); j++)
++                       values(j) *= wi * weight[cols[j]];
++                   }, TasksPerThread(5));
++
++      ParallelFor (sparse_harmonicext->Height(),
++                   [&] (size_t i)
++                   {
++                     sparse_harmonicext->GetRowValues(i) *= weight[i];                     
++                   }, TasksPerThread(5));
++      
++      if (!bfa->SymmetricStorage())
++        {
++          ParallelFor (// sparse_harmonicexttrans->Height(),
++                       sparse_harmonicexttrans->GetBalancing(),
++                       [&] (size_t i)
++                       {
++                         FlatArray rowind = sparse_harmonicexttrans->GetRowIndices(i);
++                         FlatVector<SCAL> values = sparse_harmonicexttrans->GetRowValues(i);
++                         for (int j = 0; j < rowind.Size(); j++)
++                           values[j] *= weight[rowind[j]];
++                       }, TasksPerThread(5));
++        }
++      
++      // now generate wire-basked solver
++
++      if (block)
++	{
++          if (coarse)
++            throw Exception("combination of coarse and block not implemented! ");
++
++	  //Smoothing Blocks
++	  Flags flags;
++	  flags.SetFlag("eliminate_internal");
++	  flags.SetFlag("subassembled");
++          if (blocktype != "")
++            flags.SetFlag ("blocktype", blocktype);
++	  cout << IM(3) << "call Create Smoothing Blocks of " << bfa->GetFESpace()->GetName() << endl;
++	  shared_ptr<Table<int>> blocks = (bfa->GetFESpace()->CreateSmoothingBlocks(flags));
++	  cout << IM(3) << "has blocks" << endl << endl;
++          // cout << "blocks = " << endl << *blocks << endl;
++	  // *testout << "pwbmat = " << endl << *pwbmat << endl;
++	  cout << IM(3) << "call block-jacobi inverse" << endl;
++
++	  inv = sparse_pwbmat->CreateBlockJacobiPrecond(blocks, 0, 0, 0);
++	  // inv = dynamic_cast<BaseSparseMatrix*> (pwbmat)->CreateJacobiPrecond(wb_free_dofs);
++
++	  cout << IM(3) << "has inverse" << endl << endl;
++	  // *testout << "blockjacobi = " << endl << *inv << endl;
++	  
++	  //Coarse Grid of Wirebasket
++	  cout << IM(3) << "call directsolverclusters inverse" << endl;
++	  auto clusters = bfa->GetFESpace()->CreateDirectSolverClusters(flags);
++	  cout << IM(3) << "has clusters" << endl << endl;
++
++          // cout << "clusters = " << endl << *clusters << endl;
++	  cout << IM(3) << "call coarse wirebasket grid inverse" << endl;
++          if (clusters)
++            inv_coarse = pwbmat->InverseMatrix(clusters);
++	  cout << IM(3) << "has inverse" << endl << endl;
++	  
++	  tmp = make_shared<VVector<>>(ndof);
++	  tmp2 = make_shared<VVector<>>(ndof);
++	}
++      else
++	{
++	  if (bfa->GetFESpace()->IsParallel() && !local)
++	    {
++	      shared_ptr<ParallelDofs> pardofs = bfa->GetFESpace()->GetParallelDofs();
++
++	      pwbmat = make_shared<ParallelMatrix> (pwbmat, pardofs);
++	      pwbmat -> SetInverseType (inversetype);
++
++#ifdef HYPRE
++	      if (hypre)
++		inv = make_shared<HyprePreconditioner> (*pwbmat, wb_free_dofs);
++	      else
++#endif
++                if (coarse)
++                {
++                  dynamic_pointer_cast<Preconditioner>(inv) -> FinalizeLevel(pwbmat.get());
++                }
++                else
++                  inv = pwbmat -> InverseMatrix (wb_free_dofs);
++
++	      tmp = make_unique<ParallelVVector<TV>>(pardofs);
++	      innersolve =
++                ComposeOperators(make_shared<ParallelMatrix> (innersolve, pardofs, pardofs, C2D),
++                                 make_shared<CumulationOperator> (pardofs));
++	      innersolve =
++                ComposeOperators(make_shared<CumulationOperator> (pardofs), innersolve);
++              
++	      harmonicext =
++                ComposeOperators(make_shared<CumulationOperator> (pardofs),
++                                 make_shared<ParallelMatrix> (harmonicext, pardofs, pardofs, C2D));
++              
++	      if (harmonicexttrans)
++		harmonicexttrans = ComposeOperators(make_shared<ParallelMatrix> (harmonicexttrans, pardofs, pardofs, C2D),
++                                                    make_shared<CumulationOperator> (pardofs));
++	    }
++	  else
++	    {
++
++              int cntfreedofs = 0;
++              for (int i = 0; i < wb_free_dofs->Size(); i++)
++                if (wb_free_dofs->Test(i)) cntfreedofs++;
++
++              if (coarse)
++              {
++                cout << IM(3) << "call wirebasket preconditioner finalize ( with " << cntfreedofs
++                     << " free dofs out of " << pwbmat->Height() << " )" << endl;
++                // throw Exception("combination of coarse and block not implemented! ");
++                dynamic_pointer_cast<Preconditioner>(inv) -> FinalizeLevel(pwbmat.get());
++              }
++              else
++              {
++                cout << IM(3) << "call wirebasket inverse ( with " << cntfreedofs
++                     << " free dofs out of " << pwbmat->Height() << " )" << endl;
++                if constexpr(std::is_same_v<SCAL,double> && std::is_same_v<TV,double>)
++                  inv = coarse_cache->Build(sparse_pwbmat,wb_free_dofs,inversetype,symbolic_cache_enabled);
++                else
++                  inv = pwbmat->InverseMatrix(wb_free_dofs);
++              }
++	      cout << IM(3) << "has inverse" << endl;
++	      tmp = make_unique<VVector<TV>>(ndof);
++	    }
++	}
++    }
++
++    ~BDDCMatrix()  { } 
++
++
++    VecFormat RowFormat () const override { return bfa->GetMatrix().ColFormat(); }
++    VecFormat ColFormat () const override { return bfa->GetMatrix().RowFormat(); }
++
++    int VHeight() const override { return bfa->GetMatrix().VHeight(); }
++    int VWidth() const override { return bfa->GetMatrix().VHeight(); }
++
++    
++    void Mult (const BaseVector & x, BaseVector & y) const override
++    {
++      static Timer timer ("Apply BDDC preconditioner");
++      static Timer timerifs ("Apply BDDC preconditioner - apply ifs");
++      static Timer timerwb ("Apply BDDC preconditioner - wb solve");
++      static Timer timerharmonicext ("Apply BDDC preconditioner - harmonic extension");
++      static Timer timerharmonicexttrans ("Apply BDDC preconditioner - harmonic extension trans");
++      
++
++      RegionTimer reg (timer);
++
++      x.Distribute();
++      y = x;
++      
++      timerharmonicexttrans.Start();
++
++      if (bfa->SymmetricStorage())
++	y += Transpose(*harmonicext) * x; 
++      else
++	y += *harmonicexttrans * x;
++
++      timerharmonicexttrans.Stop();
++
++      timerwb.Start();
++      *tmp = 0;
++      if (block)
++	{
++          if (coarse)
++            throw Exception("combination of coarse and block not implemented! ");
++	  if (true) //GS
++	    {
++	      dynamic_cast<BaseBlockJacobiPrecond*>(inv.get())->GSSmoothResiduum (*tmp, y, *tmp2 ,1);
++	      
++	      if (inv_coarse)
++		*tmp += (*inv_coarse) * *tmp2; 
++	      dynamic_cast<BaseBlockJacobiPrecond*>(inv.get())->GSSmoothBack (*tmp, y);
++	    }
++	  else
++	    { //jacobi only (old)
++	      *tmp = (*inv) * y;
++	      *tmp += (*inv_coarse) * y; 
++	    }
++	}
++      else
++	{
++          *tmp = (*inv) * y;
++	}
++      timerwb.Stop();
++
++      timerifs.Start();
++      // tmp->Distribute(); 
++      *tmp += *innersolve * x;
++      timerifs.Stop();
++
++      timerharmonicext.Start();
++
++      // tmp->Cumulate();
++      y = *tmp;
++      y += *harmonicext * *tmp;
++
++      timerharmonicext.Stop();
++
++      y.Cumulate();
++    }
++
++    // the operator applied by Mult, as a composition:
++    //   (I + E) ( inv (I + E^T) + innersolve )
++    shared_ptr<BaseMatrix> CreateDeviceMatrix() const override
++    {
++      if (block)   // Gauss-Seidel variant: no composition, apply on the host
++        return BaseMatrix::CreateDeviceMatrix();
++      shared_ptr<BaseMatrix> id = make_shared<IdentityMatrix> (VHeight(), IsComplex());
++      shared_ptr<BaseMatrix> ext = id + harmonicext;
++      shared_ptr<BaseMatrix> exttrans =
++        id + (bfa->SymmetricStorage() ? TransposeOperator (harmonicext) : harmonicexttrans);
++      shared_ptr<BaseMatrix> op = ext * (inv * exttrans + innersolve);
++      return op->CreateDeviceMatrix();
++    }
++    
++  };
++
++  
++  BASE_BDDCPreconditioner :: 
++  BASE_BDDCPreconditioner (shared_ptr<BilinearForm> abfa, const Flags & aflags,
++                           const string aname)
++    : Preconditioner (abfa, aflags, aname)
++  { ; } 
++
++
++  DocInfo BASE_BDDCPreconditioner :: GetDocu ()
++  {
++    DocInfo docu = Preconditioner::GetDocu();
++    docu.short_docu = "element-level BDDC preconditioner.";
++    docu.long_docu =
++      R"raw_string(TODO
++)raw_string";      
++
++    docu.Arg("coarsetype") = "direct\n"
++      "  preconditioner for wirebasket system, available: 'direct', 'h1amg'";
++    docu.Arg("coarseflags") = "{}\n"
++      "  flags for coarse preconditioner";
++    docu.Arg("inverse") = "sparsecholesky\n"
++      "  inverse type for the wirebasket system, available: 'sparsecholesky', 'pardiso', 'hypre'";
++    
++    return docu;    
++  }
++  
++  shared_ptr<Preconditioner> BASE_BDDCPreconditioner :: Create (shared_ptr<BilinearForm> bfa, const Flags & cflags) const
++  {
++    Flags allflags{flags};
++    // allflags += cflags;
++    allflags.Update (cflags); // needs checking
++
++    if (auto bfa_d = dynamic_pointer_cast<T_BilinearForm<double>> (bfa))
++      return make_shared<BDDCPreconditioner<double>> (bfa, allflags);
++    if (auto bfa_c = dynamic_pointer_cast<T_BilinearForm<Complex>> (bfa))
++      return make_shared<BDDCPreconditioner<Complex>> (bfa, allflags);
++    return nullptr;
++  }
++  
++
++  
++  template <class SCAL, class TV>
++  BDDCPreconditioner<SCAL, TV> ::
++  BDDCPreconditioner (shared_ptr<BilinearForm> abfa, const Flags & aflags,
++                      const string aname)
++    : BASE_BDDCPreconditioner (abfa, aflags, aname)
++  {
++    bfa = dynamic_pointer_cast<S_BilinearForm<SCAL>> (abfa);
++    // bfa -> SetPreconditioner (this);
++    inversetype = flags.GetStringFlag("inverse", "sparsecholesky");
++    coarsetype = flags.GetStringFlag("coarsetype", "none");
++    if(coarsetype=="myamg_hcurl")
++      (dynamic_pointer_cast<HCurlHighOrderFESpace>(bfa->GetFESpace()))->DoCouplingDofUpgrade(false);
++    if (flags.GetDefineFlag("refelement")) Exception ("refelement - BDDC not supported");
++    block = flags.GetDefineFlag("block");
++    hypre = flags.GetDefineFlag("usehypre");
++    // pre = NULL;
++    if (bfa)
++      fes = bfa->GetFESpace();
++  }
++  
++  template <class SCAL, class TV>
++  void BDDCPreconditioner<SCAL, TV> ::
++  InitLevel (shared_ptr<BitArray> _freedofs) 
++    {
++      freedofs = _freedofs;
++      /*
++      if (additional_dirichlet_constraints)
++        {
++          BitArray dofs = bfa->GetFESpace()->GetDofs(*additional_dirichlet_constraints);
++          dofs.Invert();
++          dofs.And(*freedofs);
++          freedofs = make_shared<BitArray>(std::move(dofs));
++        }
++      */
++      if (additional_dirichlet_boundaries.Size())
++        {
++          freedofs = make_shared<BitArray>(*freedofs);
++          for (auto dbc : additional_dirichlet_boundaries)
++            {
++              Region reg(ma, dbc.vbn.vb, dbc.vbn.name);
++              BitArray dofs = bfa->GetFESpace()->GetDofs(reg, dbc.proxy->Evaluator().get());
++              dofs.Invert();
++              freedofs->And(dofs);
++            }
++        }
++
++      if(pre && pre->ResetIfUnchanged(freedofs)) return;
++      auto previous=pre;
++      pre = make_shared<BDDCMatrix<SCAL,TV>>(bfa, freedofs, flags, inversetype, coarsetype, block, hypre);
++      pre->AdoptCache(previous);
++      pre -> SetHypre (hypre);
++    }
++
++
++  template <class SCAL, class TV>
++  void BDDCPreconditioner<SCAL, TV> ::
++  FinalizeLevel (const BaseMatrix *)
++  {
++    pre -> Finalize();
++    if (test) Test();
++    timestamp = bfa->GetTimeStamp();      
++  }
++
++
++  template <class SCAL, class TV>
++  void BDDCPreconditioner<SCAL, TV> ::
++  AddElementMatrix (FlatArray<int> dnums,
++		    FlatMatrix<SCAL> elmat,
++		    ElementId id, 
++		    LocalHeap & lh)
++  {
++    // auto fes = bfa->GetFESpace();
++    int used = 0;
++    for (int i : Range(dnums))
++      if (IsRegularDof(dnums[i]) && freedofs->Test(dnums[i])) used++;
++    
++    FlatArray<int> compress(used, lh);
++    int cnt = 0;
++    for (int i : Range(dnums))
++      if (IsRegularDof(dnums[i]) && freedofs->Test(dnums[i]))
++        compress[cnt++] = i;
++
++    FlatArray<int> hdnums(used, lh);
++    FlatMatrix<SCAL> helmat(used,used, lh);
++    hdnums = dnums[compress];
++    helmat = elmat.Rows(compress).Cols(compress);
++    
++    if (L2Norm (helmat) != 0)
++      pre -> AddMatrix(helmat, hdnums, id, lh);
++  }
++
++
++  template <class SCAL, class TV>
++  const BaseMatrix & BDDCPreconditioner<SCAL, TV> ::
++  GetMatrix() const
++  {
++    if (!pre)
++      ThrowPreconditionerNotReady();        
++    return *pre;
++  }
++
++  template <class SCAL, class TV>  
++  shared_ptr<BaseMatrix> BDDCPreconditioner<SCAL, TV> ::
++  GetMatrixPtr()
++  {
++    if (!pre)
++      ThrowPreconditionerNotReady();        
++    return pre;
++  }
++  
++  
++  template <class SCAL, class TV>
++  void BDDCPreconditioner<SCAL, TV> ::
++  Mult (const BaseVector & x, BaseVector & y) const
++  {
++    y = 0.0;
++    pre -> MultAdd (1, x, y);
++  }
++
++
++  template <class SCAL, class TV>
++  void BDDCPreconditioner<SCAL, TV> ::
++  MultAdd (double s, const BaseVector & x, BaseVector & y) const
++  {
++    pre -> MultAdd (s, x, y);
++  }
++
++
++
++
++
++
++  template class BDDCPreconditioner<double>;
++  template class BDDCPreconditioner<double, Complex>;
++
++
++  template <>
++  shared_ptr<Preconditioner> RegisterPreconditioner<BDDCPreconditioner<double>>::
++  CreateBF(shared_ptr<BilinearForm> bfa, const Flags & flags, const string & name)
++  {
++    // cout << "complex bddc ? " << bfa->GetFESpace()->IsComplex() << endl;
++    if (bfa->GetFESpace()->IsComplex())
++      return make_shared<BDDCPreconditioner<Complex>> (bfa, flags, name);
++    else
++      return make_shared<BDDCPreconditioner<double>> (bfa, flags, name);
++  }
++
++  static RegisterPreconditioner<BDDCPreconditioner<double> > initpre ("cache_bddc");
++  static RegisterPreconditioner<BDDCPreconditioner<Complex> > initpre2 ("cache_bddcc");
++  static RegisterPreconditioner<BDDCPreconditioner<double,Complex> > initpre3 ("cache_bddcrc");
++}
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/observed_search.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/observed_search.py
+@@ -4,7 +4,7 @@
+ from gpu_search import GPUSearch,selected_setup
+ from run_optimize_cpu import R,save,utc
+ 
+-FIELDS=['utc','iteration','evaluation_count','gradient_count','elapsed_s','iteration_wall_s','J','raw_RMS_ppm','detrended_RMS_ppm','mean_mT','gx_T_m','gy_T_m','gz_T_m','gradient_norm_T_m','minimum_gap_mm','mean_margin_mT','feasible','best_J','best_raw_RMS_ppm','source_folder','boundary_field_evaluations','field_launch_s','gradient_launch_s','sampled_gpu_peak_MiB','sampled_gpu_util_max_percent']
++FIELDS=['utc','iteration','overall_iteration','evaluation_count','gradient_count','elapsed_s','iteration_wall_s','J','raw_RMS_ppm','detrended_RMS_ppm','mean_mT','gx_T_m','gy_T_m','gz_T_m','gradient_norm_T_m','minimum_gap_mm','mean_margin_mT','feasible','best_J','best_raw_RMS_ppm','source_folder','boundary_field_evaluations','field_launch_s','gradient_launch_s','sampled_gpu_peak_MiB','sampled_gpu_util_max_percent']
+ def gpu_sample():
+  try:
+   p=subprocess.run(['nvidia-smi','--query-gpu=memory.used,utilization.gpu','--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=2)
+@@ -17,21 +17,21 @@
+  def __init__(self,root,clock=time.monotonic):
+   self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True);self.clock=clock;self.start=self.last=clock();self.rows=[]
+  def append(self,row):
+-  now=self.clock();row=dict(row,utc=utc(),elapsed_s=now-self.start,iteration_wall_s=now-self.last);self.last=now;self.rows.append(row)
++  now=self.clock();row=dict(row,overall_iteration=12+row['iteration'],utc=utc(),elapsed_s=now-self.start,iteration_wall_s=now-self.last);self.last=now;self.rows.append(row)
+   with (self.root/'iterations.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(row,allow_nan=False)+'\n');f.flush()
+   path=self.root/'iterations.csv';header=not path.exists()
+   with path.open('a',newline='',encoding='utf8') as f:
+    w=csv.DictWriter(f,fieldnames=FIELDS,extrasaction='ignore')
+    if header:w.writeheader()
+    w.writerow(row);f.flush()
+-  line=(f"ITER {row['iteration']:02d} | eval {row['evaluation_count']} | {row['iteration_wall_s']:.1f}s / elapsed {row['elapsed_s']:.1f}s | "
++  line=(f"ITER phase2={row['iteration']:02d} overall={row['overall_iteration']:02d} | eval {row['evaluation_count']} | {row['iteration_wall_s']:.1f}s / elapsed {row['elapsed_s']:.1f}s | "
+         f"J={row['J']:.7g} raw={row['raw_RMS_ppm']:.1f}ppm detrended={row['detrended_RMS_ppm']:.1f}ppm | "
+         f"B={row['mean_mT']:.4f}mT g={row['gradient_norm_T_m']:.5f}T/m gap={row['minimum_gap_mm']:.6f}mm | "
+         f"feasible={row['feasible']} bestJ={row['best_J']:.7g} boundaryFD_fields={row['boundary_field_evaluations']}")
+   with (self.root/'iterations.txt').open('a',encoding='utf8') as f:f.write(line+'\n');f.flush()
+   print(line,flush=True)
+   if len(self.rows)>=3:
+-   window=self.rows[-min(5,len(self.rows)):];times=[r['iteration_wall_s'] for r in window];remaining=max(0,30-row['iteration'])
++   window=self.rows[-min(5,len(self.rows)):];times=[r['iteration_wall_s'] for r in window];remaining=max(0,18-row['iteration'])
+    estimate=dict(utc=utc(),sample_iterations=[r['iteration'] for r in window],median_iteration_s=statistics.median(times),range_s=[min(times),max(times)],remaining_iteration_budget=remaining,
+     optimization_remaining_median_s=remaining*statistics.median(times),optimization_remaining_range_s=[remaining*min(times),remaining*max(times)],
+     independent_validation_s=None,note='Measured iteration costs include line searches and sensitivity fields; initial compile/initial-field preparation precede this clock. Final validation estimate awaits measured cold/p5 costs. Not a completion guarantee.')
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_cold.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_cold.py
+@@ -0,0 +1,34 @@
++"""Cold stable-solver replay at previously independently validated trial33."""
++import json,sys,time,shutil
++from pathlib import Path
++import numpy as np,ngsolve as ng
++R=Path(__file__).resolve().parents[1];O=R.with_name('opt_outer5_lower1_depth104_z40_a100_20261103_v1')
++from gpu_search import prepare_field
++from accelerated_solver import solve,Events
++from forward3d import dump,field
++from material_inverse import InverseSteel
++read=lambda p:json.loads(p.read_text())
++spec=read(R/'config/experiment.json');template=read(R/'config/geometry_template.json');old=read(R/'source/resume_selected.json')
++dest=R/'baseline'
++if not dest.exists():prepare_field(dest,spec['initial_x_rad'],spec,template)
++else:
++ assert not (dest/'fit_result.json').exists() and not (dest/'results/field').exists()
++ assert read(dest/'request.json')['x_rad']==spec['initial_x_rad']
++cfg=read(dest/'config/case3d.json');source=Path(old['source_folder'])/'results/field';ev=Events(R/'results/recovery_cold');ng.SetNumThreads(8);t=time.monotonic()
++try:
++ with ng.TaskManager():
++  mesh=ng.Mesh(str(source/'mesh.vol'));fes=ng.H1(mesh,order=4,dirichlet='outer')
++  shutil.copy2(source/'mesh.vol',ev.folder/'mesh.vol');shutil.copy2(source/'geometry.json',ev.folder/'geometry.json')
++  phi,result=solve(mesh,fes,cfg,backend='gpu',setup_backend='gpu-assembly',events=ev,reuse_residual=True)
++  ref=ng.GridFunction(fes);ref.Load(str(source/'potential.sol'));free=np.asarray(fes.FreeDofs(),bool)
++  error=float(np.linalg.norm((phi.vec.FV().NumPy()-ref.vec.FV().NumPy())[free])/np.linalg.norm(ref.vec.FV().NumPy()[free]))
++  z=dict(np.load(source/'ROI.npz'));m=result['metrics']
++  zz=dict(np.load(ev.folder/'ROI.npz'));b_error=float(np.max(abs(zz['B_T']-z['B_T'])))
++  assert error<1e-9 and b_error<1e-10 and result['nonlinear_relative_residual']<1e-12
++  row=dict(old);row.update(m,source_folder=str(dest),nonlinear_residual=result['nonlinear_relative_residual'],setup=result['setup'],timing_s=result['timing_s'],wall_s=time.monotonic()-t,retained_for_on_demand_gradient=False)
++  dump(dest/'fit_result.json',row);shutil.copy2(source/'axis.csv',dest/'axis.csv');shutil.copy2(source/'axis.csv',ev.folder/'axis.csv')
++  shutil.copytree(ev.folder,dest/'results/field')
++  spec.update(initial_J=row['J'],initial_mean_mT=row['mean_mT']);dump(R/'config/experiment.json',spec)
++  report=dict(passed=True,wall_s=time.monotonic()-t,potential_relative_error=error,ROI_component_max_error_T=b_error,nonlinear_residual=row['nonlinear_residual'],metrics=m,source_independent_validation=str(O/'independent_checks'),cold_start=True,threshold_relaxed=False)
++  dump(R/'validation/recovery_cold.json',report);print(json.dumps(report),flush=True)
++finally:ev.close()
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_cold_attempt1.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_cold_attempt1.py
+@@ -0,0 +1,29 @@
++"""Cold stable-solver replay at previously independently validated trial33."""
++import json,sys,time,shutil
++from pathlib import Path
++import numpy as np,ngsolve as ng
++R=Path(__file__).resolve().parents[1];O=R.with_name('opt_outer5_lower1_depth104_z40_a100_20261103_v1')
++from gpu_search import prepare_field
++from accelerated_solver import solve,Events
++from forward3d import dump,field
++from material_inverse import InverseSteel
++read=lambda p:json.loads(p.read_text())
++spec=read(R/'config/experiment.json');template=read(R/'config/geometry_template.json');old=read(R/'source/resume_selected.json')
++dest=R/'baseline';prepare_field(dest,spec['initial_x_rad'],spec,template)
++cfg=read(dest/'config/case3d.json');source=Path(old['source_folder'])/'results/field';ev=Events(dest/'results/field');ng.SetNumThreads(8);t=time.monotonic()
++try:
++ with ng.TaskManager():
++  mesh=ng.Mesh(str(source/'mesh.vol'));fes=ng.H1(mesh,order=4,dirichlet='outer')
++  shutil.copy2(source/'mesh.vol',ev.folder/'mesh.vol');shutil.copy2(source/'geometry.json',ev.folder/'geometry.json')
++  phi,result=solve(mesh,fes,cfg,backend='gpu',setup_backend='gpu-assembly',events=ev,reuse_residual=True)
++  ref=ng.GridFunction(fes);ref.Load(str(source/'potential.sol'));free=np.asarray(fes.FreeDofs(),bool)
++  error=float(np.linalg.norm((phi.vec.FV().NumPy()-ref.vec.FV().NumPy())[free])/np.linalg.norm(ref.vec.FV().NumPy()[free]))
++  z=dict(np.load(source/'ROI.npz'));m=result['metrics']
++  zz=dict(np.load(ev.folder/'ROI.npz'));b_error=float(np.max(abs(zz['B_T']-z['B_T'])))
++  assert error<1e-9 and b_error<1e-10 and result['nonlinear_relative_residual']<1e-12
++  row=dict(old);row.update(m,source_folder=str(dest),nonlinear_residual=result['nonlinear_relative_residual'],setup=result['setup'],timing_s=result['timing_s'],wall_s=time.monotonic()-t,retained_for_on_demand_gradient=False)
++  dump(dest/'fit_result.json',row);shutil.copy2(source/'axis.csv',dest/'axis.csv');shutil.copy2(source/'axis.csv',ev.folder/'axis.csv')
++  spec.update(initial_J=row['J'],initial_mean_mT=row['mean_mT']);dump(R/'config/experiment.json',spec)
++  report=dict(passed=True,wall_s=time.monotonic()-t,potential_relative_error=error,ROI_component_max_error_T=b_error,nonlinear_residual=row['nonlinear_residual'],metrics=m,source_independent_validation=str(O/'independent_checks'),cold_start=True,threshold_relaxed=False)
++  dump(R/'validation/recovery_cold.json',report);print(json.dumps(report),flush=True)
++finally:ev.close()
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_pipeline.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_pipeline.py
+@@ -0,0 +1,35 @@
++
++from pathlib import Path
++from datetime import datetime,timezone
++import json,subprocess,time,os,traceback
++R=Path(__file__).resolve().parents[1];P=R.parents[1];D=P/'outer5_lower1_depth104_z40_a100_recovery_design';A=P/'artifacts/axis_depth104_z40_a100_20261103_v2';stages=[]
++def save(p,v):p.write_text(json.dumps(v,indent=2))
++def run(label,script,args=()):
++ t=time.monotonic();start=datetime.now(timezone.utc).isoformat()
++ with (R/'logs'/('recovery_'+label+'.log')).open('x') as log:
++  q=subprocess.run(['bash',str(R/'linux_python.sh'),str(script),*args],cwd=R,stdout=log,stderr=subprocess.STDOUT)
++ row=dict(stage=label,start_utc=start,end_utc=datetime.now(timezone.utc).isoformat(),wall_s=time.monotonic()-t,returncode=q.returncode)
++ stages.append(row);save(R/'recovery_timing.json',stages);print(json.dumps(row),flush=True);return q.returncode
++rc=run('optimize',R/'code/observed_search.py')
++if rc:
++ # Preserve only previously converged feasible candidates; do not accept a failed field.
++ best=json.loads((R/'results/best_feasible.json').read_text());assert best['nonlinear_residual']<1e-12 and best['mean_mT']>=28 and best['minimum_gap_mm']>=.5-1e-8
++ history=json.loads((R/'results/history.json').read_text()) if (R/'results/history.json').exists() else []
++ failure=json.loads((R/'results/failure.json').read_text())
++ result=dict(initial=json.loads((R/'baseline/fit_result.json').read_text()),selected=best,iterations=len(history),elapsed_s=stages[-1]['wall_s'],termination=dict(reason=failure['error'],optimizer_success=False,strict_KKT_certified=False,optimization_ended_with_error=True))
++ save(R/'results/selected_candidate.json',best);save(R/'results/optimization_result.json',result)
++for label,script,args in [
++ ('independent',D/'finalize.py',('--name',R.name)),
++ ('geometry',D/'audit_final_geometry.py',()),
++ ('surface',D/'export_surface.py',()),
++ ('3d',D/'render_geometry.py',('--name',R.name)),
++ ('slit',D/'render_slit_detail.py',()),
++ ('lower',D/'render_lower_row.py',()),
++ ('global_field',D/'render_global_field.py',()),
++ ('runtime',D/'audit_all_runtime.py',()),
++ ('axis',A/'evaluate_axis.py',()),
++ ('axis_features',A/'axis_features.py',()),
++ ('axis_plot',A/'make_deliverables.py',())]:
++ if run(label,script,args):raise SystemExit(1)
++(R/'postprocessing.end').write_text(datetime.now(timezone.utc).isoformat())
++save(R/'validation/recovery_numerics_complete.json',dict(complete=True,prior_major_iterations=12,optimization_converged=json.loads((R/'results/optimization_result.json').read_text())['termination']['optimizer_success'],remote_jobs_complete=True,local_QA_report_pending=True))
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_postprocessing_retry.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_postprocessing_retry.py
+@@ -0,0 +1,27 @@
++
++from pathlib import Path
++from datetime import datetime,timezone
++import json,subprocess,time,os,traceback
++R=Path(__file__).resolve().parents[1];P=R.parents[1];D=P/'outer5_lower1_depth104_z40_a100_recovery_design';A=P/'artifacts/axis_depth104_z40_a100_20261103_v2';stages=json.loads((R/'recovery_timing.json').read_text())
++def save(p,v):p.write_text(json.dumps(v,indent=2))
++def run(label,script,args=()):
++ t=time.monotonic();start=datetime.now(timezone.utc).isoformat()
++ with (R/'logs'/('recovery_'+label+'.log')).open('x') as log:
++  q=subprocess.run(['bash',str(R/'linux_python.sh'),str(script),*args],cwd=R,stdout=log,stderr=subprocess.STDOUT)
++ row=dict(stage=label,start_utc=start,end_utc=datetime.now(timezone.utc).isoformat(),wall_s=time.monotonic()-t,returncode=q.returncode)
++ stages.append(row);save(R/'recovery_timing.json',stages);print(json.dumps(row),flush=True);return q.returncode
++for label,script,args in [
++ ('plots_retry',D/'finalize.py',('--name',R.name,'--plots-only')),
++ ('geometry',D/'audit_final_geometry.py',()),
++ ('surface',D/'export_surface.py',()),
++ ('3d',D/'render_geometry.py',('--name',R.name)),
++ ('slit',D/'render_slit_detail.py',()),
++ ('lower',D/'render_lower_row.py',()),
++ ('global_field',D/'render_global_field.py',()),
++ ('runtime',D/'audit_all_runtime.py',()),
++ ('axis',A/'evaluate_axis.py',()),
++ ('axis_features',A/'axis_features.py',()),
++ ('axis_plot',A/'make_deliverables.py',())]:
++ if run(label,script,args):raise SystemExit(1)
++(R/'postprocessing.end').write_text(datetime.now(timezone.utc).isoformat())
++save(R/'validation/recovery_numerics_complete.json',dict(complete=True,prior_major_iterations=12,optimization_converged=json.loads((R/'results/optimization_result.json').read_text())['termination']['optimizer_success'],remote_jobs_complete=True,local_QA_report_pending=True))
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_preflight_driver.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_preflight_driver.py
+@@ -0,0 +1,13 @@
++
++from pathlib import Path
++import subprocess,json,time,traceback
++from datetime import datetime,timezone
++R=Path(__file__).resolve().parents[1];stages=[]
++for name in ('analyze_exact_trace.py','recovery_cold.py','recovery_sensitivity.py'):
++ t=time.monotonic();beg=datetime.now(timezone.utc).isoformat()
++ with (R/'logs'/('preflight_'+name+'.log')).open('x') as log:
++  q=subprocess.run(['bash',str(R/'linux_python.sh'),str(R/'code'/name)],cwd=R,stdout=log,stderr=subprocess.STDOUT)
++ row=dict(stage=name,start_utc=beg,end_utc=datetime.now(timezone.utc).isoformat(),wall_s=time.monotonic()-t,returncode=q.returncode)
++ stages.append(row);(R/'validation/preflight_stages.json').write_text(json.dumps(stages,indent=2));print(json.dumps(row),flush=True)
++ if q.returncode:raise SystemExit(q.returncode)
++(R/'validation/recovery_preflight_complete.json').write_text(json.dumps(dict(passed=True,stages=stages),indent=2))
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_preflight_retry.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_preflight_retry.py
+@@ -0,0 +1,13 @@
++
++from pathlib import Path
++import subprocess,json,time,traceback
++from datetime import datetime,timezone
++R=Path(__file__).resolve().parents[1];stages=json.loads((R/'validation/preflight_stages.json').read_text())
++for name in ('recovery_cold.py','recovery_sensitivity.py'):
++ t=time.monotonic();beg=datetime.now(timezone.utc).isoformat()
++ with (R/'logs'/('preflight_retry_'+name+'.log')).open('x') as log:
++  q=subprocess.run(['bash',str(R/'linux_python.sh'),str(R/'code'/name)],cwd=R,stdout=log,stderr=subprocess.STDOUT)
++ row=dict(stage=name,start_utc=beg,end_utc=datetime.now(timezone.utc).isoformat(),wall_s=time.monotonic()-t,returncode=q.returncode)
++ stages.append(row);(R/'validation/preflight_stages.json').write_text(json.dumps(stages,indent=2));print(json.dumps(row),flush=True)
++ if q.returncode:raise SystemExit(q.returncode)
++(R/'validation/recovery_preflight_complete.json').write_text(json.dumps(dict(passed=True,stages=stages),indent=2))
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/recovery_sensitivity.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/recovery_sensitivity.py
+@@ -0,0 +1,22 @@
++"""CPU adjoint parity and all boundary-angle second-order remesh regressions."""
++import json,shutil,time
++from pathlib import Path
++import numpy as np
++R=Path(__file__).resolve().parents[1]
++from gpu_search import worker,GPUSearch
++from run_optimize_cpu import save,utc
++read=lambda p:json.loads(p.read_text());spec=read(R/'config/experiment.json');start=time.monotonic()
++seconds,peak=worker(R/'baseline','validate-gradient',spec)
++g=read(R/'baseline/gradient_validation.json')
++assert all(v['relative_solution_error']<1e-9 for v in g['CPU_agreement'].values())
++save(R/'baseline/gradient.json',g)
++s=GPUSearch()
++try:
++ gradient,mean_gradient=s.gradient(np.array(spec['initial_x_rad']))
++ complete=read(R/'baseline/gradient.json');assert complete['complete']
++ report=dict(passed=True,utc=utc(),wall_s=time.monotonic()-start,CPU_agreement=g['CPU_agreement'],boundary_fd_validation=complete['boundary_fd_validation'],thresholds=dict(adjoint_solution=1e-9,boundary_step=.03,nonlinear=1e-12,coarse_symmetry=1e-12),precision_relaxed=False,
++  reused_shape_tests='Original104mm full30-variable shared-sum/residual/Taylor checks: geometry, objective and shape derivatives unchanged.',all_gradients_finite=bool(np.isfinite(gradient).all() and np.isfinite(mean_gradient).all()))
++ assert report['all_gradients_finite']
++ save(R/'validation/recovery_sensitivity.json',report)
++ print(json.dumps(report),flush=True)
++finally:s.close()
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/replay_failed_mesh.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/replay_failed_mesh.py
+@@ -0,0 +1,26 @@
++"""Exact saved failed mesh, first zero-state GPU tangent; no optimization."""
++import os,sys,json,time,traceback
++from pathlib import Path
++import numpy as np
++import ngsolve as ng
++R=Path(__file__).resolve().parents[1];O=R.with_name('opt_outer5_lower1_depth104_z40_a100_20261103_v1')
++mode=sys.argv[1];assert mode in ('legacy','stable')
++os.environ['NGSOLVE_BDDC_LOCAL_ALGEBRA']=mode
++os.environ['NGSOLVE_BDDC_TRACE_PREFIX']=str(R/'validation'/('exact_'+mode))
++from setup_runtime import TangentSetup
++from material_inverse import InverseSteel
++E=O/'evaluations/eval_0034_78b5bd1303176566_boundary_fd28_0.5'
++cfg=json.loads((E/'config/case3d.json').read_text());start=time.monotonic();ng.SetNumThreads(1)
++result=dict(mode=mode,failed_mesh=str(E/'results/field/mesh.vol'),zero_state=True,threshold=1e-12)
++try:
++ with ng.TaskManager():
++  mesh=ng.Mesh(str(E/'results/field/mesh.vol'));fes=ng.H1(mesh,order=4,dirichlet='outer');phi=ng.GridFunction(fes)
++  setup=TangentSetup(mesh,fes,cfg,InverseSteel(),kind='gpu-assembly')
++  setup.assemble(phi.vec,True)
++  result.update(passed=True,setup=setup.info(),DOF=fes.ndof)
++except BaseException:
++ result.update(passed=False,error=traceback.format_exc())
++result['wall_s']=time.monotonic()-start
++(R/'validation'/('failed_mesh_'+mode+'.json')).write_text(json.dumps(result,indent=2))
++print(json.dumps(result),flush=True)
++assert result['passed']==(mode=='stable'), 'Unexpected replay outcome'
+--- opt_outer5_lower1_depth104_z40_a100_20261103_v1/code/run_optimize_cpu.py
++++ opt_outer5_lower1_depth104_z40_a100_20261103_v2/code/run_optimize_cpu.py
+@@ -18,7 +18,7 @@
+  return (lambda z:value(point(z))),(lambda z:jacobian(point(z))*unit)
+ class Search:
+  def __init__(self):
+-  self.spec=json.loads((R/'config/experiment.json').read_text(encoding='utf8'));self.template=json.loads((R/'config/geometry_template.json').read_text(encoding='utf8'));self.x0=np.array(self.spec['initial_x_rad']);self.floor=self.spec['mean_floor_T'];self.scale=1/self.spec['initial_J'];self.lock=threading.RLock();self.pool=ThreadPoolExecutor(max_workers=int(self.spec.get('maximum_concurrent_workers',6)));self.slots=threading.BoundedSemaphore(int(self.spec.get('maximum_concurrent_workers',6)));self.cache={};self.derivatives={};self.counter=0;self.calls=0;self.iteration=0;self.history=[];self.started=time.monotonic();self.active={};self.stop=threading.Event();self.stage='setup';self.last_numerical=None
++  self.spec=json.loads((R/'config/experiment.json').read_text(encoding='utf8'));self.template=json.loads((R/'config/geometry_template.json').read_text(encoding='utf8'));self.x0=np.array(self.spec['initial_x_rad']);self.floor=self.spec['mean_floor_T'];self.scale=1/self.spec.get('objective_scaling_reference_J',self.spec['initial_J']);self.lock=threading.RLock();self.pool=ThreadPoolExecutor(max_workers=int(self.spec.get('maximum_concurrent_workers',6)));self.slots=threading.BoundedSemaphore(int(self.spec.get('maximum_concurrent_workers',6)));self.cache={};self.derivatives={};self.counter=0;self.calls=0;self.iteration=0;self.history=[];self.started=time.monotonic();self.active={};self.stop=threading.Event();self.stage='setup';self.last_numerical=None
+   self.initial=json.loads((R/'baseline/fit_result.json').read_text(encoding='utf8'));cfg=build(self.template,self.x0,self.floor)
+   self.initial.update(source_folder=str(R/'baseline'),mean_floor_T=self.floor,mean_margin_mT=self.initial['mean_mT']-self.floor*1000,mean_feasible=True,minimum_gap_mm=cfg['layout']['minimum_inner_clearance_mm'],geometry_guard=cfg['geometry_guard'],source_initial_field_reused=True)
+   self.cache[self.key(self.x0)]=self.initial;self.best=self.initial

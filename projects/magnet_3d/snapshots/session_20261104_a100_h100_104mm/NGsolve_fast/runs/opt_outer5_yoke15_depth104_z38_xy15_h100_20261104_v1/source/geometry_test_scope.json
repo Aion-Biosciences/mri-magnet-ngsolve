@@ -1,0 +1,12 @@
+{
+  "new_yoke_thickness_mm": 15,
+  "analytic_motion_checked_at_initial": true,
+  "all_eight_outer_angle_corner_CAD_cases_passed": true,
+  "analytic_motion_at_exact_upper_bound_valid": false,
+  "first_geometry_test_log": "artifacts/h100_yoke15_roi38_20261104/geometry_validation.log",
+  "corrected_scope_log": "artifacts/h100_yoke15_roi38_20261104/geometry_validation_v2.log",
+  "upper_bound_diagnostic": "At the exact new upper angle, the moving contact endpoint coincides with the fixed slit floor. The initial all-corner analytic-motion check detected a 0.016 m/rad shared-node discrepancy; this is the same known topology-boundary condition as the previous model.",
+  "production_handling": "Existing adjoint_runtime.py detects every outer column within 1e-8 rad of the configured HI. Those columns are not evaluated by incompatible ALE motion; gpu_search.py uses independent inward-remeshed second-order differences with three step sizes and the unchanged 3% consistency gate.",
+  "test_scope": "CAD topology, contacts, volume and clearance passed at all eight corners. Analytic motion is checked only off the singular upper boundary. Magnetic finite-difference validation at the new upper boundary is performed on demand if optimization reaches it; no such validation is claimed before that happens.",
+  "precision_or_constraints_relaxed": false
+}

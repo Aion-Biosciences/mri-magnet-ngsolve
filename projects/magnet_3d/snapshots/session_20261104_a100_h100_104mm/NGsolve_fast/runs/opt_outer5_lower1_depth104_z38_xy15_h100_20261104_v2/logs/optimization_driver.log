@@ -1,0 +1,59 @@
+{"utc": "2026-11-04T10:13:09.801796+00:00", "stage": "optimization_started", "pid": 24263, "elapsed_s": 0.4488130989993806, "iteration": 0, "gradient_evaluations": 0, "FEM_evaluations": 0, "best_mean_mT": 41.92856438304071, "best_objective_score_ppm": 2548.8000130641008, "best_margin_mT": 13.928564383040708, "initial_mean_mT": 41.92856438304071, "initial_objective_score_ppm": 2548.8000130641008, "mean_floor_mT": 28.0}
+{"utc": "2026-11-04T10:13:10.184952+00:00", "stage": "adjoint_gradient", "pid": 24263, "elapsed_s": 0.8319681219982158, "iteration": 0, "gradient_evaluations": 0, "FEM_evaluations": 0, "best_mean_mT": 41.92856438304071, "best_objective_score_ppm": 2548.8000130641008, "best_margin_mT": 13.928564383040708, "center_mean_mT": 41.92856438304071, "center_objective_score_ppm": 2548.8000130641008}
+Traceback (most recent call last):
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/outer5_lower1_depth104_z38_xy15_h100_continue5_design/run_study.py", line 102, in <module>
+    globals()[args.stage]()
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/outer5_lower1_depth104_z38_xy15_h100_continue5_design/run_study.py", line 90, in optimize
+    try:s.optimize()
+        ^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/run_optimize_cpu.py", line 127, in optimize
+    res=minimize(objective_value_z,np.zeros(len(self.x0)),jac=objective_jac_z,method='SLSQP',bounds=bounds,constraints=cons,callback=lambda z:self.callback(physical(z)),options={'maxiter':self.spec['max_accepted_iterations'],'ftol':1e-5,'disp':True})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/env/lib/python3.11/site-packages/scipy/optimize/_minimize.py", line 796, in minimize
+    res = _minimize_slsqp(fun, x0, args, jac, bounds,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/env/lib/python3.11/site-packages/scipy/optimize/_slsqp_py.py", line 423, in _minimize_slsqp
+    sf = _prepare_scalar_function(func, x, jac=jac, args=args, epsilon=eps,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/env/lib/python3.11/site-packages/scipy/optimize/_optimize.py", line 310, in _prepare_scalar_function
+    sf = ScalarFunction(fun, x0, args, grad, hess,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/env/lib/python3.11/site-packages/scipy/optimize/_differentiable_functions.py", line 292, in __init__
+    self._update_grad()
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/env/lib/python3.11/site-packages/scipy/optimize/_differentiable_functions.py", line 375, in _update_grad
+    self.g = self._wrapped_grad(self.x, f0=self.f)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/env/lib/python3.11/site-packages/scipy/optimize/_differentiable_functions.py", line 39, in __call__
+    g = np.atleast_1d(self.grad(np.copy(x), *self.args))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/run_optimize_cpu.py", line 18, in <lambda>
+    return (lambda z:value(point(z))),(lambda z:jacobian(point(z))*unit)
+                                                ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/run_optimize_cpu.py", line 105, in objective_jac
+    return self.gradient(x)[0]*self.scale
+           ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/gpu_search.py", line 160, in gradient
+    if not (folder/'gradient.json').exists():self.launch(folder,'gradient')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/observed_search.py", line 58, in launch
+    result=super().launch(folder,mode);event['successful']=True;return result
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/gpu_search.py", line 118, in launch
+    self.retained_worker=PersistentWorker(folder,self.spec,start,finish)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/persistent_worker.py", line 58, in __init__
+    self.identity = configuration_identity(self.folder)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/persistent_worker.py", line 29, in configuration_identity
+    hashes = {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/code/persistent_worker.py", line 29, in <dictcomp>
+    hashes = {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files}
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1050, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/ngsolve_fast_104_z38_xy15_h100_20261104/project/runs/opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v2/baseline/worker_code_manifest.json'

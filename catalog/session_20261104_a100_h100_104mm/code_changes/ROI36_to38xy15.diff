@@ -1,0 +1,87 @@
+--- opt_outer5_lower1_depth104_z36_a100_20261103_v2/code/design3d.py
++++ opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v1/code/design3d.py
+@@ -28,7 +28,7 @@
+  cfg['physical_angles_32_rad']=expand(x).tolist()
+  cfg['segment_variables']=remap(cfg['segment_variables']);cfg['outer_variables']=remap(cfg['outer_variables'])
+  cfg['angle_reduction']=dict(variables=30,physical_variables=32,full_to_reduced=FULL_TO_REDUCED.tolist(),outer_front_back_shared=True,outer_groups=["end_pair","near_pair","center"])
+- cfg['ROI_definition']='uniform volume ellipsoid15x10x3 at z'+str(template['ROI']['center_xyz_mm'][2])
++ cfg['ROI_definition']='uniform volume ellipsoid '+ 'x'.join(f'{v:g}' for v in template['ROI']['full_dimensions_xyz_mm'])+' mm at z'+str(template['ROI']['center_xyz_mm'][2])
+  return cfg
+ def stencil(template,x,j,h):
+  for scale in (1.,.5,.25,.125,.0625):
+--- opt_outer5_lower1_depth104_z36_a100_20261103_v2/code/design3d_full32.py
++++ opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v1/code/design3d_full32.py
+@@ -177,7 +177,7 @@
+                     intentional_contacts=[['steel',name] for name in outer],yoke_volume_mm3=yoke_volume_mm3(s[0])),
+         magnets=magnets,mur=template['magnet']['mur'],steel=template['steel'],ROI=template['ROI'],objective=template['optimization_objective'],
+         air_partition_policy='original',mean_floor_T=mean_floor,outer_angles_deg=np.degrees(x[27:]).tolist(),angles_rad=x.tolist(),
+-        geometry_guard=guard,segment_variables=mapping,outer_variables=outer,ROI_definition='uniform volume ellipsoid15x10x3 at z'+str(template['ROI']['center_xyz_mm'][2]))
++        geometry_guard=guard,segment_variables=mapping,outer_variables=outer,ROI_definition='uniform volume ellipsoid '+ 'x'.join(f'{v:g}' for v in template['ROI']['full_dimensions_xyz_mm'])+' mm at z'+str(template['ROI']['center_xyz_mm'][2]))
+ def stencil(template,x,j,h):
+     for scale in (1.,.5,.25,.125,.0625):
+         for sign in (1.,-1.):
+--- opt_outer5_lower1_depth104_z36_a100_20261103_v2/code/geometry3d.py
++++ opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v1/code/geometry3d.py
+@@ -42,6 +42,18 @@
+     return fused
+ 
+ 
++def roi_air_boxes_mm(cfg):
++    center=np.asarray(cfg['ROI']['center_xyz_mm'],float)
++    half=np.asarray(cfg['ROI']['full_dimensions_xyz_mm'],float)/2
++    assert np.all(half>0) and np.all(center[:2]==0.)
++    policy=cfg.get('air_partition_policy','original')
++    column_bottom=12. if policy=='avoid_magnet_cuts_v1' else center[2]-17
++    roi_half=half+np.array([.5,0.,.5])
++    column_half=half[:2]+np.array([2.5,1.])
++    roi=np.r_[center-roi_half,center+roi_half].tolist()
++    column=[-column_half[0],-column_half[1],column_bottom,column_half[0],column_half[1],center[2]+18]
++    return column,roi
++
+ def make_geometry(cfg,extent_mm,scale,emit):
+     start=time.perf_counter();depth=cfg['depth_mm'];solids=[];expected={}
+     for data in cfg['layout']['solids']:
+@@ -66,8 +78,9 @@
+     if policy not in ['original','avoid_magnet_cuts_v1']:raise ValueError(policy)
+     column_bottom=12. if policy=='avoid_magnet_cuts_v1' else roi_z-17
+     axis_halfwidth=.25 if policy=='avoid_magnet_cuts_v1' else 1.
+-    column=box([-10,-6,column_bottom,10,6,roi_z+18])
+-    roi=box([-8,-5,roi_z-2,8,5,roi_z+2])
++    column_bounds,roi_bounds=roi_air_boxes_mm(cfg)
++    column=box(column_bounds)
++    roi=box(roi_bounds)
+     axis=box([-axis_halfwidth,-axis_halfwidth,roi_z-17,axis_halfwidth,axis_halfwidth,roi_z+18])
+     axis_air=axis-union;axis_air.mat('air_axis');axis_air.maxh=.55*scale*.001
+     roi_air=(roi-axis)-union;roi_air.mat('air_roi');roi_air.maxh=.9*scale*.001
+@@ -88,7 +101,7 @@
+     assert 'outer' in mesh.GetBoundaries()
+     return mesh,{'expected_volumes_m3':expected,'measured_volumes_m3':volumes,'maximum_relative_volume_error':max(errors.values()),
+       'depth_mm':depth,'extent_mm':extent_mm,'scale':scale,'materials':list(mesh.GetMaterials()),'boundaries':list(mesh.GetBoundaries()),
+-      'air_partition_policy':policy,'column_bottom_mm':column_bottom,'axis_halfwidth_mm':axis_halfwidth,'total_domain_volume_relative_error':total_error,
++      'air_partition_policy':policy,'ROI_refinement_box_mm':roi_bounds,'column_refinement_box_mm':column_bounds,'column_bottom_mm':column_bottom,'axis_halfwidth_mm':axis_halfwidth,'total_domain_volume_relative_error':total_error,
+       'source_polygons':'config/case3d.json exact original x-z vertices; extrusion y +/- depth/2',
+       'timing_s':{'geometry_construction':construction,'mesh_generation':meshing,'mesh_volume_checks':time.perf_counter()-t}}
+ 
+--- opt_outer5_lower1_depth104_z36_a100_20261103_v2/code/observed_search.py
++++ opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v1/code/observed_search.py
+@@ -80,7 +80,7 @@
+ def main():
+  spec=json.loads((R/'config/experiment.json').read_text());selected_setup(spec)
+  assert spec['optimization_authorized']
+- for name in ('a100_preflight.json','initial_gradient_validation.json'):
++ for name in ('gpu_preflight.json','initial_gradient_validation.json'):
+   assert json.loads((R/'validation'/name).read_text())['passed'],name
+  search=ObservedSearch()
+  try:search.optimize()
+--- opt_outer5_lower1_depth104_z36_a100_20261103_v2/code/roi_objective.py
++++ opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v1/code/roi_objective.py
+@@ -50,7 +50,8 @@
+                gradient_reference_T_m=target, gradient_soft_target_only=True,
+                mean_mT=mu*1000, gx_T_m=float(g[0]), gy_T_m=float(g[1]), gz_T_m=float(g[2]),
+                gradient_norm_T_m=float(np.linalg.norm(g)),
+-               ROI_definition='Uniform volume ellipsoid 15x10x3 mm; center from actual weighted sample coordinates',
++               ROI_definition='Uniform volume ellipsoid; dimensions and center from actual weighted sample coordinates',
++               ROI_full_dimensions_xyz_mm=(2*np.sqrt(5*np.diag(covariance))*1000).tolist(),
+                ROI_center_xyz_mm=(w @ np.asarray(points_mm)).tolist(),
+                mean_floor_T=.028)
+     for key, variance in [('residual', vr), ('slope', vs), ('total', vt)]:

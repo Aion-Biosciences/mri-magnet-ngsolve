@@ -1,0 +1,143 @@
+--- opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v3/code/adjoint.py
++++ opt_outer5_yoke15_depth104_z38_xy15_h100_20261104_v1/code/adjoint.py
+@@ -13,6 +13,7 @@
+ from forward3d import form, field, evaluate, rings, dump
+ from material_inverse import InverseSteel, MU0
+ from roi_objective import analyze, roi_points, values_and_derivative
++from outer_geometry import YOKE_THICKNESS_MM
+ from design3d import slit_steel_displacement, build, valid, yoke_polygon, yoke_vertex_derivative, connection_tetrahedra
+ 
+ 
+@@ -112,7 +113,7 @@
+ 
+     @staticmethod
+     def fan_motion(points,poly,delta):
+-        center=np.array([0.,-.006]);out=np.zeros_like(points);assigned=np.zeros(len(points),bool)
++        center=np.array([0.,-YOKE_THICKNESS_MM*.0005]);out=np.zeros_like(points);assigned=np.zeros(len(points),bool)
+         for k in range(6):
+             l=(k+1)%6
+             bary=(points-center)@np.linalg.inv(np.column_stack([poly[k]-center,poly[l]-center])).T
+--- opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v3/code/design3d_full32.py
++++ opt_outer5_yoke15_depth104_z38_xy15_h100_20261104_v1/code/design3d_full32.py
+@@ -1,7 +1,7 @@
+ """Inner27 + five physical outer angles (32 before symmetry reduction); localized bottom-connected slits."""
+ import math
+ import numpy as np
+-from outer_geometry import derive,LO,HI
++from outer_geometry import derive,LO,HI,YOKE_THICKNESS_MM,CONTINUOUS_BOTTOM_MM,SLIT_FLOOR_Z_MM
+ from case_spec import solids as polygons,signed_gap,signed_area
+ KINDS=('center','near','outer')
+ GROUP={'center':0,'front_near':1,'back_near':1,'front_outer':2,'back_outer':2}
+@@ -23,7 +23,7 @@
+     return math.hypot(dy,max(0.,planar)) if dy>0 else planar
+ def yoke_polygon(alpha):
+     z=-20*math.sin(alpha);xi=40-20*math.cos(alpha)
+-    return np.array([[-40,-12],[40,-12],[40,z],[xi,0],[-xi,0],[-40,z]],float)
++    return np.array([[-40,-YOKE_THICKNESS_MM],[40,-YOKE_THICKNESS_MM],[40,z],[xi,0],[-xi,0],[-40,z]],float)
+ def yoke_vertex_derivative(alpha):
+     z=-20*math.cos(alpha);dx=20*math.sin(alpha)
+     return np.array([[0,0],[0,0],[0,z],[dx,0],[-dx,0],[0,z]])
+@@ -46,7 +46,7 @@
+     return min(v,mirror[v]),v
+ 
+ def connection_tetrahedra(p,q):
+-    a=np.vstack([[0.,-6.],p['vertices_mm']]);b=np.vstack([[0.,-6.],q['vertices_mm']])
++    a=np.vstack([[0.,-YOKE_THICKNESS_MM/2],p['vertices_mm']]);b=np.vstack([[0.,-YOKE_THICKNESS_MM/2],q['vertices_mm']])
+     vertices=np.array([[v[0],y,v[1]] for poly,y in ((a,p['y_mm']),(b,q['y_mm'])) for v in poly])
+     tets=[]
+     for i in range(6):
+@@ -63,7 +63,7 @@
+     for i,(lo,hi) in enumerate(OUTER_INTERVALS):
+         profiles.extend([dict(y_mm=lo,vertices_mm=yoke_polygon(x[27+i]).tolist()),dict(y_mm=hi,vertices_mm=yoke_polygon(x[27+i]).tolist())])
+     steel=dict(name='steel',vertices_mm=profiles[4]['vertices_mm'],y_interval_mm=[-52.,52.],profiles_mm=profiles,
+-               shape='localized_bottom_connected_slit',connected_base_thickness_mm=3.,slit_floor_z_mm=-9.,slit_y_intervals_mm=[list(q) for q in SLIT_INTERVALS])
++               shape='localized_bottom_connected_slit',connected_base_thickness_mm=CONTINUOUS_BOTTOM_MM,slit_floor_z_mm=SLIT_FLOOR_Z_MM,yoke_thickness_mm=YOKE_THICKNESS_MM,slit_y_intervals_mm=[list(q) for q in SLIT_INTERVALS])
+     result=[steel];outer={};mapping={}
+     for i,(layer,interval) in enumerate(zip(OUTER_NAMES,OUTER_INTERVALS)):
+         c=derive(template,math.degrees(x[27+i]),np.rad2deg(parent_angles(template,x,'center')).tolist(),check=False)
+@@ -104,14 +104,14 @@
+         if i%2==0:volume+=length*signed_area(p['vertices_mm'])
+         else:
+             xa=p['vertices_mm'][3][0];xb=q['vertices_mm'][3][0]
+-            volume+=length*(80.*3.+9.*(xa+xb))
++            volume+=length*(80.*CONTINUOUS_BOTTOM_MM-SLIT_FLOOR_Z_MM*(xa+xb))
+     return volume
+ 
+ def slit_steel_displacement(x,xyz,direction=None,target=None):
+     """Continuous interface-compatible x-z motion, in meters.
+ 
+     Interior P1 mesh extension is arbitrary; each physical boundary plane and
+-    each rigid magnet-contact face maps exactly. Gap floors remain z=-9 mm.
++    each rigid magnet-contact face maps exactly. Gap floors remain at the configured fixed slit floor.
+     """
+     xyz=np.asarray(xyz);p=xyz[:,[0,2]]*1000.;y=xyz[:,1]*1000.
+     weights=outer_weights(y);angles=np.asarray(x[27:])
+@@ -125,7 +125,7 @@
+     local_xi=weights@xi;local_dx=weights@dxi
+     absolute=np.abs(p[:,0]);sign=np.sign(p[:,0]);out=np.zeros_like(p)
+     central=absolute<=local_xi+1e-8
+-    bottom=p[:,1]<=-9.+1e-8
++    bottom=p[:,1]<=SLIT_FLOOR_Z_MM+1e-8
+     mask=central|bottom
+     out[mask,0]=np.where(central[mask],p[mask,0]/local_xi[mask],
+         sign[mask]*(40.-absolute[mask])/(40.-local_xi[mask]))*local_dx[mask]
+@@ -134,7 +134,7 @@
+         inside=(y>=lo-1e-8)&(y<=hi+1e-8)
+         ids=np.where(inside&(~assigned))[0]
+         if not len(ids):continue
+-        poly=np.array([[xi[k],-9.],[40.,-9.],[40.,za[k]],[xi[k],0.]])
++        poly=np.array([[xi[k],SLIT_FLOOR_Z_MM],[40.,SLIT_FLOOR_Z_MM],[40.,za[k]],[xi[k],0.]])
+         delta=np.array([[dxi[k],0.],[0.,0.],[0.,dza[k]],[dxi[k],0.]])
+         points=np.column_stack([absolute[ids],p[ids,1]])
+         done=np.zeros(len(ids),bool)
+@@ -168,10 +168,10 @@
+     for name,v in mapping.items():
+         a=v['sign']*x[v['variable']];magnets[name]=dict(Br_xyz_T=[br*math.cos(a),0.,br*math.sin(a)],strength=1.)
+     for i,q in enumerate(s):q['domain']=i+3
+-    guard=dict(outer_remaining_thickness_mm=float(min(12-20*np.sin(x[27:]))),outer_remaining_thickness_each_mm=(12-20*np.sin(x[27:])).tolist(),
++    guard=dict(outer_remaining_thickness_mm=float(min(YOKE_THICKNESS_MM-20*np.sin(x[27:]))),outer_remaining_thickness_each_mm=(YOKE_THICKNESS_MM-20*np.sin(x[27:])).tolist(),
+         whole_width_mm=float(max(80+40*np.sin(x[27:]))),width_is_recorded_not_constrained=True,minimum_noncontact_gap_mm=.5,
+         axial_split_gap_mm=1.5,outer_split_gap_mm=1.,axial_total_length_mm=104.,segment_length_mm=19.6,
+-        yoke_gap_connection='localized 1mm slits in outer chamfer footprints; flat z=-9mm floors; continuous 3mm bottom and full-height central yoke',slit_bottom_thickness_mm=3.,slit_floor_z_mm=-9.,manufacturability_certified=False)
++        yoke_gap_connection='localized 1mm slits in outer chamfer footprints; fixed z=-12mm floors; continuous 3mm bottom and full-height central yoke',slit_bottom_thickness_mm=CONTINUOUS_BOTTOM_MM,slit_floor_z_mm=SLIT_FLOOR_Z_MM,yoke_thickness_mm=YOKE_THICKNESS_MM,manufacturability_certified=False)
+     return dict(formulation='3D_H1_scalar_potential_full_domain',depth_mm=104.,
+         layout=dict(solids=s,gaps=gaps,minimum_inner_clearance_mm=gap,minimum_gap_is_exact=magnet_min<=lower,geometry_fixed=False,
+                     intentional_contacts=[['steel',name] for name in outer],yoke_volume_mm3=yoke_volume_mm3(s[0])),
+--- opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v3/code/geometry3d.py
++++ opt_outer5_yoke15_depth104_z38_xy15_h100_20261104_v1/code/geometry3d.py
+@@ -28,10 +28,12 @@
+             f=polygon_face([[x*.001,lo*.001,z*.001] for x,z in p['vertices_mm']])
+             pieces.append(f.Extrude(Vec(0,(hi-lo)*.001,0)))
+         else:
+-            pieces.append(box([-40.,lo,-12.,40.,hi,-9.]))
++            floor=float(data['slit_floor_z_mm']);bottom=min(v[1] for v in p['vertices_mm'])
++            assert abs(floor-bottom-data['connected_base_thickness_mm'])<1e-10
++            pieces.append(box([-40.,lo,bottom,40.,hi,floor]))
+             xa=p['vertices_mm'][3][0];xb=q['vertices_mm'][3][0]
+-            f=polygon_face([[x*.001,y*.001,-.009] for x,y in ((-xa,lo),(xa,lo),(xb,hi),(-xb,hi))])
+-            pieces.append(f.Extrude(Vec(0,0,.009)))
++            f=polygon_face([[x*.001,y*.001,floor*.001] for x,y in ((-xa,lo),(xa,lo),(xb,hi),(-xb,hi))])
++            pieces.append(f.Extrude(Vec(0,0,-floor*.001)))
+     return pieces
+ 
+ def yoke_shape(data):
+--- opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v3/code/outer_geometry.py
++++ opt_outer5_yoke15_depth104_z38_xy15_h100_20261104_v1/code/outer_geometry.py
+@@ -2,12 +2,15 @@
+ import copy,math
+ import numpy as np
+ from case_spec import layout,signed_area,gap_records,physical as inner_physical,reduced as inner_reduced
+-LO=math.radians(7.);HI=math.asin((12.-3.)/20.)
++YOKE_THICKNESS_MM=15.
++CONTINUOUS_BOTTOM_MM=3.
++SLIT_FLOOR_Z_MM=-(YOKE_THICKNESS_MM-CONTINUOUS_BOTTOM_MM)
++LO=math.radians(7.);HI=math.asin((YOKE_THICKNESS_MM-CONTINUOUS_BOTTOM_MM)/20.)
+ def physical(x,c):return np.asarray(inner_physical(x[:9],c))
+ def reduced(g,c):return np.asarray(inner_reduced(g,c))
+ def derive(c,alpha_deg,angles_deg,check=True):
+  c=copy.deepcopy(c);g=c['geometry_mm'];a=math.radians(float(alpha_deg));W=g['main_width_mm'];H=g['main_height_mm'];t=g['yoke_thickness_mm'];half=g['yoke_width_mm']/2
+- assert W==20 and H==20 and t==12 and half==40
++ assert W==20 and H==20 and t==YOKE_THICKNESS_MM and half==40
+  co,si=math.cos(a),math.sin(a);xi=half-W*co
+  left=[[-half,-W*si],[-xi,0],[-xi-H*si,H*co],[-half-H*si,-W*si+H*co]]
+  right=[[-x,z] for x,z in left[::-1]]

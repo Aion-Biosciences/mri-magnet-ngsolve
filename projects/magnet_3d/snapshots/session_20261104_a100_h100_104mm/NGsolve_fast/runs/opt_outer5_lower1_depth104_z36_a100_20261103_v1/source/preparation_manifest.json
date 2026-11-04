@@ -1,0 +1,639 @@
+{
+  "utc": "2026-11-03T11:54:30.627842+00:00",
+  "source_run": "opt_outer5_lower1_depth104_z40_a100_20261103_v2",
+  "initial_evaluation": "eval_0126_fddf9e63c36f5c2b_linesearch",
+  "previous_optimization_termination": "Iteration limit reached",
+  "previous_verified_candidate_sha256": "93b00de7e8d6eea8ba0f97ed8a89a2ac5378f8c80e864322de2c9507735f2497",
+  "protected_source_hashes": {
+    "config\\experiment.json": "99546ef333c2be4cf9ff086d26149a935ad19ab6babfb3c940ad4ea773e2f0e0",
+    "config\\geometry_template.json": "a7ad9325714ef3c7354c1fdba334edd890693cd823c8899ca8f8023661bbce73",
+    "results\\selected_candidate.json": "93b00de7e8d6eea8ba0f97ed8a89a2ac5378f8c80e864322de2c9507735f2497",
+    "results\\endpoint_cold\\case3d.json": "0974a0256db050cb184f11f71b41584598d93eee1218f2dcde0ce87b29ce8e00"
+  },
+  "copied_code": [
+    {
+      "path": "code/accelerated_solver.py",
+      "sha256": "eee3bb2a0c42465de964d813f13148a56eed01f0f8cf172d212ca2981b6bad1a"
+    },
+    {
+      "path": "code/adjoint.py",
+      "sha256": "37d4b541790b73c6bec411214818a56a223cd24dc682199088aaa6daa13aa499"
+    },
+    {
+      "path": "code/adjoint_runtime.py",
+      "sha256": "23daa607549b4731d64792291f659785af0ccb7d01d2faf203c59dd2f4b977ab"
+    },
+    {
+      "path": "code/air_roi.py",
+      "sha256": "8bb29f25ba749ccfb3749a22d24036563a3b880221ea04f3954a004c69be36ce"
+    },
+    {
+      "path": "code/benchmark_acceleration.py",
+      "sha256": "9a47990079543a2c8c0f458ad0cb7495a69ac97de03b55574934542970ccc321"
+    },
+    {
+      "path": "code/benchmark_reuse.py",
+      "sha256": "8d9559179b1fb47881ac1bb58dc3d812cfdba33a7fb0250b532a7f4ef908671c"
+    },
+    {
+      "path": "code/cache_bddc.cpp",
+      "sha256": "2c33524a6fa301147e95a7f7f0b2704b67739f81a53d46a461fccbea0e4e46c9"
+    },
+    {
+      "path": "code/cache_bddc.py",
+      "sha256": "cf95bb1726086991cf6cff625e3153aa902ebc2cce940402eb0f53a55b4c4740"
+    },
+    {
+      "path": "code/cache_bddc_build.py",
+      "sha256": "b9bd65cf4c23baedb9430ff1a504a6b28aa7ca4390c54317b7c44ce12d6a980e"
+    },
+    {
+      "path": "code/cache_bddc_generate.py",
+      "sha256": "cd2a307f2da52a209bba788690c95db51c7ed0c8c275b54a278e18a7772d9885"
+    },
+    {
+      "path": "code/cache_bddc_smoke.py",
+      "sha256": "7d55c2c030df6c4309932d1d64b5725c15e4eb234411d2cc67913c274de1d885"
+    },
+    {
+      "path": "code/cache_bddc_stable_source.cpp",
+      "sha256": "2c33524a6fa301147e95a7f7f0b2704b67739f81a53d46a461fccbea0e4e46c9"
+    },
+    {
+      "path": "code/cache_bddc_upstream.cpp",
+      "sha256": "b58ff3f10df33e0ae17c22599f78b49e74785ae3a6f5d244718dcc8212a7cbbe"
+    },
+    {
+      "path": "code/case_spec.py",
+      "sha256": "be1f662077a2505677d43db478d9c94e9ff49f00780b1effc9a4508b51da58f2"
+    },
+    {
+      "path": "code/compare_results.py",
+      "sha256": "b4e1c9bde92380027e043b46271a94a5190e11e58ad705373bf32fdf5366a50c"
+    },
+    {
+      "path": "code/cudss_LICENSE.txt",
+      "sha256": "f69651ac0033428d83b3f67f5637a2ec614f8a713e69ca6004e4844e9907c250"
+    },
+    {
+      "path": "code/design3d.py",
+      "sha256": "90c03bc4934942e2d2bcc0f47d8e9a9f776edb5d653050e82696d81dacf3712e"
+    },
+    {
+      "path": "code/design3d_full32.py",
+      "sha256": "dd852f192989e838374c40889ca14492b4c0cb97ec82390fe26793ebcaac0b95"
+    },
+    {
+      "path": "code/evaluate_candidate.py",
+      "sha256": "6ffce4eefd0bfac27d746a87d1544cf968ce55d664cdbcefbb8ad44aacbda579"
+    },
+    {
+      "path": "code/evaluate_gpu_candidate.py",
+      "sha256": "92019bbdeaa647b852d4faddf15e5eb5daa11325609733d0406f5fe882adcf90"
+    },
+    {
+      "path": "code/export_final.py",
+      "sha256": "589c47a5bb1e003934fd2c0b354b6e41a3e1df8fd96f1308b99ee3a134f4e951"
+    },
+    {
+      "path": "code/final_checks_adaptive.py",
+      "sha256": "215d8a00e2c398306b30d796b31315161eb2ec30907481d23e44c1902bb63d86"
+    },
+    {
+      "path": "code/forward3d.py",
+      "sha256": "ed4991c5c0c9ad010d79c9839569f4393ca8854dbd5ec0a2fc7981f02d976c86"
+    },
+    {
+      "path": "code/geometry3d.py",
+      "sha256": "276f74055f19554a8723251312ef5e0c4f42666d049495758d4e2a17871a045c"
+    },
+    {
+      "path": "code/gpu_assembly.py",
+      "sha256": "0f386a16d13b6fba9430953bcf465e51787451e8adaad681dc69e2ff0712ea49"
+    },
+    {
+      "path": "code/gpu_assembly_build.py",
+      "sha256": "00751aac73a9322b880ff401861b1d0c918a425a3ffe12be40d3a906ec1e21cc"
+    },
+    {
+      "path": "code/gpu_assembly_ext.cpp",
+      "sha256": "eb7f4664f2b15891aba12fed234d1226d3682232025cf8acde9da40e60a1d6c1"
+    },
+    {
+      "path": "code/gpu_assembly_python_ngstd.cpp",
+      "sha256": "588519f4aa0a4e2c4dc481bda9a35a12b44f8cbd766e0e4a0d435383bfe01cd8"
+    },
+    {
+      "path": "code/gpu_assembly_README.txt",
+      "sha256": "f8a33f8ab7f3564d8475b7d73ce8931b8417c3d662f51d13b73f156bf6bed488"
+    },
+    {
+      "path": "code/gpu_assembly_smoke.py",
+      "sha256": "f13690ef360a818888e6b2fdfd85fe44dba524b8b584b299b0eb52b17874ee89"
+    },
+    {
+      "path": "code/gpu_assembly_symbolicintegrator.cpp",
+      "sha256": "a8a10f35f05f71b44096cae3cdaea8836f7801b00c628e19220c5b72b42ace79"
+    },
+    {
+      "path": "code/gpu_coarse.cpp",
+      "sha256": "da3ac2404f7c1717e8ff6ccf0ebfe9c88062d52ecbf736dd97da9377f17ec6b3"
+    },
+    {
+      "path": "code/gpu_coarse.py",
+      "sha256": "7807e3391ffb29874c979aebb0ff6873bdd9216aec453a4225abeffdffe4b784"
+    },
+    {
+      "path": "code/gpu_coarse_build.py",
+      "sha256": "10ca1587c6325ccd8a72bfbe27bc07edd026939d0f24afd7f1b230a6e22e50f9"
+    },
+    {
+      "path": "code/gpu_coarse_README.txt",
+      "sha256": "7ddcc80e2d4776e53d2f4dd31befb3131352835d1c225401772f086ef3fc45b7"
+    },
+    {
+      "path": "code/gpu_coarse_smoke.py",
+      "sha256": "740216367e75850600dc0513433b9393864e826417bf52896763a9d7a12490b0"
+    },
+    {
+      "path": "code/gpu_coarse_upstream_cuda_device.cpp",
+      "sha256": "9b9cfa2dd7604a6890607c6f2d585b14c7b5f15b1022081769015dfe2d7b6843"
+    },
+    {
+      "path": "code/gpu_coarse_upstream_sparsefactorization.cpp",
+      "sha256": "eef11fe0995dadd4a28de1d5d730511adef62b30af29414258afeba030f4e47c"
+    },
+    {
+      "path": "code/gpu_resident_csr.cpp",
+      "sha256": "8bfed18a703aeb21e86361b3567227b152026cc340d29001bbdb7597b7c8aa26"
+    },
+    {
+      "path": "code/gpu_resident_csr_build.py",
+      "sha256": "81a12c251bb473786afe7f83a4c753a3b96864418094c0fae5d28b3b8895cce0"
+    },
+    {
+      "path": "code/gpu_resident_csr_smoke.py",
+      "sha256": "7fc77eb4745a3e07b640fcf0d3863631b9f19af23dd0fbeb82fc4555a3003c8b"
+    },
+    {
+      "path": "code/gpu_search.py",
+      "sha256": "037da0a1da43c0a8cc388c1d7a804eafe318f5aaf71c507b3cdae94358817a8a"
+    },
+    {
+      "path": "code/gpu_smoke.py",
+      "sha256": "5182ab1f8153d3e024f1ebaea364108b99fd8756aa79c033bd075aab518adce5"
+    },
+    {
+      "path": "code/material_inverse.py",
+      "sha256": "002189ea097f114c714a46058b7c17766991515412a67c8a079f53fb2d30c6a1"
+    },
+    {
+      "path": "code/observed_search.py",
+      "sha256": "3f14170ce52708a0ba1eab092f286bbb7c7d3df0fbcdc1c06c482de781715a16"
+    },
+    {
+      "path": "code/outer_geometry.py",
+      "sha256": "de99eeab31252c12051b5218af6e949b1b643287d9d195bc7c631945b1a0e5ee"
+    },
+    {
+      "path": "code/persistent_worker.py",
+      "sha256": "66153f076df17602b0a2f536b3e52a6e041a0833031203ab8879b34f2a3fc975"
+    },
+    {
+      "path": "code/persistent_worker_smoke.py",
+      "sha256": "0cc13030b9a7030c79fb6f43cb0048da965352bac186d34bc8b5eb41b0647ead"
+    },
+    {
+      "path": "code/phase_markers.py",
+      "sha256": "11f619765d6bcdaf7dc9444622d5e4842dad0bb78e7b51bb57a39de2256f847b"
+    },
+    {
+      "path": "code/plot_final.py",
+      "sha256": "f7f1bd6edaa355b2d4fac325ae94478a68f574624b41f4fe64fff68c3be5fce2"
+    },
+    {
+      "path": "code/probe_environment.py",
+      "sha256": "eb6150bffbf83fd305860836029a9785aaaeab1c837822b95b4add280968644c"
+    },
+    {
+      "path": "code/profile_fixed_tangent.py",
+      "sha256": "3e4064556b1aa1d3085df2741519c2532d2e3e1808f15eb627f941676189b817"
+    },
+    {
+      "path": "code/residual_reuse_smoke.py",
+      "sha256": "47ba5223f9b2cce52635a705b67af6e189a9c4552caa82a08fe411a11d09516c"
+    },
+    {
+      "path": "code/roi_objective.py",
+      "sha256": "a123a3ac28ca5409c6ca0c1fedc25951520ff08f08615755d62a4ceb836f5755"
+    },
+    {
+      "path": "code/run_optimize.py",
+      "sha256": "d7c4d231c8162bbace12c726c53aeaaaaa68e8ee267c9bb6b17490b3db9e835b"
+    },
+    {
+      "path": "code/run_optimize_cpu.py",
+      "sha256": "405f882c402b58fc5194599cad47c8b67353544a10b2a1d61750b44a6e6bec94"
+    },
+    {
+      "path": "code/run_reuse_validation_sequence.py",
+      "sha256": "3ee0052ed92caf2a51fdc1865ea7d4da2f320731e3b4251f77c2420e612ea05b"
+    },
+    {
+      "path": "code/run_validation_sequence.py",
+      "sha256": "84c4815b9f6fdaf919beaed484e7cd207d683b415b5816cebea25316592c38fc"
+    },
+    {
+      "path": "code/setup_runtime.py",
+      "sha256": "f7fa46fa087f4bbc4330a5de7cd592bbb3ce43a24fa37559e1d1c13dc2cfbd02"
+    },
+    {
+      "path": "code/test_case_change.py",
+      "sha256": "110c454324ae4a1727d88e167ca82fd2258bcd8ca665c4dc91ce39454001b00b"
+    },
+    {
+      "path": "code/test_linesearch_fix.py",
+      "sha256": "6de313fe40e3c7137816d9828ab662836c470f46c7acf71194b940680247510d"
+    },
+    {
+      "path": "code/validate_deliverables.py",
+      "sha256": "5716d4b691fa712b5d07c59607e20d3c686cfe702e5dd7635a1722851635fe2b"
+    },
+    {
+      "path": "code/validate_geometry.py",
+      "sha256": "0e1815076da24903d224dccf80380dc2d8893b736c0a990646b1b3c028670073"
+    }
+  ],
+  "excluded_target_native_binaries_and_old_runtime_logs": [
+    "analyze_exact_trace.py",
+    "cache_bddc_build.json",
+    "cache_bddc_build.log",
+    "gpu_assembly_build.json",
+    "gpu_assembly_build.log",
+    "gpu_assembly_ext.so",
+    "gpu_coarse_build.json",
+    "gpu_coarse_build.log",
+    "gpu_resident_csr.so",
+    "gpu_resident_csr_build.json",
+    "gpu_resident_csr_build.log",
+    "libcache_bddc.so",
+    "libgpu_coarse.so",
+    "recovery_cold.py",
+    "recovery_cold_attempt1.py",
+    "recovery_pipeline.py",
+    "recovery_postprocessing_retry.py",
+    "recovery_preflight_driver.py",
+    "recovery_preflight_retry.py",
+    "recovery_sensitivity.py",
+    "replay_failed_mesh.py"
+  ],
+  "physical_geometry_and_magnetization_identical_within_cross_platform_roundoff": true,
+  "cross_platform_roundoff_differences": [
+    {
+      "path": "layout/solids/22/vertices_mm/1/0",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/solids/22/vertices_mm/1/1",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/solids/22/vertices_mm/2/0",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/solids/24/vertices_mm/1/0",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/solids/24/vertices_mm/1/1",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/solids/24/vertices_mm/2/0",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/solids/27/vertices_mm/0/0",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/solids/27/vertices_mm/0/1",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/solids/27/vertices_mm/3/0",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/solids/29/vertices_mm/0/0",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/solids/29/vertices_mm/0/1",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/solids/29/vertices_mm/3/0",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/solids/93/vertices_mm/1/0",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/solids/93/vertices_mm/3/0",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "layout/solids/98/vertices_mm/0/0",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/solids/98/vertices_mm/2/0",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "layout/gaps/227/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/270/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/321/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/337/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/345/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/346/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/347/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/390/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/400/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/401/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/402/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/429/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/491/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/522/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/524/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/556/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1352/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1354/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1561/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1617/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1619/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1676/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1791/distance_mm",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/gaps/1796/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/1851/distance_mm",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/gaps/1976/distance_mm",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/gaps/2039/distance_mm",
+      "absolute_difference": 8.881784197001252e-16
+    },
+    {
+      "path": "layout/gaps/2044/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2101/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2166/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2232/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2234/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2301/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2369/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/2796/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/2871/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/3026/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/3104/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/3266/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/3431/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4186/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4194/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4228/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/4256/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4258/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/4260/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4267/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4268/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4269/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4703/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/4717/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4718/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4719/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4731/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4733/distance_mm",
+      "absolute_difference": 1.7763568394002505e-15
+    },
+    {
+      "path": "layout/gaps/4735/distance_mm",
+      "absolute_difference": 3.552713678800501e-15
+    },
+    {
+      "path": "layout/gaps/4742/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4743/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4744/distance_mm",
+      "absolute_difference": 4.440892098500626e-16
+    },
+    {
+      "path": "layout/gaps/4961/distance_mm",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/gaps/4963/distance_mm",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/gaps/4966/distance_mm",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "layout/gaps/4968/distance_mm",
+      "absolute_difference": 2.220446049250313e-16
+    },
+    {
+      "path": "magnets/mag_inner_1_front_near/Br_xyz_T/0",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "magnets/mag_inner_1_back_near/Br_xyz_T/0",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "magnets/mag_inner_4_front_near/Br_xyz_T/0",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "magnets/mag_inner_4_back_near/Br_xyz_T/0",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "magnets/mag_inner_14_center/Br_xyz_T/2",
+      "absolute_difference": 1.1102230246251565e-16
+    },
+    {
+      "path": "magnets/mag_inner_15_center/Br_xyz_T/2",
+      "absolute_difference": 1.1102230246251565e-16
+    }
+  ],
+  "roundoff_comparison_note": "Only configuration equality check permits1e-12 absolute arithmetic roundoff; no numerical solver tolerance or physical constraint changed.",
+  "old_results_untouched": true,
+  "new_FEM_solves": 0,
+  "new_host_authentication": false,
+  "new_server_transfers": false,
+  "new_native_builds": 0
+}

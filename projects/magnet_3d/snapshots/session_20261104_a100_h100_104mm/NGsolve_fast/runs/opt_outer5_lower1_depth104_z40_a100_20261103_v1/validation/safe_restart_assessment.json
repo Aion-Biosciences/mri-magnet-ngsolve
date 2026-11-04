@@ -1,0 +1,48 @@
+{
+  "assessed_utc": "2026-11-03T04:52:04.988420+00:00",
+  "cached_BDDC_AddMatrix_identical_to_bundled_upstream": true,
+  "algebra_sha256": "079aa61041aba84791cb2da65544810cd8269ecf632e6e0e2e697aa9ca38d7ae",
+  "numerical_operations": [
+    "CalcInverse(d)",
+    "he = -d*c",
+    "a += b*he"
+  ],
+  "GPU_element_integration": "One computed triangular value is written identically to both mirrored entries; not separately evaluated upper/lower products.",
+  "BDDC_element_coloring": "Uses NGSolve IterateElements coloring; source already avoids concurrent contribution writes on shared DOFs.",
+  "facts": [
+    "Saved coarse CSR independently reproduces the original 1e-12 guard failure.",
+    "Worst DOF-pair support contains an air tetrahedron of normalized quality 0.00401565 and edge Jacobian condition 11487.5.",
+    "Local pre/post-elimination matrices were not captured in this failed run."
+  ],
+  "hypothesis": "Roundoff in local inversion/Schur complement of an ill-conditioned thin element is plausible, but not established causally by saved coarse CSR/support localization alone.",
+  "confirmed_implementation_defect": false,
+  "root_cause_resolved": false,
+  "safe_repair_validated": false,
+  "restart_performed": false,
+  "decision": "Do not resume optimization without a causally demonstrated repair and regression. Keep independently validated trial33 as provisional, not a converged optimum.",
+  "next_investigation": "In a separate diagnostic run capture pre/post local BDDC matrices for the implicated supports on the exact failed mesh, compare GPU/stock assembly and stable local solves, then regress any demonstrated fix. A remesh or solver-algebra change without this evidence is not treated as a repair.",
+  "guard_threshold": 1e-12,
+  "threshold_relaxed": false,
+  "unconditional_symmetrization": false,
+  "new_field_solves": 0,
+  "new_matrix_assemblies": 0,
+  "numerical_code_modified": false,
+  "sources": [
+    {
+      "path": "runs\\opt_outer5_lower1_depth104_z40_a100_20261103_v1\\code\\cache_bddc.cpp",
+      "sha256": "834da1b966d66ae1115cd15896b179651615a38c61e6898ea143aeaebd1d7766"
+    },
+    {
+      "path": "runs\\opt_outer5_lower1_depth104_z40_a100_20261103_v1\\code\\cache_bddc_upstream.cpp",
+      "sha256": "b58ff3f10df33e0ae17c22599f78b49e74785ae3a6f5d244718dcc8212a7cbbe"
+    },
+    {
+      "path": "runs\\opt_outer5_lower1_depth104_z40_a100_20261103_v1\\code\\gpu_assembly.py",
+      "sha256": "0f386a16d13b6fba9430953bcf465e51787451e8adaad681dc69e2ff0712ea49"
+    },
+    {
+      "path": "runs\\opt_outer5_lower1_depth104_z40_a100_20261103_v1\\code\\gpu_assembly_ext.cpp",
+      "sha256": "eb7f4664f2b15891aba12fed234d1226d3682232025cf8acde9da40e60a1d6c1"
+    }
+  ]
+}

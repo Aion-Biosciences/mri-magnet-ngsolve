@@ -1,0 +1,18 @@
+--- opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v1/code/observed_search.py
++++ opt_outer5_lower1_depth104_z38_xy15_h100_20261104_v3/code/observed_search.py
+@@ -53,12 +53,14 @@
+    self.telemetry_stop.wait(10)
+  def launch(self,folder,mode):
+   start=time.monotonic();event=dict(utc=utc(),folder=str(folder),mode=mode,iteration=self.iteration)
++  with (R/'logs/worker_events.jsonl').open('a') as f:f.write(json.dumps(dict(event,event='begin'))+chr(10));f.flush()
+   try:
+    result=super().launch(folder,mode);event['successful']=True;return result
+   except BaseException:
+    event['successful']=False;raise
+   finally:
+-   event['wall_s']=time.monotonic()-start;self.launch_events.append(event)
++   event['wall_s']=time.monotonic()-start;event['finished_utc']=utc();self.launch_events.append(event)
++   with (R/'logs/worker_events.jsonl').open('a') as f:f.write(json.dumps(dict(event,event='end'))+chr(10));f.flush()
+    with (R/'logs/worker_stages.jsonl').open('a') as f:f.write(json.dumps(event)+'\n');f.flush()
+  def callback(self,x):
+   previous=len(self.history)
