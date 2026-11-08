@@ -1,0 +1,12 @@
+ROI40 continuation of the validated98-magnet ROI36 model.
+Initial: source_run ROI36 eval_0033, exact27-angle vector in config/initial_angles.json.
+Physics change: ellipsoid centerz36->40mm only; full15x15x3mm.
+Oneworker, NGSolve4threads, BLAS1, FP64GPUassembly and solve; noCPUfallback; original tolerances/constraints.
+Dedicated environment recorded in source/remote_install_isolated.py and recovered environment/.
+Build: source/remote_build.py validates the allowlisted source archive SHA256 before extracting; isolated run-local extensions.
+Runtime: bash remote_python.sh code/pipeline27.py (fresh run only; existing run protected by exclusive lock and output records).
+Routine Taylor/kinematics/outer-boundary checks inherited explicitly in source/validation_inheritance.json; not newly passed tests.
+FreshinitialGPUfield+requiredadjoint+nativeCPU/GPUtangent; maximize30SLSQPiterations then independentzero-initialp5 andROIquadrature.
+New finalp5 read-only export uses selectedp4 andp5 saved fields; no plotting solves.
+Localplot27.py/report27.py only after verified recovery; allPDFpages visualQA before finalize27.py.
+No new optimization should be started to reproduce figures.

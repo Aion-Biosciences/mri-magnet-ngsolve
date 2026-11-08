@@ -1,0 +1,63 @@
+98-magnet / 27-angle / depth70 / ROI36 run
+
+Scope
+  Source model: previous 82-magnet independently validated eval_0036.
+  5 mm square magnets unchanged: length12 x5, gap2.5, total70 mm.
+  3 mm square magnets: length10 x6, gap2, centers y=+/-6,+/-18,+/-30 mm.
+  Small rows: top(+/-4,19.75), middle(+/-3.8,15.00), lower(+/-3.8,10.25) mm.
+  Outer magnets fixed16 degrees; yoke thickness11.5, true arc ends R30, no slits.
+  98 physical magnets;27 shared shape/magnetization angles, strengths1.
+  Full ellipsoid ROI15x15x3, center(0,0,36) mm, z0 central yoke upper surface.
+  Objective, materials, physical constraints and tolerances are in case3d.json.
+
+Initial values
+  config/initial_angles.json records all27 angles and their provenance.
+  5 mm groups retain the previous values. Small depth pairs map from the nearest
+  previous depth group. The new lower row copies the previous small middle row.
+  The initial field is evaluated again on the new geometry; it is not reused
+  from the old geometry.
+
+Execution and validation
+  tools/manage.py prepared this unique run (see prepared.json).
+  prepare27.py: exact CAD, single connected yoke, contacts and all-angle bounds.
+  check_kinematics27.py: every shared coordinate/Br column.
+  validate27.py: initial converged GPU field, CPU/GPU tangent, one mixed two-step
+  nonlinear Taylor test. No outer-angle sensitivity because outer geometry fixed.
+  certify27.py: exact physical configuration hash and numerical readiness.
+  optimize_outer6.py --optimize: generic optimizer name retained; actual model27
+  defines27 INNER angles and zero outer variables. Maximum30 major iterations.
+  validate_final.py cold / p5 / outer: independent fields and ROI integration.
+  export_final_fields.py: evaluate saved fields, center-axis and field sections.
+  pipeline27.py runs those numerical steps in order and refuses duplicate launch.
+  Legacy *24.py files in the local preparation are inactive; do not run them.
+
+Runtime
+  Dedicated H100 environment only, no system/driver modifications.
+  Python3.11.15, NGSolve6.2.2608, CUDA12 dependencies and cuDSS1.0.0.35.
+  source/remote_install_isolated.py and recovered environment/requirements-gpu-linux.txt
+  record exact package versions. Recovered server binaries and build records
+  are preserved under recovery/server_runtime/code and the complete archive;
+  the existing Deer adapters in code/ are not overwritten by server-linked ones.
+  NGSolve4 threads, BLAS1, one numerical worker; smoke geometry uses1 thread.
+  remote_python.sh establishes the run-specific libraries and FP64 GPU route.
+  A different server requires a newly verified host identity and appropriate
+  paths; no private keys or credentials are part of the run data.
+
+Recovery and reporting
+  source/watch_remote.py monitors the existing job only, then archives and copies
+  the completed run to Deer. It does not start another optimizer or stop the host.
+  recovery/manifest.json lists every transferred file and SHA256.
+  recovery/import_verified.json certifies hash verification when present.
+  Source archives retain the pre-runtime configuration; changed local files are
+  preserved in recovery/local_before_import before verified remote import.
+  plot27.py and report27.py operate on the recovered saved data, without FEM solves.
+  finalize27.py requires actual visual QA as well as all numerical checks.
+  completion.json exists only after verification, recovery and visual QA finish.
+
+Interpretation
+  Raw RMS includes the linear slope; detrended RMS removes its3D volume fit.
+  The center-axis local derivative d|B|/dz is not the ROI volume-fit gradient.
+  All-angle analytical clearance0.507359 mm is only about0.00736 mm above the
+  geometric0.5 mm lower limit. Manufacturing tolerances are not certified.
+  An iteration-limit result is a verified feasible candidate, not certified
+  optimizer convergence or global optimality. Preserve the recorded stop reason.

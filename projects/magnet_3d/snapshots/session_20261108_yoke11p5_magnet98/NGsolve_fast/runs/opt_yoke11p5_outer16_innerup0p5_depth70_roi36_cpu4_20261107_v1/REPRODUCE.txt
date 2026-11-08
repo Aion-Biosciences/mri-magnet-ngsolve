@@ -1,0 +1,48 @@
+Approved geometry change, ROI36, 82 magnets /24 inner shape-and-Br angles
+
+Source: opt_seg5_shear13_add3mid_depth70_roi36_cpu4_20261107_v1, selected eval_0032.
+Proposal: proposal_yoke11p5_outer16_innerup0p5_depth70_roi36_20261107_v1.
+Source hashes: source/approved_setup.json.
+
+Yoke central upper surface remains z0; bottom moves from -10 to -11.5 mm.
+Outer magnets rotate from13 to16 degrees around the fixed inner bottom edges
+(x,z)=(+/-20,0) mm. Shape, Br and exact R30 yoke supports change together.
+Outer angles remain fixed throughout this optimization.
+All80 inner magnets move +z0.5 mm, with no x/y displacement.
+Inner section rows still follow the previously approved13-degree center layout.
+All82 magnetic bodies and inner volume20160 mm3 are preserved.
+Inner lengths12 mm x5, gaps2.5 mm x4: totaldepth70 mm.
+Initial24 angles are the preceding selected eval_0032, not an all-left reset.
+ROI: volume ellipsoid15x15x3 mm, centered(0,0,36) mm.
+Objective: normalized detrended variance +lambda*norm(gradient)^2/(1 T/m)^2;
+lambda=4.562227340614752e-5. Mean>=28 mT, gap>=0.5 mm, vertical end
+steel height>=3 mm. Same material curves, bounds, FP64 and tolerances.
+
+Execution:
+1. Prepare a NEW run with tools/manage.py prepare --profile local.
+2. Copy this run's code, inputs_2d, source and config into the new run.
+   Reset numerical validation/readiness to pending; never copy result/caches
+   as completed evidence. Update provenance and run_id.
+3. Existing Ubuntu-24.04 environment is invoked by linux_python.sh.
+4. One-thread no-FEM preflight: code/prepare24.py.
+5. Coordinate-only all24-variable regression: code/check_shared_kinematics.py.
+6. Start Windows code/monitor_gpu.py. Existing RTX5090, one worker,
+   NGSolve4 threads, BLAS1. No package installation.
+7. code/pipeline24.py performs one initial field, one mixed2-step Taylor,
+   native CPU/GPU tangent comparison, max30 SLSQP major iterations,
+   independent cold/p5/outer boundary checks and saved-field export.
+   It exclusively owns pipeline.lock and stops telemetry on exit.
+8. Windows code/postprocess24.py produces figures, summaries, PDF and renders.
+9. Actually inspect every image and PDF page. Only then run
+   code/audit_artifacts24.py and code/finalize24.py.
+
+Main records: config/experiment.json, config/initial_angles.json,
+config/case3d.json, logs/optimization.jsonl, best_feasible.json,
+optimization_summary.json, pipeline_summary.json, validation/*.json,
+output/FINAL_SUMMARY.json, completion.json, delivery.json.
+Heartbeat and GPU activity do not certify numerical progress.
+Optimization convergence, iteration limit, and numerical failure are distinct.
+Iteration callbacks can precede line-search acceptance. Candidate field
+evaluations and the saved best feasible design are recorded separately.
+Old copied historical scripts are inactive; the workflow above is authoritative.
+No Git/cloud changes are included in this run.
