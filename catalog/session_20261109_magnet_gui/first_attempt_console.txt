@@ -1,0 +1,12 @@
+Initial archive validation attempt, 2026-11-09:
+python_tests 0 ......................................     [100%]
+38 passed, 30 subtests passed in 5.32s
+
+frontend_tests 0 Traceback (most recent call last):
+  File "C:\dev\ngsolve-magnet-design\catalog\session_20261109_magnet_gui\check_archive.py", line 68, in <module>
+    if __name__=='__main__':main()
+  File "C:\dev\ngsolve-magnet-design\catalog\session_20261109_magnet_gui\check_archive.py", line 37, in main
+    print(name,r.returncode,r.stdout[-1200:],flush=True)
+UnicodeEncodeError: 'cp932' codec can't encode character '\u2714' in position 0: illegal multibyte sequence
+
+This was a console encoding failure in the new archive-check harness after both test commands returned 0, not a GUI test failure. The harness now sets stdout to UTF-8. Source GUI files were not edited.

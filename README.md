@@ -1,4 +1,7 @@
 # NGSolve 磁極設計リポジトリ
+## 2026-11-09 Magnet Studio GUI
+
+[GUI・機能仕様・18ケースの閲覧用データと再現手順](projects/magnet_3d/snapshots/session_20261109_magnet_gui/README.md)。条件編集・3D表示・CAD干渉診断までの第1〜2段階を保存しました。FEM/最適化の起動は未接続で、既存の計算結果は変更していません。
 
 ## 2026-10-26〜27 JST の追加成果
 
