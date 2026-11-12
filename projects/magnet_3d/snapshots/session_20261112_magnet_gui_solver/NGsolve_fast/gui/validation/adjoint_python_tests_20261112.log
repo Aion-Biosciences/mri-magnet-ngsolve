@@ -1,0 +1,69 @@
+..................................................F..............................................................................FE...........................................................E.........F...............................
+======================================================================
+ERROR: test_all_saved_cases_have_verified_groups_and_keep_source_physics (test_outer_magnets.SavedOuterTests.test_all_saved_cases_have_verified_groups_and_keep_source_physics) (case='gui_20261112_145049_83ad1882')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\dev\NGsolve_fast\gui\tests\test_outer_magnets.py", line 214, in test_all_saved_cases_have_verified_groups_and_keep_source_physics
+    result = resize_outer_magnets(p, recipe)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\NGsolve_fast\gui\magnet_gui\outer_magnets.py", line 512, in resize_outer_magnets
+    fitted = fit_yoke(project, p, settings, pivot_mode="inner_bottom" if modern else "center",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\NGsolve_fast\gui\magnet_gui\yoke_fit.py", line 391, in fit_yoke
+    raise YokeFitError("円弧支持には中央板上面と磁石内側底辺の回転軸一致が必要です。")
+magnet_gui.yoke_fit.YokeFitError: 円弧支持には中央板上面と磁石内側底辺の回転軸一致が必要です。
+
+======================================================================
+ERROR: test_all_saved_families_can_change_to_circular_without_inner_or_material_changes (test_yoke_arc.ArcYokeTests.test_all_saved_families_can_change_to_circular_without_inner_or_material_changes) (case='gui_20261112_145933_65dbf9b2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\dev\NGsolve_fast\gui\tests\test_yoke_arc.py", line 133, in test_all_saved_families_can_change_to_circular_without_inner_or_material_changes
+    q=circular(p,25.)["project"]
+      ^^^^^^^^^^^^^^^
+  File "C:\dev\NGsolve_fast\gui\tests\test_yoke_arc.py", line 34, in circular
+    return resize_outer_magnets(p,recipe)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\NGsolve_fast\gui\magnet_gui\outer_magnets.py", line 512, in resize_outer_magnets
+    fitted = fit_yoke(project, p, settings, pivot_mode="inner_bottom" if modern else "center",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\NGsolve_fast\gui\magnet_gui\yoke_fit.py", line 420, in fit_yoke
+    raise YokeFitError("指定したヨーク厚みでは、現在角または最適化角度上限の必要残厚を満たせません。厚みまたは角度範囲を変更してください。")
+magnet_gui.yoke_fit.YokeFitError: 指定したヨーク厚みでは、現在角または最適化角度上限の必要残厚を満たせません。厚みまたは角度範囲を変更してください。
+
+======================================================================
+FAIL: test_catalog_metadata_tracks_saved_files_and_missing_data (test_field_data.SavedFieldEvidenceTests.test_catalog_metadata_tracks_saved_files_and_missing_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\dev\NGsolve_fast\gui\tests\test_field_data.py", line 166, in test_catalog_metadata_tracks_saved_files_and_missing_data
+    self.assertEqual(len(cases), 18)
+AssertionError: 20 != 18
+
+======================================================================
+FAIL: test_all_saved_cases_have_verified_groups_and_keep_source_physics (test_outer_magnets.SavedOuterTests.test_all_saved_cases_have_verified_groups_and_keep_source_physics) (case='gui_20261112_145933_65dbf9b2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\dev\NGsolve_fast\gui\tests\test_outer_magnets.py", line 215, in test_all_saved_cases_have_verified_groups_and_keep_source_physics
+    self.assertEqual(validate_project(result["project"]), [])
+AssertionError: Lists differ: ['外側磁石の内側底辺とヨークの回転軸が一致しません。'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'外側磁石の内側底辺とヨークの回転軸が一致しません。'
+
+- ['外側磁石の内側底辺とヨークの回転軸が一致しません。']
++ []
+
+======================================================================
+FAIL: test_all_saved_families_are_recognized_and_follow_without_physics_changes (test_yoke_fit.YokeFollowTests.test_all_saved_families_are_recognized_and_follow_without_physics_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\dev\NGsolve_fast\gui\tests\test_yoke_fit.py", line 74, in test_all_saved_families_are_recognized_and_follow_without_physics_changes
+    self.assertEqual(families, {"solid_prism","arc_support_union","slotted_prism_union"})
+AssertionError: Items in the first set but not the second:
+'fitted_prismatic'
+'fitted_circular'
+
+----------------------------------------------------------------------
+Ran 231 tests in 108.435s
+
+FAILED (failures=3, errors=2)

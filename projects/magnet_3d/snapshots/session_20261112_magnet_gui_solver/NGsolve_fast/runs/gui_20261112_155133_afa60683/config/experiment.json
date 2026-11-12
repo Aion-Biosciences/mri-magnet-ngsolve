@@ -1,0 +1,44 @@
+{
+  "order": 2,
+  "curve_order": 7,
+  "extent_mm": 120.0,
+  "scale": 8.0,
+  "numerical_accuracy": {
+    "Newton_relative": 1e-12,
+    "adjoint_CG_requested": 1e-12,
+    "adjoint_true_residual_limit": 1e-09,
+    "coarse_symmetry_relative_guard": 1e-12
+  },
+  "worker_threads": 1,
+  "BLAS_threads": 1,
+  "linear_backend": "gpu",
+  "setup_backend": "gpu-assembly",
+  "maximum_concurrent_workers": 1,
+  "memory_before_eval_gib": 16,
+  "memory_reserve_gib": 8,
+  "max_worker_RSS_gib": 24,
+  "evaluation_timeout_s": 1200,
+  "mode": "optimize",
+  "CPU_fallback_allowed": false,
+  "max_accepted_iterations": 1,
+  "max_field_evaluations": 200,
+  "gradient_method": "adjoint",
+  "objective": {
+    "gradient_weight": 4.562227340614752e-05,
+    "gradient_reference_T_m": 1.0,
+    "mean_floor_T": 1e-06,
+    "type": "normalized_residual_plus_gradient_penalty"
+  },
+  "constraints": {
+    "noncontact_gap_min_mm": 0.5,
+    "yoke_remaining_thickness_min_mm": 3.0,
+    "strength_bounds": [
+      1.0,
+      1.0
+    ],
+    "minimum_gap_mm": 0.5,
+    "minimum_yoke_mm": 3.0,
+    "mean_floor_T": 1e-06
+  },
+  "source": "project_input.json"
+}

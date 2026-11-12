@@ -1,0 +1,135 @@
+{
+  "worker_threads": 1,
+  "BLAS_threads": 1,
+  "maximum_concurrent_workers": 1,
+  "order": 4,
+  "curve_order": 7,
+  "extent_mm": 480.0,
+  "scale": 1.3,
+  "linear_backend": "gpu",
+  "setup_backend": "gpu-assembly",
+  "CPU_fallback_allowed": false,
+  "validation_CPU_reference_is_explicit": true,
+  "numerical_accuracy": {
+    "Newton_relative": 1e-12,
+    "adjoint_CG_requested": 1e-12,
+    "adjoint_true_residual_limit": 1e-09,
+    "coarse_symmetry_relative_guard": 1e-12
+  },
+  "memory_before_eval_gib": 16,
+  "max_worker_RSS_gib": 24,
+  "memory_reserve_gib": 8,
+  "optimizer": "SLSQP",
+  "objective_scaling": "J divided by verified initial J (constant scaling, physical objective unchanged)",
+  "mean_constraint_scaling": "mean_T / 0.028 - 1 >= 0",
+  "SLSQP_ftol": 1e-09,
+  "max_field_evaluations": 200,
+  "target_environment": {
+    "GPU": "NVIDIA GeForce RTX 5090",
+    "host": "Deer",
+    "runtime": "existing Ubuntu-24.04 WSL Python3.11"
+  },
+  "max_accepted_iterations": 30,
+  "model": "rect5seg3_arc_depth70_ROI40",
+  "status": "field_validation_passed",
+  "solve_authorized": true,
+  "optimization_authorized": true,
+  "configuration_confirmation_pending": false,
+  "numerical_validation_pending": false,
+  "shape_gradient_validation_pending": false,
+  "bounds": [
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      0.0,
+      0.22689280275926285
+    ]
+  ],
+  "variable_count": 13,
+  "initial_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "inner_angle_group_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "outer_angle_group_indices": [
+    12
+  ],
+  "angle_bounds_note": "Inner +/-180deg full-circle shape+Br rotations; outer0..13deg,3mm remaining steel limit at13.493deg",
+  "shape_gradient_method": "13 total ALE shape+Br columns, shared variable contributions summed before adjoint contraction",
+  "human_authorization": "All inner left; three depth segments with1mm gaps; user confirmed inner N40 outer N35H,13 variables,and inherited objective/constraints",
+  "validation_plan": "Exact geometry/Br derivatives; native CPU/GPU tangent; one mixed nonlinear Taylor direction; independent remesh outer-direction check",
+  "run_id": "opt_rect5seg3_arc_depth70_roi40_deer_20261106_v1",
+  "source_solver_run": "opt_cylinder16_d15_shift2_outer6_slit_yoke14_roi38_right_20261105_v1",
+  "initial_J": 0.0025008755596132247,
+  "initial_mean_mT": 164.725229379358
+}

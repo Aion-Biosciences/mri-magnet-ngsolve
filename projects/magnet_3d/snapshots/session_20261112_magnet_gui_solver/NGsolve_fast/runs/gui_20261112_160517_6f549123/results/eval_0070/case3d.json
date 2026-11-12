@@ -1,0 +1,277 @@
+{
+  "formulation": "3D_H1_scalar_potential_full_domain",
+  "mur": 1.05,
+  "layout": {
+    "solids": [
+      {
+        "kind": "prism",
+        "name": "steel",
+        "vertices_mm": [
+          [
+            -10.0,
+            -3.0
+          ],
+          [
+            10.0,
+            -3.0
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            -10.0,
+            0.0
+          ]
+        ],
+        "y_interval_mm": [
+          -4.0,
+          4.0
+        ]
+      },
+      {
+        "kind": "cylinder",
+        "name": "inner_smoke_L",
+        "center_xz_mm": [
+          -4.0,
+          4.0
+        ],
+        "radius_mm": 2.0,
+        "y_interval_mm": [
+          -2.0,
+          2.0
+        ]
+      },
+      {
+        "kind": "cylinder",
+        "name": "inner_smoke_R",
+        "center_xz_mm": [
+          4.0,
+          4.0
+        ],
+        "radius_mm": 2.0,
+        "y_interval_mm": [
+          -2.0,
+          2.0
+        ]
+      },
+      {
+        "kind": "cylinder",
+        "name": "inner_second_L",
+        "center_xz_mm": [
+          -7.0,
+          8.0
+        ],
+        "radius_mm": 2.0,
+        "y_interval_mm": [
+          -2.0,
+          2.0
+        ]
+      },
+      {
+        "kind": "cylinder",
+        "name": "inner_second_R",
+        "center_xz_mm": [
+          7.0,
+          8.0
+        ],
+        "radius_mm": 2.0,
+        "y_interval_mm": [
+          -2.0,
+          2.0
+        ]
+      }
+    ]
+  },
+  "magnets": {
+    "inner_smoke_L": {
+      "Br_xyz_T": [
+        -1.199993317302682,
+        0.0,
+        0.0040048007322223455
+      ],
+      "mur": 1.05,
+      "material": "N40",
+      "fixed": false,
+      "mode": "magnetization"
+    },
+    "inner_smoke_R": {
+      "Br_xyz_T": [
+        -1.199993317302682,
+        0.0,
+        -0.0040048007322223455
+      ],
+      "mur": 1.05,
+      "material": "N40",
+      "fixed": false,
+      "mode": "magnetization"
+    },
+    "inner_second_L": {
+      "Br_xyz_T": [
+        -1.1999933173050759,
+        0.0,
+        -0.004004800014929506
+      ],
+      "mur": 1.05,
+      "material": "N40",
+      "fixed": false,
+      "mode": "magnetization"
+    },
+    "inner_second_R": {
+      "Br_xyz_T": [
+        -1.1999933173050759,
+        0.0,
+        0.004004800014929506
+      ],
+      "mur": 1.05,
+      "material": "N40",
+      "fixed": false,
+      "mode": "magnetization"
+    }
+  },
+  "depth_mm": 8.0,
+  "physical_magnet_count": 4,
+  "active_magnet_count": 4,
+  "ROI": {
+    "shape": "ellipsoid",
+    "full_dimensions_xyz_mm": [
+      4.0,
+      4.0,
+      2.0
+    ],
+    "center_xyz_mm": [
+      0.0,
+      0.0,
+      20.0
+    ],
+    "center_mm": [
+      0.0,
+      20.0
+    ],
+    "volume_quadrature": [
+      3,
+      3,
+      8
+    ]
+  },
+  "objective": {
+    "gradient_weight": 4.562227340614752e-05,
+    "gradient_reference_T_m": 1.0,
+    "mean_floor_T": 1e-06,
+    "type": "normalized_residual_plus_gradient_penalty"
+  },
+  "constraints": {
+    "noncontact_gap_min_mm": 0.5,
+    "yoke_remaining_thickness_min_mm": 3.0,
+    "strength_bounds": [
+      1.0,
+      1.0
+    ],
+    "minimum_gap_mm": 0.5,
+    "minimum_yoke_mm": 3.0,
+    "mean_floor_T": 1e-06
+  },
+  "gui_project_hash": "ac1212ca92d2907c870e997cc53f7a6110ab1b821b52bf6ab0863c2c5cc8424d",
+  "gui_material_names": {
+    "steel": "steel",
+    "inner_smoke_L": "inner_smoke_L",
+    "inner_smoke_R": "inner_smoke_R",
+    "inner_second_L": "inner_second_L",
+    "inner_second_R": "inner_second_R"
+  },
+  "gui_materials": [
+    {
+      "id": "steel_ma2015",
+      "name": "steel_ma2015",
+      "kind": "yoke",
+      "mu_r": null,
+      "source": {
+        "N40_Br_T": 1.279843943536132,
+        "N35H_Br_T": 1.21,
+        "magnet_mu_r": 1.05,
+        "N35H_source": "https://www.arnoldmagnetics.com/products/neodymium-iron-boron-magnets/",
+        "N35H_value_kind": "manufacturer nominal typical Br; not batch-measured",
+        "irreversible_demagnetization_model": false,
+        "steel": "unchanged nonlinear ma2015/vacuum_c1"
+      }
+    },
+    {
+      "id": "N40",
+      "name": "N40",
+      "kind": "magnet",
+      "mu_r": 1.05,
+      "source": {
+        "material": "N40",
+        "source": "saved case"
+      }
+    },
+    {
+      "id": "N35H",
+      "name": "N35H",
+      "kind": "magnet",
+      "mu_r": 1.05,
+      "source": {
+        "material": "N35H",
+        "source": "saved case"
+      }
+    }
+  ],
+  "gui_design_variables": [
+    {
+      "id": "smoke_angle",
+      "name": "smoke shared inner angle",
+      "value_deg": -0.19121550474376156,
+      "min_deg": -10.0,
+      "max_deg": 10.0,
+      "body_ids": [
+        "inner_smoke_L",
+        "inner_smoke_R"
+      ],
+      "fixed": false,
+      "optimization_enabled": true,
+      "kind": "angle"
+    },
+    {
+      "id": "second_angle",
+      "name": "second shared angle",
+      "value_deg": 0.1912154704953605,
+      "min_deg": -10.0,
+      "max_deg": 10.0,
+      "body_ids": [
+        "inner_second_L",
+        "inner_second_R"
+      ],
+      "fixed": false,
+      "optimization_enabled": true,
+      "kind": "angle"
+    }
+  ],
+  "design_variables": [
+    -0.0033373401386414753,
+    0.0033373395408941133
+  ],
+  "variable_names": [
+    "smoke_angle",
+    "second_angle"
+  ],
+  "variable_units": [
+    "rad",
+    "rad"
+  ],
+  "gui_numerics": {
+    "order": 2,
+    "curve_order": 7,
+    "extent_mm": 120.0,
+    "scale": 4.0,
+    "numerical_accuracy": {
+      "Newton_relative": 1e-12,
+      "adjoint_CG_requested": 1e-12,
+      "adjoint_true_residual_limit": 1e-09,
+      "coarse_symmetry_relative_guard": 1e-12
+    },
+    "worker_threads": 1,
+    "BLAS_threads": 1,
+    "linear_backend": "gpu",
+    "setup_backend": "gpu-assembly"
+  }
+}

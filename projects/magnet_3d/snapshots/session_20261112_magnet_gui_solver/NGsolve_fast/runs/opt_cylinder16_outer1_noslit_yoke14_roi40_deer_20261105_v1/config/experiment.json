@@ -1,0 +1,108 @@
+{
+  "model": "cylinder16_outer1_noslit_yoke14",
+  "status": "field_validation_passed",
+  "optimization_authorized": true,
+  "max_accepted_iterations": 30,
+  "worker_threads": 1,
+  "BLAS_threads": 1,
+  "maximum_concurrent_workers": 1,
+  "order": 4,
+  "curve_order": 7,
+  "extent_mm": 480.0,
+  "scale": 1.3,
+  "linear_backend": "gpu",
+  "setup_backend": "gpu-assembly",
+  "CPU_fallback_allowed": false,
+  "validation_CPU_reference_is_explicit": true,
+  "source_initial": "config/case3d.json",
+  "numerical_accuracy": {
+    "Newton_relative": 1e-12,
+    "adjoint_CG_requested": 1e-12,
+    "adjoint_true_residual_limit": 1e-09,
+    "coarse_symmetry_relative_guard": 1e-12
+  },
+  "memory_before_eval_gib": 16,
+  "max_worker_RSS_gib": 24,
+  "memory_reserve_gib": 8,
+  "optimizer": "SLSQP",
+  "initial_variables": [
+    3.141592653589793,
+    3.141592653589793,
+    3.141592653589793,
+    3.141592653589793,
+    3.141592653589793,
+    0.2617993877991494
+  ],
+  "bounds": [
+    [
+      0.0,
+      6.283185307179586
+    ],
+    [
+      0.0,
+      6.283185307179586
+    ],
+    [
+      0.0,
+      6.283185307179586
+    ],
+    [
+      0.0,
+      6.283185307179586
+    ],
+    [
+      0.0,
+      6.283185307179586
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ]
+  ],
+  "angle_bounds_note": "Six independent outer angles: computational 12..28deg, physical 10..atan(11/WIDTH); initial15deg",
+  "objective_scaling": "J divided by verified initial J (constant scaling, physical objective unchanged)",
+  "mean_constraint_scaling": "mean_T / 0.028 - 1 >= 0",
+  "SLSQP_ftol": 1e-09,
+  "max_field_evaluations": 200,
+  "initial_validation_source": null,
+  "solve_authorized": true,
+  "outer_pivot_abs_x_mm": 20.30384493975584,
+  "outer_bounds_reason": "Interior12..28deg, common fixed pivot; full20mm support ends exactly at magnet bottom edge; outer side tapers to continuous3mm base; no ledge",
+  "configuration_confirmation_pending": [],
+  "initial_J": 0.0007090777367000039,
+  "initial_mean_mT": 93.21364188705226,
+  "target_environment": {
+    "GPU": "NVIDIA GeForce RTX 5090",
+    "host": "Deer",
+    "runtime": "existing Ubuntu-24.04 WSL Python3.11"
+  },
+  "numerical_validation_pending": false,
+  "shape_gradient_method": "Single combined ALE velocity and Br column for all six outer magnets",
+  "inner_gradient_method": "exact fixed-geometry Br adjoint for five inner angle groups",
+  "variable_count": 6,
+  "inner_angle_group_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fixed_inner_strengths_by_original_group": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "change_history": [
+    "Strength variables removed",
+    "Central small-cylinder Disable request withdrawn; both central magnets retained at full strength"
+  ],
+  "geometry_confirmed_utc": "2026-11-05T05:03:25.213997+00:00",
+  "shape_gradient_validation_pending": false,
+  "human_authorization": "2026-11-05 user requested all outer magnets moving together, no slits, avoid microscopic yoke-edge steps, and limit repeated sensitivity verification",
+  "outer_angle_group_indices": [
+    5
+  ],
+  "validation_plan": "One actual initial GPU field, native CPU tangent consistency, one shared-angle residual difference and one two-step nonlinear Taylor direction; prior unchanged solver verification retained"
+}

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/mnt/c/dev/NGsolve_fast/runs/gui_20261112_142320_dbc6fdd5/gui/magnet_gui/solver_worker.py", line 162, in main
+    first = evaluate(q0)
+            ^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/gui_20261112_142320_dbc6fdd5/gui/magnet_gui/solver_worker.py", line 131, in evaluate
+    phi, result = solver.solve(mesh, fes, cfg, backend=settings['backend'], events=Events(folder), save=False,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/gui_20261112_142320_dbc6fdd5/code/accelerated_solver.py", line 121, in solve
+    setup=TangentSetup(mesh,fes,cfg,inv,kind=setup_backend,markers=markers)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/gui_20261112_142320_dbc6fdd5/code/setup_runtime.py", line 32, in __init__
+    self.gpu=GpuElementAssembler(fes,cfg,inverse,resident_matrix=self.resident_matrix)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/dev/NGsolve_fast/runs/gui_20261112_142320_dbc6fdd5/code/gpu_assembly.py", line 103, in __init__
+    self.buffers[name]=self.upload(self.data[name])
+                                   ~~~~~~~~~^^^^^^
+KeyError: 'geometry_offsets'

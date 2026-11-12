@@ -1,0 +1,246 @@
+"""Isolated managed-run worker, launched only by an explicit GUI action."""
+from __future__ import annotations
+
+import os
+for _key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+    os.environ[_key] = '1'
+import copy
+import datetime as dt
+import json
+import math
+from pathlib import Path
+import shutil
+import sys
+import threading
+import time
+import traceback
+
+
+class Cancelled(Exception):
+    pass
+
+
+class BudgetReached(Exception):
+    pass
+
+
+def main(run):
+    run = Path(run).resolve()
+    sys.path[:0] = [str(run/'code'), str(run/'gui')]
+    from magnet_gui.jobs import read, write, utc
+    from magnet_gui.solver_adapter import export_case, candidate_project, build_mesh, roi_points, analyze_roi
+    from magnet_gui.geometry import check_geometry
+    from magnet_gui.solver_output import export_result
+    from phase_markers import NoMarkers
+    import numpy as np
+    import ngsolve as ng
+    import accelerated_solver as solver
+    import psutil
+    ng.SetNumThreads(1)
+    project = read(run/'project_input.json')
+    settings = read(run/'config/gui_solver.json')
+    exported = export_case(project)
+    solver.roi_points = roi_points
+    solver.analyze = analyze_roi
+    status = dict(status='validating', stage='validating', updated_at=utc(), progress={}, result_id=None)
+    shutdown = threading.Event()
+    progress = dict(iteration=0, evaluations=0, max_iterations=settings['max_iterations'])
+
+    def check_stop():
+        if (run/'STOP').exists():
+            raise Cancelled('停止要求により終了しました。未収束場は結果に登録しません。')
+
+    def emit(stage, **values):
+        check_stop()
+        if 'relative_residual' in values:
+            progress['nonlinear_residual'] = values['relative_residual']
+            progress['newton_iteration'] = values.get('iteration')
+        state = 'meshing' if stage in ('meshing', 'mesh_generation') else 'solving' if stage.startswith(('Newton', 'CG')) else stage
+        if state not in ('validating', 'meshing', 'solving', 'optimizing', 'exporting'):
+            state = status.get('status', 'solving')
+        status.update(status=state, stage=stage, updated_at=utc(), progress=copy.deepcopy(progress), message=values.get('message', ''))
+        write(run/'worker_status.json', status)
+        with (run/'logs/numerical_progress.jsonl').open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(dict(utc=utc(), stage=stage, **values), allow_nan=False)+'\n')
+
+    def heartbeat():
+        process = psutil.Process()
+        while not shutdown.wait(3):
+            write(run/'heartbeat.json', {'utc': utc(), 'pid': os.getpid(), 'RSS_bytes': process.memory_info().rss,
+                                        'note': 'Heartbeat only, not numerical progress.'})
+
+    monitor = threading.Thread(target=heartbeat, daemon=True)
+    monitor.start()
+    cache = {}
+    selected = None
+    evaluations = 0
+    selected_dir = run/'results/selected'
+    selected_dir.mkdir(exist_ok=True)
+    floor = project['constraints']['mean_floor_T']*1000
+
+    class Events:
+        markers = NoMarkers()
+        def __init__(self, folder):
+            self.folder = folder
+        def emit(self, stage, **values):
+            emit(stage, **values)
+
+    def evaluate(q):
+        nonlocal evaluations, selected
+        check_stop()
+        q = np.asarray(q, dtype=float)
+        key = q.tobytes()
+        if key in cache:
+            return cache[key]
+        if evaluations >= settings['max_evaluations']:
+            raise BudgetReached()
+        evaluations += 1
+        progress['evaluations'] = evaluations
+        progress.pop('nonlinear_residual', None)
+        progress['converged'] = False
+        folder = run/'results'/f'eval_{evaluations:04d}'
+        folder.mkdir()
+        emit('validating', message='現在の候補の干渉・支持条件を確認しています。')
+        try:
+            p = candidate_project(project, q.tolist())
+            cfg = export_case(p)['cfg']
+            geometry = check_geometry(p, trusted_source=read(run/'project_source.json'))
+            write(folder/'geometry_checks.json', geometry)
+            if geometry['status'] != 'passed':
+                raise ValueError('候補の幾何条件が未適合です。')
+        except ValueError as exc:
+            if evaluations == 1:
+                raise
+            item = {'valid': False, 'J': 1e6+float(np.linalg.norm(q)), 'mean_mT': 0., 'error': str(exc)}
+            write(folder/'rejected.json', item)
+            cache[key] = item
+            return item
+        write(folder/'case3d.json', cfg)
+        # Existing local memory policy: one worker and a genuine available-memory guard.
+        if psutil.virtual_memory().available < 4*2**30:
+            raise RuntimeError('空きRAMが4 GiB未満のため計算を停止しました。')
+        emit('meshing', message='入力形状から3Dメッシュを生成しています。')
+        mesh, mesh_info = build_mesh(p, cfg, emit=emit)
+        check_stop()
+        write(folder/'mesh_info.json', mesh_info)
+        fes = ng.H1(mesh, order=exported['numerics']['order'], dirichlet='outer')
+        if fes.ndof > 12_000_000:
+            raise RuntimeError('自由度がローカル実行の上限12,000,000を超えています。')
+        emit('solving', DOF=fes.ndof, message='非線形磁場を計算しています。')
+        with ng.TaskManager():
+            phi, result = solver.solve(mesh, fes, cfg, backend=settings['backend'], events=Events(folder), save=False,
+                                       setup_backend='gpu-assembly' if settings['backend'] == 'gpu' else 'stock')
+        if result.get('complete') is not True or not math.isfinite(result['nonlinear_relative_residual']) or result['nonlinear_relative_residual'] >= 1e-12:
+            raise RuntimeError('Newton収束条件を満たしていない場は採用できません。')
+        metrics = result['metrics']
+        metrics['mean_floor_T'] = floor/1000
+        write(folder/'result.json', result)
+        item = dict(valid=True, J=float(metrics['J']), mean_mT=float(metrics['mean_mT']), label=folder.name,
+                    q=q.tolist(), nonlinear_relative_residual=result['nonlinear_relative_residual'])
+        cache[key] = item
+        feasible = item['mean_mT'] >= floor
+        # Keep a single selected native 3D state, rather than every trial's large mesh.
+        if selected is None or (feasible and not selected['feasible']) or (feasible == selected['feasible'] and item['J'] < selected['J']):
+            selected = {**item, 'feasible': feasible, 'project': p, 'cfg': cfg, 'result': result}
+            mesh.ngmesh.Save(str(selected_dir/'mesh.vol'))
+            phi.Save(str(selected_dir/'potential.sol'))
+            write(selected_dir/'project.json', p)
+            write(selected_dir/'case3d.json', cfg)
+            write(selected_dir/'result.json', result)
+        progress.update(objective=item['J'], mean_mT=item['mean_mT'], nonlinear_residual=result['nonlinear_relative_residual'], converged=True)
+        emit('optimizing' if settings['mode'] == 'optimize' else 'exporting', message='この候補の磁場が収束しました。')
+        del phi, fes, mesh
+        import gc
+        gc.collect()
+        return item
+
+    try:
+        emit('validating')
+        if settings['mode'] == 'optimize' and not exported['diagnostics']['optimization_supported']:
+            raise ValueError('旧方式の外側角度を先に外側磁石エディタで適用してください。')
+        q0 = np.asarray(exported['initial_rad'], dtype=float)
+        first = evaluate(q0)
+        optimization = dict(success=False, stop_reason='single_analysis', iterations=0, gradient_method='finite_difference_gpu_forward')
+        if settings['mode'] == 'optimize':
+            from scipy.optimize import minimize
+            scale = max(first['J'], 1e-30)
+            bounds = np.asarray(exported['bounds_rad'], dtype=float)
+            def values(q):
+                item = evaluate(q)
+                return np.array([item['J']/scale if item['valid'] else item['J'],
+                                 item['mean_mT']/floor-1 if floor > 0 else item['mean_mT'],
+                                 1. if item['valid'] else -1.])
+            jac_cache = {}
+            def jacobian(q):
+                key = np.asarray(q).tobytes()
+                if key in jac_cache:
+                    return jac_cache[key]
+                base = values(q)
+                columns = []
+                for i in range(len(q)):
+                    step = min(settings['fd_step_rad'], (bounds[i, 1]-bounds[i, 0])/4)
+                    trials = []
+                    for sign in (1, -1):
+                        d = sign*step
+                        if not bounds[i, 0] <= q[i]+d <= bounds[i, 1]:
+                            continue
+                        trial = np.asarray(q).copy(); trial[i] += d
+                        value = values(trial)
+                        if value[2] > 0:
+                            trials.append((d, value))
+                    if not trials:
+                        raise RuntimeError('角度近傍の幾何条件を満たせず、差分勾配を計算できません。')
+                    if len(trials) == 2:
+                        derivative = (trials[0][1]-trials[1][1])/(trials[0][0]-trials[1][0])
+                    else:
+                        derivative = (trials[0][1]-base)/trials[0][0]
+                    columns.append(derivative)
+                matrix = np.array(columns).T
+                jac_cache[key] = matrix
+                return matrix
+            def callback(q):
+                progress['iteration'] += 1
+                emit('optimizing', message='SLSQPの反復が終了しました。')
+            try:
+                optimized = minimize(lambda q: values(q)[0], q0, method='SLSQP', bounds=bounds,
+                                     jac=lambda q: jacobian(q)[0], callback=callback,
+                                     constraints=[{'type': 'ineq', 'fun': lambda q: values(q)[1:], 'jac': lambda q: jacobian(q)[1:]}],
+                                     options={'maxiter': settings['max_iterations'], 'ftol': settings['ftol']})
+                final = evaluate(optimized.x)
+                optimization = dict(success=bool(optimized.success and final['valid'] and final['mean_mT'] >= floor),
+                                    stop_reason='converged' if optimized.success else 'iteration_limit' if optimized.status == 9 else 'not_converged',
+                                    message=str(optimized.message), iterations=int(optimized.nit), gradient_method='finite_difference_gpu_forward',
+                                    final_solver_point=optimized.x.tolist(), selected_point=selected['q'])
+            except BudgetReached:
+                optimization.update(stop_reason='evaluation_limit', iterations=progress['iteration'])
+        check_stop()
+        emit('exporting', message='3D解・磁場断面・Z方向グラフを保存しています。')
+        mesh = ng.Mesh(str(selected_dir/'mesh.vol'))
+        fes = ng.H1(mesh, order=exported['numerics']['order'], dirichlet='outer')
+        phi = ng.GridFunction(fes); phi.Load(str(selected_dir/'potential.sol'))
+        result = selected['result']
+        result['optimization'] = optimization
+        result['mean_constraint_passed'] = selected['feasible']
+        manifest = export_result(run, selected['project'], mesh, phi, selected['cfg'], result)
+        write(run/'output/project.json', selected['project'])
+        write(run/'output/gui_result.json', {'result': result, 'manifest': manifest, 'input_hash': exported['project_hash'],
+                                          'evaluations': evaluations, 'mode': settings['mode'], 'backend': settings['backend']})
+        check_stop()
+        status.update(status='completed', stage='completed', message='収束した磁場を保存しました。', finished_at=utc(), updated_at=utc(),
+                      progress=progress, result_id=run.name, error=None)
+        write(run/'worker_status.json', status)
+    except BaseException as exc:
+        cancelled = isinstance(exc, Cancelled)
+        status.update(status='cancelled' if cancelled else 'failed', stage='cancelled' if cancelled else 'failed',
+                      error=str(exc), message=str(exc), result_id=None, finished_at=utc(), updated_at=utc(), progress=progress)
+        write(run/'worker_status.json', status)
+        if not cancelled:
+            traceback.print_exc()
+        return 0 if cancelled else 1
+    finally:
+        shutdown.set(); monitor.join(timeout=5)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1]))

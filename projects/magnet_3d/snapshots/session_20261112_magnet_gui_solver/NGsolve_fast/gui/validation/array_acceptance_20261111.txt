@@ -1,0 +1,64 @@
+Magnet Studio 0.2.0 — symmetric inner-array acceptance
+Date: 2026-11-11 JST
+Workspace: C:\dev\NGsolve_fast
+
+Scope
+  Integrated the inner-array recipe into the local GUI.
+  Replaced legacy individual-body move/copy/split/delete and geometry-edit controls.
+  Preserved outer magnets and yoke as fixed obstacles, ROI/objective editing and saved-result viewing.
+  No FEM solve, mesh generation, optimization, installation, Git operation or reference writer.
+
+Automated checks
+  Python: 76 passed, 68 subtests passed (15.86 s).
+    python -B -m pytest tests -q -p no:cacheprovider
+    Local profile: one worker, one NGSolve thread, OMP/BLAS threads 1.
+  JavaScript: 21 passed, no failures/skips; syntax checks passed.
+    node --test tests/*.test.js
+  Migration audit: 18/18 registered cases passed migration, CAD and schema checks.
+    python -B validate_arrays.py
+    All checked source SHA256/mtime unchanged; all physics settings preserved.
+    Maximum represented-shape difference: 5.02e-15 mm.
+    Maximum Br-vector difference: 1.29e-15 T.
+    Detailed evidence: array_migration_audit.json.
+
+Interactive checks (Chrome, local service)
+  Initial 98-magnet case: 9 right-side sites -> 96 inner + 2 fixed outer magnets,
+    27 independent shared angles; 99 bodies including steel.
+  Preview did not replace the accepted project. Applying a valid candidate did.
+  XZ extra gap 1 mm made the existing layout fail its required 1.5 mm gap;
+    Apply was disabled, and the accepted revision remained unchanged.
+  Save with an unapplied draft offered explicit apply/discard/cancel handling.
+  Disabling r0_x0 removed all 10 mirrored/depth copies (98 -> 88 magnets).
+    Undo/Redo restored 98 -> 88 -> 98 correctly.
+  Changing 5 depth divisions to 6 required angle-assignment review even though
+    both have three shared slots. The UI showed old/new |Y| coordinates and
+    rejected preview until review. Discard restored the accepted recipe.
+  Full-rotation mode passed and was retained through save/reopen.
+    Current-shape minimum gap: 0.76303 mm.
+    Conservative full-rotation lower bound: 0.507359 mm (required: 0.5 mm).
+  Project name entered without blur was saved via Ctrl+S and reopened correctly.
+  Saved project: projects/project_20261111T142036_a7673ba0d5.json
+    Display name: 98磁石・対称配列入力サンプル
+    Revision 2; full_rotation; 99 bodies; 27 shared variables.
+  Z-axis saved-result graph rendered 1,961 p5 samples with source-result warning.
+  No browser console errors/warnings were observed during the checked workflows.
+  Numeric inputs use a compact display; unedited source precision is preserved.
+
+Design boundaries
+  The accepted recipe is authoritative; body/variable disagreement is rejected.
+  Additional sites in fixed world coordinates require manual pitch. Explicit local
+    coordinates are available for sites that should follow lattice transforms.
+  Automatic pitch scales a specified px/pz ratio; it is not global area optimization
+    and does not automatically route around the fixed yoke/outer magnets.
+  Full-rotation certification is conservative geometry certification, not a FEM,
+    motion-path or manufacturing-tolerance certification.
+  Displayed magnetic-field results belong to the original saved solve.
+
+Launch
+  C:\dev\NGsolve_fast\Start_Magnet_GUI.cmd
+  http://127.0.0.1:8768/ (loopback only; solver_enabled=false)
+  Version 0.2.0; the temporary QA service on 8769 was stopped.
+
+Screen evidence
+  array_editor_20261111.jpg — final recipe editor
+  array_geometry_20261111.jpg — final accepted 3D geometry

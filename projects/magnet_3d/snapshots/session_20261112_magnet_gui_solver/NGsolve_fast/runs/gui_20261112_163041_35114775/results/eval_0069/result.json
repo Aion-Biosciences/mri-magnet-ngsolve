@@ -1,0 +1,664 @@
+{
+  "complete": true,
+  "backend": "gpu",
+  "device": {
+    "backend": "cuda",
+    "device": "NVIDIA GeForce RTX 5090",
+    "precision": "float64",
+    "matrix": "Resident FP64 CSR (native NGSolve SpMV, live GPU-assembled values), h = 1168021, w = 1168021\n",
+    "preconditioner": "ProductMatrix, h = 1168021, w = 1168021\n  SumMatrix, h = 1168021, w = 1168021\n    Identity, h = 1168021, w = 1168021\n    DeviceSparseMatrix<double> (nze=16191891), h = 1168021, w = 1168021\n  SumMatrix, h = 1168021, w = 1168021\n    ProductMatrix, h = 1168021, w = 1168021\n      cuDSS FP64 GPU coarse inverse, h = 1168021, w = 1168021\n      SumMatrix, h = 1168021, w = 1168021\n        Identity, h = 1168021, w = 1168021\n        DeviceSparseMatrix<double> (nze=16191891), h = 1168021, w = 1168021\n    DeviceSparseMatrix<double> (nze=50901986), h = 1168021, w = 1168021\n"
+  },
+  "DOF": 1168021,
+  "order": 4,
+  "nonlinear_relative_residual": 2.7402484874576387e-13,
+  "Newton_updates": 8,
+  "CG_iterations": 161,
+  "solver_wall_s": 25.64111551799988,
+  "total_wall_s": 25.786276153000017,
+  "timing_s": {
+    "source_residual": 0.46024849000014,
+    "nonlinear_residual": 0.0,
+    "tangent_and_BDDC_refresh": 11.69240553500049,
+    "matrix_to_device": 1.2250011423020624e-06,
+    "preconditioner_to_device": 0.579957688000377,
+    "cg_s": 2.792566693000026,
+    "transfer_in_s": 0.014120068999091018,
+    "transfer_out_and_check_s": 0.46156244299982063,
+    "line_search_residual": 4.9357786129994565,
+    "tangent_only": 0.5362617000000682,
+    "ROI": 0.14511215399988941
+  },
+  "metrics": {
+    "J": 0.00033147998067032633,
+    "objective_score_ppm": 18206.591681869682,
+    "objective_score_note": "sqrt(composite dimensionless J)*1e6; not magnetic-field RMS",
+    "residual_variance_normalized": 9.049196244597455e-05,
+    "gradient_penalty_unweighted": 5.28224483858972,
+    "gradient_penalty_weighted": 0.00024098801822435177,
+    "gradient_weight": 4.562227340614752e-05,
+    "gradient_reference_T_m": 1,
+    "gradient_soft_target_only": true,
+    "gx_T_m": -8.689844819031578e-06,
+    "gy_T_m": -4.03620501863479e-06,
+    "gz_T_m": -2.2983134769865305,
+    "gradient_norm_T_m": 2.2983134770065026,
+    "ROI_definition": "Uniform volume ellipsoid",
+    "ROI_full_dimensions_xyz_mm": [
+      15.000000000000018,
+      15.000000000000014,
+      2.999999999999992
+    ],
+    "mean_mT": 50.025580350309546,
+    "ROI_center_xyz_mm": [
+      -1.5563722186029416e-16,
+      -5.0440812008993585e-18,
+      40.00000000000044
+    ],
+    "mean_floor_T": 0.028,
+    "residual_RMS_ppm": 9512.726341379455,
+    "residual_RMS_mT": 0.4758796559411841,
+    "slope_RMS_ppm": 30819.343623449487,
+    "slope_RMS_mT": 1.5417555507786727,
+    "total_RMS_ppm": 32254.052517782107,
+    "total_RMS_mT": 1.6135276958514124
+  },
+  "history": [
+    {
+      "iteration": 0,
+      "relative_residual": 1.0,
+      "BDDC_refreshed": true,
+      "assembly_s": 4.185383151000224,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 13,
+        "actual_relative_residual": 2.6237786760373677e-05,
+        "cg_s": 0.2294869860002109,
+        "transfer_in_s": 0.0015395669997815276,
+        "transfer_out_and_check_s": 0.055850794999969366,
+        "attempts": [
+          {
+            "iterations": 13,
+            "actual_relative_residual": 2.6237786760373677e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 1.8550344486960806,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.9978290255744277,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.5384197986776376,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "relative_residual": 0.2148789062597446,
+      "BDDC_refreshed": false,
+      "assembly_s": 0.13006748099996912,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 33,
+        "actual_relative_residual": 5.289155497753965e-05,
+        "cg_s": 0.564265690999946,
+        "transfer_in_s": 0.0015601639997839811,
+        "transfer_out_and_check_s": 0.0559033909999016,
+        "attempts": [
+          {
+            "iterations": 33,
+            "actual_relative_residual": 5.289155497753965e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "relative_residual": 0.06613898654485396,
+      "BDDC_refreshed": true,
+      "assembly_s": 2.8066806719998567,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 13,
+        "actual_relative_residual": 5.393128337158856e-05,
+        "cg_s": 0.22653376800008118,
+        "transfer_in_s": 0.0020205589999022777,
+        "transfer_out_and_check_s": 0.05226206400038791,
+        "attempts": [
+          {
+            "iterations": 13,
+            "actual_relative_residual": 5.393128337158856e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.35065155434105844,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 1.514184580449252,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 3,
+      "relative_residual": 0.013912817825887738,
+      "BDDC_refreshed": false,
+      "assembly_s": 0.12812811699996018,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 25,
+        "actual_relative_residual": 4.695631205890102e-05,
+        "cg_s": 0.4252636969999912,
+        "transfer_in_s": 0.0019948710000790015,
+        "transfer_out_and_check_s": 0.050344710999979725,
+        "attempts": [
+          {
+            "iterations": 25,
+            "actual_relative_residual": 4.695631205890102e-05
+          }
+        ],
+        "tolerance": 0.0001
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 4,
+      "relative_residual": 0.0007186771345809292,
+      "BDDC_refreshed": true,
+      "assembly_s": 1.9789150490000793,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 13,
+        "actual_relative_residual": 4.6621104649229664e-05,
+        "cg_s": 0.2231728049996491,
+        "transfer_in_s": 0.0017257919998883153,
+        "transfer_out_and_check_s": 0.06303912799967293,
+        "attempts": [
+          {
+            "iterations": 13,
+            "actual_relative_residual": 4.6621104649229664e-05
+          }
+        ],
+        "tolerance": 7.186771345809292e-05
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.31215262729211934,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 1.0515810969954358,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 5,
+      "relative_residual": 0.00012641458990221858,
+      "BDDC_refreshed": false,
+      "assembly_s": 0.14073072000019238,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 19,
+        "actual_relative_residual": 1.2375587261760826e-05,
+        "cg_s": 0.34105232699994303,
+        "transfer_in_s": 0.0017465799996898568,
+        "transfer_out_and_check_s": 0.06723323200003506,
+        "attempts": [
+          {
+            "iterations": 19,
+            "actual_relative_residual": 1.2375587261760826e-05
+          }
+        ],
+        "tolerance": 1.2641458990221859e-05
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 6,
+      "relative_residual": 4.7627147616449485e-06,
+      "BDDC_refreshed": true,
+      "assembly_s": 2.7214266630003294,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 19,
+        "actual_relative_residual": 3.3336728625645323e-07,
+        "cg_s": 0.33654896500001996,
+        "transfer_in_s": 0.0018980569998348074,
+        "transfer_out_and_check_s": 0.0599115330001041,
+        "attempts": [
+          {
+            "iterations": 19,
+            "actual_relative_residual": 3.3336728625645323e-07
+          }
+        ],
+        "tolerance": 4.762714761644949e-07
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.345962539621989,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 1.4844265964256906,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    },
+    {
+      "iteration": 7,
+      "relative_residual": 1.49786531158955e-08,
+      "BDDC_refreshed": false,
+      "assembly_s": 0.13733538199994655,
+      "alpha": 1.0,
+      "line_search_trials": 1,
+      "linear": {
+        "iterations": 26,
+        "actual_relative_residual": 9.752985504091582e-10,
+        "cg_s": 0.4462424540001848,
+        "transfer_in_s": 0.0016344790001312504,
+        "transfer_out_and_check_s": 0.05701758899976994,
+        "attempts": [
+          {
+            "iterations": 26,
+            "actual_relative_residual": 9.752985504091582e-10
+          }
+        ],
+        "tolerance": 1.4978653115895503e-09
+      },
+      "native_timers": {
+        "cache_bddc": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Finalize": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - compute": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Add to sparse": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC - Addmatrix": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "BDDC Constructor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "CudssSolver.Factor": {
+          "time": 0.0,
+          "counts": 0
+        },
+        "MKLPardiso.Factor": {
+          "time": 0.0,
+          "counts": 0
+        }
+      }
+    }
+  ],
+  "material_inverse": {
+    "law": "Inverse of original ma2015 H(B) PCHIP plus vacuum_c1 tail; inverse approximated with Hermite values and exact derivative, not reversed-table PCHIP",
+    "knots": 1428,
+    "adaptation_rounds": 6,
+    "tested_inverse_max_B_error_T": 1.997790821661738e-10,
+    "tested_inverse_derivative_max_relative_error": 3.818681067357943e-06,
+    "table_max_B_T": 1.91,
+    "inverse_domain_max_H_A_m": 1641140.8362039991,
+    "inverse_domain_max_B_T": 4.0,
+    "beyond_inverse_table": "Vacuum differential slope at B>=4 T where original exponential is below 1e-18",
+    "original_law": {
+      "id": "ma2015",
+      "url": "https://www.extrica.com/article/16015/pdf",
+      "table": "Table 3, printed page 3602; table 2 is NOT 45#",
+      "grade": "45# steel",
+      "H": [
+        0,
+        500,
+        1000,
+        2500,
+        5000,
+        7500,
+        10000,
+        15000
+      ],
+      "B": [
+        0,
+        0.8,
+        1.16,
+        1.67,
+        1.73,
+        1.75,
+        1.81,
+        1.91
+      ],
+      "heat_treatment": "Not specified in the retrieved source. Not matched to the purchased lot.",
+      "provenance_class": "Published analysis input, NOT verified lot measurement or uncertainty bound. No assumed equivalence to S45C/AISI1045.",
+      "interpolation": "Monotone PCHIP H(B), exact tabulated points; consistent derivative via NGSolve AD",
+      "tail": "vacuum_c1",
+      "tail_transition_T": 0.05,
+      "tail_formula": "Hend+s_end*x+(1/mu0-s_end)*(x-delta*(1-exp(-x/delta))), x=B-Bend>=0",
+      "endpoint_slope_A_m_T": 55208.33333333347,
+      "last_secant_A_m_T": 50000.000000000065,
+      "natural_cubic_min_dH_dB": 383.17886043899733,
+      "pchip_min_dH_dB": 98.18007662835213,
+      "source_points_modified": false,
+      "NGSolve_representation": "Algebraically equivalent piecewise cubic Bezier/B-spline; PCHIP values and first derivatives tested against SciPy. No source or interpolation change."
+    }
+  },
+  "setup": {
+    "backend": "gpu-assembly",
+    "cache": {
+      "cold_builds": 69,
+      "refactors": 226,
+      "invalidations": 0,
+      "disabled_builds": 0,
+      "graph_builds": 69,
+      "graph_reuses": 226,
+      "graph_invalidations": 0
+    },
+    "gpu_coarse": {
+      "analysis_calls": 69,
+      "factor_calls": 295,
+      "refactor_calls": 226,
+      "solve_calls": 13436,
+      "constructors": 69,
+      "coarse_dofs": 145857,
+      "coarse_nnz": 2154550,
+      "factor_nnz": 91087379,
+      "device_apply_calls": 13436,
+      "host_apply_calls": 0,
+      "device_free_bytes_after_factor": 24244125696,
+      "device_total_bytes": 34190458880,
+      "analysis_realtime_s": 93.25452971458435,
+      "factor_realtime_s": 67.5995831489563,
+      "factor_cuda_event_s": 74.91192335510259,
+      "values_upload_realtime_s": 4.580747127532959,
+      "precision": "float64",
+      "matrix_type": "SPD",
+      "matrix_view": "lower",
+      "hybrid_execute": false,
+      "factor_downcast": false,
+      "fp64_emulation": false,
+      "reordering_location": "CPU",
+      "device_apply_host_vector_copy": false
+    },
+    "assembly": {
+      "elements": 109178,
+      "local_dofs": 35,
+      "quadrature_points": 46,
+      "quadrature_order": 8,
+      "orientation_classes": 2,
+      "geometry": "exact mapped quadrature Jacobians on curved tetrahedra; affine compression only where NGSolve certifies affine",
+      "curved_elements": 0,
+      "precision": "float64",
+      "preparation_s": 0.34569373800000003,
+      "basis_bytes": 24533520,
+      "estimated_device_bytes": 1112409000,
+      "material": "Same inverse cubic Hermite segments and exact derivative; unchanged vacuum tail",
+      "constant_linear_tangents_cached": true,
+      "repeated_update_scope": "Steel tangents recomputed on GPU; unchanged air/magnet element tangents retained from first GPU integration",
+      "resident_matrix_enabled": true,
+      "clock": "Linux CLOCK_REALTIME on Deer WSL; Windows host stage timestamps independently record elapsed wall time",
+      "sparse_preparation_s": 2.4341336790000003,
+      "scatter_map_bytes": 534972200,
+      "sparse_values_bytes": 702667528,
+      "numeric_generations": 8,
+      "matrix_mirror_downloads": 8,
+      "matrix_mirror_download_bytes": 5621340224,
+      "gpu_values_allocation_count": 1,
+      "resident_matrix": {
+        "generation": 8,
+        "live_device_pointer": 87855597056,
+        "graph_allocations": 1,
+        "graph_uploads": 1,
+        "initial_host_values_upload_bytes": 702667528,
+        "initial_host_values_are_zero": true,
+        "initial_zero_values_upload_bytes": 702667528,
+        "csr_values_reupload_bytes": 0,
+        "csr_reuploads_avoided": 8,
+        "csr_reupload_bytes_avoided": 5621340224,
+        "device_apply_entry_calls": 161,
+        "host_apply_entry_calls": 0,
+        "nnz": 87833441,
+        "height": 1168021,
+        "width": 1168021,
+        "symmetric_storage": false,
+        "precision": "float64",
+        "spmv": "unchanged native DeviceSparseMatrix<double>",
+        "value_ownership": "native DeviceSparseMatrix owns CUDA values; assembly scatters directly into its allocation",
+        "stream_ordering": "assembly finishes native default queue before generation publication; native SpMV uses same queue"
+      }
+    }
+  },
+  "residual_reuse": {
+    "source_evaluations": 1,
+    "iteration_evaluations": 0,
+    "line_search_evaluations": 8,
+    "reused_iteration_residuals": 9,
+    "enabled": true
+  },
+  "fixed_mesh_setup_reused": false,
+  "timing_note": "Internal timers are diagnostic; Windows NTFS phase markers provide authoritative wall time",
+  "GUI_acceleration": {
+    "gradient_method": "finite_difference",
+    "threads": 4,
+    "warm_start": false,
+    "mesh_reused": false
+  }
+}

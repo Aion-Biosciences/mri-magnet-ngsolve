@@ -1,0 +1,140 @@
+{
+  "model": "cylinder16_d15_up2_outer6_slit_yoke14_roi38_right",
+  "status": "field_validation_passed",
+  "optimization_authorized": true,
+  "max_accepted_iterations": 30,
+  "worker_threads": 1,
+  "BLAS_threads": 1,
+  "maximum_concurrent_workers": 1,
+  "order": 4,
+  "curve_order": 7,
+  "extent_mm": 480.0,
+  "scale": 1.3,
+  "linear_backend": "gpu",
+  "setup_backend": "gpu-assembly",
+  "CPU_fallback_allowed": false,
+  "validation_CPU_reference_is_explicit": true,
+  "source_initial": "config/case3d.json",
+  "numerical_accuracy": {
+    "Newton_relative": 1e-12,
+    "adjoint_CG_requested": 1e-12,
+    "adjoint_true_residual_limit": 1e-09,
+    "coarse_symmetry_relative_guard": 1e-12
+  },
+  "memory_before_eval_gib": 16,
+  "max_worker_RSS_gib": 24,
+  "memory_reserve_gib": 8,
+  "optimizer": "SLSQP",
+  "initial_variables": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4886921905584123,
+    0.4886921905584123,
+    0.48869219055841223,
+    0.4886921905584123,
+    0.48869219055841223,
+    0.4886921905584123
+  ],
+  "bounds": [
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ],
+    [
+      0.20943951023931956,
+      0.4886921905584123
+    ]
+  ],
+  "angle_bounds_note": "Inner -180..180 instead of0..360 is the same full-circle physical freedom, centered on the right-pointing start. Outer12..28 unchanged.",
+  "objective_scaling": "J divided by verified initial J (constant scaling, physical objective unchanged)",
+  "mean_constraint_scaling": "mean_T / 0.028 - 1 >= 0",
+  "SLSQP_ftol": 1e-09,
+  "max_field_evaluations": 200,
+  "initial_validation_source": null,
+  "solve_authorized": true,
+  "outer_pivot_abs_x_mm": 20.30384493975584,
+  "outer_bounds_reason": "Retain12..28deg,14mm central yoke and3mm base; top contact ends exactly at magnet bottom edge with tapered outer side",
+  "configuration_confirmation_pending": [],
+  "initial_J": 5.251848508378891e-05,
+  "initial_mean_mT": 35.905177081211974,
+  "target_environment": {
+    "GPU": "NVIDIA GeForce RTX 5090",
+    "host": "Deer",
+    "runtime": "existing Ubuntu-24.04 WSL Python3.11"
+  },
+  "numerical_validation_pending": false,
+  "shape_gradient_method": "Six independently validated ALE shape and Br columns; exact no-ledge support geometry",
+  "inner_gradient_method": "exact fixed-geometry Br adjoint for five inner angle groups",
+  "variable_count": 11,
+  "inner_angle_group_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fixed_inner_strengths_by_original_group": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "change_history": [
+    "Strength variables removed",
+    "Central small-cylinder Disable request withdrawn; both central magnets retained at full strength"
+  ],
+  "geometry_confirmed_utc": "2026-11-05T05:03:25.213997+00:00",
+  "shape_gradient_validation_pending": false,
+  "human_authorization": "User explicitly requested ROI38 reoptimization and confirmed all16 inner +x, outer6 prior angles.",
+  "outer_angle_group_indices": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "validation_plan": "Unchanged geometry/operator evidence reused; verify new ROI, all-right initial field, CPU/GPU tangent and one mixed two-step Taylor test",
+  "initial_values_policy": "Confirmed: all16 inner +x; six outer geometric angles inherited eval_0031",
+  "large_cylinder_diameter_mm": 15.0
+}

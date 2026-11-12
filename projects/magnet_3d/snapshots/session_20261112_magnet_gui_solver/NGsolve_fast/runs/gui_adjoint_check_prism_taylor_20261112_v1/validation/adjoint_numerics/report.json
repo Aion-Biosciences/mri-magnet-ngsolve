@@ -1,0 +1,357 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-12T07:03:06.169804+00:00",
+  "script_sha256": "dff2094993ea86c7cda081edfea7614c97e0cf3a72cbc040174230441244af6a",
+  "project_hash": "7aa0d84a32b9900a02ea4f26efddafe222a36366b53dd185d96a688cdf35c082",
+  "threads": 1,
+  "BLAS_threads": 1,
+  "selected_columns": [
+    0,
+    1
+  ],
+  "steps_rad": [
+    0.0001,
+    5e-05
+  ],
+  "full_gradient": true,
+  "field_solves": 9,
+  "maximum_new_FD_solves": 8,
+  "maximum_deformed_field_solves": 8,
+  "acceptance_limits": {
+    "native_field_relative_l2": 1e-08,
+    "native_ROI_vector_max_T": 1e-10,
+    "residual_ALE_relative": 1e-05,
+    "remesh_gradient_relative": 0.03,
+    "remesh_gradient_absolute_J": 1e-07,
+    "remesh_gradient_absolute_mean_T": 1e-08,
+    "deformed_field_relative": 0.001,
+    "deformed_field_absolute_J": 1e-08,
+    "deformed_field_absolute_mean_T": 1e-10
+  },
+  "note": "Remesh finite differences measure the existing GUI method; ALE residual differentiation is checked separately.",
+  "base_forward": {
+    "DOF": 41559,
+    "Newton_updates": 5,
+    "CG_iterations": 64,
+    "nonlinear_relative_residual": 1.9965417826006165e-16,
+    "metrics": {
+      "J": 0.0004844936138054815,
+      "objective_score_ppm": 22011.215636703975,
+      "objective_score_note": "sqrt(composite dimensionless J)*1e6; not magnetic-field RMS",
+      "residual_variance_normalized": 0.0004844861199470924,
+      "gradient_penalty_unweighted": 0.00016425876725543686,
+      "gradient_penalty_weighted": 7.493858389084292e-09,
+      "gradient_weight": 4.562227340614752e-05,
+      "gradient_reference_T_m": 1.0,
+      "gradient_soft_target_only": true,
+      "gx_T_m": -0.000360534442543265,
+      "gy_T_m": 0.00021646141412503124,
+      "gz_T_m": -0.01280944677288492,
+      "gradient_norm_T_m": 0.01281634765662343,
+      "ROI_definition": "Uniform volume ellipsoid",
+      "ROI_full_dimensions_xyz_mm": [
+        4.0,
+        4.0,
+        2.000000000000005
+      ],
+      "mean_mT": 0.663813466123597,
+      "ROI_center_xyz_mm": [
+        -5.551115123125783e-17,
+        6.938893903907228e-18,
+        20.000000000000004
+      ],
+      "mean_floor_T": 1e-06,
+      "residual_RMS_ppm": 22011.04540786494,
+      "residual_RMS_mT": 0.014611228345198712,
+      "slope_RMS_ppm": 8648.35343429418,
+      "slope_RMS_mT": 0.005740893469480734,
+      "total_RMS_ppm": 23649.104360877904,
+      "total_RMS_mT": 0.015698593936513038
+    },
+    "driver_solve_call_s": 1.783888251999997
+  },
+  "adjoint": {
+    "complete": true,
+    "method": "two_rhs_shared_adjoint_geometry_sensitivity",
+    "values": {
+      "J": 0.00048449361380548177,
+      "mean_T": 0.000663813466123597
+    },
+    "gradients_per_variable": {
+      "J": [
+        0.0014373351671105642,
+        0.0031605699363374557
+      ],
+      "mean_T": [
+        -0.0005867907245859197,
+        -0.0014939860454581085
+      ]
+    },
+    "requested_columns": [
+      0,
+      1
+    ],
+    "fallback_columns": [],
+    "unrequested_columns": [],
+    "base_nonlinear_residual": 1.9965417826006165e-16,
+    "ROI_vector_max_difference_T": 4.336808689942018e-19,
+    "linear": {
+      "J": {
+        "iterations": 23,
+        "actual_relative_residual": 4.598347266739187e-13,
+        "cg_s": 0.04097171799999444,
+        "transfer_in_s": 0.0002334419999954207,
+        "transfer_out_and_check_s": 0.0017431340000086948,
+        "attempts": [
+          {
+            "iterations": 23,
+            "actual_relative_residual": 4.598347266739187e-13
+          }
+        ],
+        "tolerance": 1e-12
+      },
+      "mean_T": {
+        "iterations": 24,
+        "actual_relative_residual": 3.686409696614919e-13,
+        "cg_s": 0.0420190410000032,
+        "transfer_in_s": 0.00022065999999654196,
+        "transfer_out_and_check_s": 0.002014540000004672,
+        "attempts": [
+          {
+            "iterations": 24,
+            "actual_relative_residual": 3.686409696614919e-13
+          }
+        ],
+        "tolerance": 1e-12
+      }
+    },
+    "linear_solves": 2,
+    "shared_context": true,
+    "ROI_observation_reused": false,
+    "ROI_explicit_shape_term": "zero: motion is fixed on all ROI sample-containing elements",
+    "geometry_diagnostics": {
+      "0": {
+        "status": "available",
+        "variable": "smoke_angle",
+        "method": "semi_analytic_ALE_with_geometry_only_differences",
+        "geometry_stencil": "central_geometry_difference",
+        "geometry_step_rad": 1e-05,
+        "stencil_max_scaled_difference": 1.7763557291655892e-10,
+        "perturbed_FEM_solves": 0
+      },
+      "1": {
+        "status": "available",
+        "variable": "second_angle",
+        "method": "semi_analytic_ALE_with_geometry_only_differences",
+        "geometry_stencil": "central_geometry_difference",
+        "geometry_step_rad": 1e-05,
+        "stencil_max_scaled_difference": 2.512147933989145e-10,
+        "perturbed_FEM_solves": 0
+      }
+    },
+    "shape_column_wall_s": {
+      "0": 0.05664879200000428,
+      "1": 0.04000564800000461
+    },
+    "timing_s": {
+      "observation_s": 0.00594480699999167,
+      "converged_tangent_s": 0.08485137899999984,
+      "two_linear_adjoints_s": 0.09312818499999764,
+      "motion_setup_s": 0.021080756000003475
+    },
+    "wall_s": 0.34916106400000047,
+    "timing_note": "Diagnostic internal timers; end-to-end comparisons use host wall time."
+  },
+  "residual_ALE_checks": [
+    {
+      "column": 0,
+      "step_rad": 0.0001,
+      "relative_error": 6.8834099489371146e-09,
+      "passed": true
+    },
+    {
+      "column": 0,
+      "step_rad": 1e-05,
+      "relative_error": 7.725258910456485e-11,
+      "passed": true
+    },
+    {
+      "column": 1,
+      "step_rad": 0.0001,
+      "relative_error": 6.094341547961807e-09,
+      "passed": true
+    },
+    {
+      "column": 1,
+      "step_rad": 1e-05,
+      "relative_error": 6.651995854008975e-11,
+      "passed": true
+    }
+  ],
+  "deformed_field_checks": [
+    {
+      "column": 0,
+      "step_rad": 0.0001,
+      "comparisons": {
+        "J": {
+          "adjoint": 0.0014373351671105642,
+          "finite_difference": 0.001437335207996038,
+          "absolute_error": 4.0885473825968965e-11,
+          "relative_error": 2.8445329661806813e-08,
+          "acceptance_absolute": 1.447335207996038e-06,
+          "passed": true,
+          "forward_Taylor_remainder": 2.4520449792105082e-11,
+          "backward_Taylor_remainder": 2.4512272697339126e-11
+        },
+        "mean_T": {
+          "adjoint": -0.0005867907245859197,
+          "finite_difference": -0.0005867907294798431,
+          "absolute_error": 4.89392337418848e-12,
+          "relative_error": 8.340151144730366e-09,
+          "acceptance_absolute": 5.868907294798431e-07,
+          "passed": true,
+          "forward_Taylor_remainder": 2.171729717977999e-12,
+          "backward_Taylor_remainder": 2.172708502651799e-12
+        }
+      },
+      "values": [
+        {
+          "J": 0.0004843499048010434,
+          "mean_T": 0.0006638721473687641
+        },
+        {
+          "J": 0.0004846373718426426,
+          "mean_T": 0.0006637547892228682
+        }
+      ],
+      "nonlinear_backend": "cpu_stock",
+      "same_FE_topology": true,
+      "geometry_path": "x+h*V; actual generated Br at q+h",
+      "interpretation": "Checks the adjoint derivative of the same discrete model; independent remesh comparisons remain separate"
+    },
+    {
+      "column": 0,
+      "step_rad": 5e-05,
+      "comparisons": {
+        "J": {
+          "adjoint": 0.0014373351671105642,
+          "finite_difference": 0.0014373351773665135,
+          "absolute_error": 1.0255949301624101e-11,
+          "relative_error": 7.135391565671592e-09,
+          "acceptance_absolute": 1.4473351773665134e-06,
+          "passed": true,
+          "forward_Taylor_remainder": 6.129604497779831e-12,
+          "backward_Taylor_remainder": 6.128578902849288e-12
+        },
+        "mean_T": {
+          "adjoint": -0.0005867907245859197,
+          "finite_difference": -0.0005867907258098187,
+          "absolute_error": 1.2238990203250477e-12,
+          "relative_error": 2.085750449848995e-09,
+          "acceptance_absolute": 5.868907258098187e-07,
+          "passed": true,
+          "forward_Taylor_remainder": 5.429935555229136e-13,
+          "backward_Taylor_remainder": 5.431159454244273e-13
+        }
+      },
+      "values": [
+        {
+          "J": 0.00048442175317570514,
+          "mean_T": 0.0006638428062029423
+        },
+        {
+          "J": 0.0004845654866934418,
+          "mean_T": 0.0006637841271303613
+        }
+      ],
+      "nonlinear_backend": "cpu_stock",
+      "same_FE_topology": true,
+      "geometry_path": "x+h*V; actual generated Br at q+h",
+      "interpretation": "Checks the adjoint derivative of the same discrete model; independent remesh comparisons remain separate"
+    },
+    {
+      "column": 1,
+      "step_rad": 0.0001,
+      "comparisons": {
+        "J": {
+          "adjoint": 0.0031605699363374557,
+          "finite_difference": 0.0031605706550072335,
+          "absolute_error": 7.186697777682161e-10,
+          "relative_error": 2.2738608188671273e-07,
+          "acceptance_absolute": 3.1705706550072334e-06,
+          "passed": true,
+          "forward_Taylor_remainder": 1.6705083525487488e-10,
+          "backward_Taylor_remainder": 1.6690710129935444e-10
+        },
+        "mean_T": {
+          "adjoint": -0.0014939860454581085,
+          "finite_difference": -0.0014939860565847804,
+          "absolute_error": 1.1126671849506775e-11,
+          "relative_error": 7.447641027481946e-09,
+          "acceptance_absolute": 1.4940860565847804e-06,
+          "passed": true,
+          "forward_Taylor_remainder": 1.8273201915136496e-12,
+          "backward_Taylor_remainder": 1.829545525842978e-12
+        }
+      },
+      "values": [
+        {
+          "J": 0.0004841777237189493,
+          "mean_T": 0.0006639628665576884
+        },
+        {
+          "J": 0.00048480983784995077,
+          "mean_T": 0.0006636640693463714
+        }
+      ],
+      "nonlinear_backend": "cpu_stock",
+      "same_FE_topology": true,
+      "geometry_path": "x+h*V; actual generated Br at q+h",
+      "interpretation": "Checks the adjoint derivative of the same discrete model; independent remesh comparisons remain separate"
+    },
+    {
+      "column": 1,
+      "step_rad": 5e-05,
+      "comparisons": {
+        "J": {
+          "adjoint": 0.0031605699363374557,
+          "finite_difference": 0.003160570116037594,
+          "absolute_error": 1.797001384501451e-10,
+          "relative_error": 5.685687450447551e-08,
+          "acceptance_absolute": 3.170570116037594e-06,
+          "passed": true,
+          "forward_Taylor_remainder": 4.1753721743273434e-11,
+          "backward_Taylor_remainder": 4.173575172944502e-11
+        },
+        "mean_T": {
+          "adjoint": -0.0014939860454581085,
+          "finite_difference": -0.0014939860482402183,
+          "absolute_error": 2.7821098289720902e-12,
+          "relative_error": 1.862206030805419e-09,
+          "acceptance_absolute": 1.4940860482402183e-06,
+          "passed": true,
+          "forward_Taylor_remainder": 4.569692582660718e-13,
+          "backward_Taylor_remainder": 4.572474692286826e-13
+        }
+      },
+      "values": [
+        {
+          "J": 0.0004843356270444166,
+          "mean_T": 0.0006638881658831174
+        },
+        {
+          "J": 0.0004846516840560204,
+          "mean_T": 0.0006637387672782934
+        }
+      ],
+      "nonlinear_backend": "cpu_stock",
+      "same_FE_topology": true,
+      "geometry_path": "x+h*V; actual generated Br at q+h",
+      "interpretation": "Checks the adjoint derivative of the same discrete model; independent remesh comparisons remain separate"
+    }
+  ],
+  "complete": true,
+  "finished_at": "2026-11-12T07:03:27.634866+00:00",
+  "driver_elapsed_s": 21.46202348,
+  "speedup_claim": "None: this is a bounded numerical check, not an optimization benchmark"
+}

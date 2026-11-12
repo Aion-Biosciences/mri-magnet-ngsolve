@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-12",
+  "feature": "Symmetric outer magnet width, height and depth editing",
+  "supported_saved_cases": 18,
+  "units": "mm",
+  "anchor": "Keep bottom face centre XZ and each body's depth centre Y fixed",
+  "preserved": ["tilt", "Br", "materials", "yoke", "inner array recipe", "physical constraints", "saved field results"],
+  "automated_tests": {
+    "python_passed": 120,
+    "python_subtests_passed": 236,
+    "javascript_passed": 67,
+    "profile": "one worker, OMP/BLAS/MKL threads 1; no mesh or FEM solve",
+    "thin_magnet_regression": "27 x 1 x 70 mm passes CAD with correct 1890 mm2 bottom support",
+    "slit_yoke_regression": "Original trusted thickness bound retained only for unchanged yoke and subset support footprints"
+  },
+  "browser": {
+    "url": "http://127.0.0.1:8768/",
+    "initial_dimensions_mm": {"width": 30, "height": 20, "depth": 70},
+    "tested_dimensions_mm": {"width": 27, "height": 24, "depth": 64},
+    "live_3d_preview": "passed",
+    "cad_preview_and_apply": "passed",
+    "undo_redo": "restores original and edited dimensions",
+    "invalid_candidate": "90 mm width rejected; Apply disabled",
+    "draft_mode_switch_guard": "visible; cancel preserves draft",
+    "3d_click": "outer_R opens outer dimension panel and selects its symmetric pair",
+    "final_console_errors_and_warnings": [],
+    "final_state": "Original saved case, REV 0, no dirty or pending edits, outer sizing panel open",
+    "screenshot": "outer_dimensions_20261112.png"
+  },
+  "reference_modified": false,
+  "source_results_modified": false,
+  "new_field_solves": 0
+}

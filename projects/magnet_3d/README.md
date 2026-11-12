@@ -26,3 +26,8 @@ snapshotsは凍結、書き込み実行禁止。新しい別作業フォルダ�
 ## 2026-11-09 の保存結果
 
 - [Magnet Studio GUI・機能仕様・18ケース閲覧データ](snapshots/session_20261109_magnet_gui/README.md)：条件編集・3D表示・CAD干渉診断の第1〜2段階。FEM/最適化起動は未接続。原本と稼働中GUIを維持し、別コピーで軽量検証を実行。
+
+
+## 2026-11-12 の保存結果
+
+- [Magnet Studio 0.4の配列編集・GPU解析・随伴最適化](snapshots/session_20261112_magnet_gui_solver/README.md)：現行コード・仕様・保存プロジェクト・37 runの軽量記録。失敗/中止、反復上限、独立検証未実施を区別して保存しています。

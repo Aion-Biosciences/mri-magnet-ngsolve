@@ -1,0 +1,138 @@
+{
+  "status": "failed",
+  "same_native_mesh": true,
+  "mesh_sha256": "2d094f92ac76b0304c0930c35babae5884eb7972473ad7aa6b8355cd22a82560",
+  "cold_cpu_start": true,
+  "cpu_backend": "cpu",
+  "cpu_setup_backend": "stock",
+  "gpu_backend": "gpu",
+  "gpu_setup": {
+    "assembly": {
+      "basis_bytes": 3359224,
+      "clock": "Linux CLOCK_REALTIME on Deer WSL; Windows host stage timestamps independently record elapsed wall time",
+      "constant_linear_tangents_cached": true,
+      "curved_elements": 1595,
+      "elements": 13658,
+      "estimated_device_bytes": 16776384,
+      "geometry": "exact mapped quadrature Jacobians on curved tetrahedra; affine compression only where NGSolve certifies affine",
+      "gpu_values_allocation_count": 1,
+      "local_dofs": 10,
+      "material": "Same inverse cubic Hermite segments and exact derivative; unchanged vacuum tail",
+      "matrix_mirror_download_bytes": 21187640,
+      "matrix_mirror_downloads": 5,
+      "numeric_generations": 5,
+      "orientation_classes": 2,
+      "precision": "float64",
+      "preparation_s": 0.16136624300000002,
+      "quadrature_order": 4,
+      "quadrature_points": 14,
+      "repeated_update_scope": "Steel tangents recomputed on GPU; unchanged air/magnet element tangents retained from first GPU integration",
+      "resident_matrix": {
+        "csr_reupload_bytes_avoided": 21187640,
+        "csr_reuploads_avoided": 5,
+        "csr_values_reupload_bytes": 0,
+        "device_apply_entry_calls": 15,
+        "generation": 5,
+        "graph_allocations": 1,
+        "graph_uploads": 1,
+        "height": 18845,
+        "host_apply_entry_calls": 0,
+        "initial_host_values_are_zero": true,
+        "initial_host_values_upload_bytes": 4237528,
+        "initial_zero_values_upload_bytes": 4237528,
+        "live_device_pointer": 85923784704,
+        "nnz": 529691,
+        "precision": "float64",
+        "spmv": "unchanged native DeviceSparseMatrix<double>",
+        "stream_ordering": "assembly finishes native default queue before generation publication; native SpMV uses same queue",
+        "symmetric_storage": false,
+        "value_ownership": "native DeviceSparseMatrix owns CUDA values; assembly scatters directly into its allocation",
+        "width": 18845
+      },
+      "resident_matrix_enabled": true,
+      "scatter_map_bytes": 5463200,
+      "sparse_preparation_s": 0.14213467000000002,
+      "sparse_values_bytes": 4237528
+    },
+    "backend": "gpu-assembly",
+    "cache": {
+      "cold_builds": 1,
+      "disabled_builds": 0,
+      "graph_builds": 1,
+      "graph_invalidations": 0,
+      "graph_reuses": 2,
+      "invalidations": 0,
+      "refactors": 2
+    },
+    "gpu_coarse": {
+      "analysis_calls": 1,
+      "analysis_realtime_s": 0.2344052791595459,
+      "coarse_dofs": 17883,
+      "coarse_nnz": 259463,
+      "constructors": 1,
+      "device_apply_calls": 15,
+      "device_apply_host_vector_copy": false,
+      "device_free_bytes_after_factor": 32083279872,
+      "device_total_bytes": 34190458880,
+      "factor_calls": 3,
+      "factor_cuda_event_s": 0.060297278404235835,
+      "factor_downcast": false,
+      "factor_nnz": 4465579,
+      "factor_realtime_s": 0.06094050407409668,
+      "fp64_emulation": false,
+      "host_apply_calls": 0,
+      "hybrid_execute": false,
+      "matrix_type": "SPD",
+      "matrix_view": "lower",
+      "precision": "float64",
+      "refactor_calls": 2,
+      "reordering_location": "CPU",
+      "solve_calls": 15,
+      "values_upload_realtime_s": 0.021961450576782227
+    }
+  },
+  "device": {
+    "backend": "cuda",
+    "device": "NVIDIA GeForce RTX 5090",
+    "matrix": "Resident FP64 CSR (native NGSolve SpMV, live GPU-assembled values), h = 18845, w = 18845\n",
+    "precision": "float64",
+    "preconditioner": "ProductMatrix, h = 18845, w = 18845\n  SumMatrix, h = 18845, w = 18845\n    Identity, h = 18845, w = 18845\n    DeviceSparseMatrix<double> (nze=0), h = 18845, w = 18845\n  SumMatrix, h = 18845, w = 18845\n    ProductMatrix, h = 18845, w = 18845\n      cuDSS FP64 GPU coarse inverse, h = 18845, w = 18845\n      SumMatrix, h = 18845, w = 18845\n        Identity, h = 18845, w = 18845\n        DeviceSparseMatrix<double> (nze=0), h = 18845, w = 18845\n    DeviceSparseMatrix<double> (nze=0), h = 18845, w = 18845\n"
+  },
+  "curve_order": 7,
+  "order": 2,
+  "ndof": 18845,
+  "nonlinear_relative_residual": {
+    "gpu": 4.915791246275715e-16,
+    "cpu": 4.762207987127641e-16
+  },
+  "CG_iterations": {
+    "gpu": 15,
+    "cpu": 15
+  },
+  "Newton_updates": {
+    "gpu": 5,
+    "cpu": 5
+  },
+  "solver_wall_s": {
+    "gpu": 1.984872918999999,
+    "cpu": 2.1035450779999962
+  },
+  "cpu_call_elapsed_s": 2.1132881160000068,
+  "comparisons": {
+    "samples": 138,
+    "max_B_vector_difference_T": 2.210250221913299e-07,
+    "max_B_component_difference_T": 1.7312653866063954e-07,
+    "relative_B_l2": 2.7261075265930496e-07,
+    "phi_relative_l2": 1.1373969623812554e-05,
+    "phi_max_absolute_difference": 0.010464651983298268,
+    "J_absolute_difference": 4.149211485190204e-12,
+    "mean_mT_absolute_difference": 3.311503127267912e-09
+  },
+  "acceptance_limits": {
+    "max_B_vector_difference_T": 5e-10,
+    "phi_relative_l2": 1e-08,
+    "J_absolute_difference": 1e-09,
+    "mean_mT_absolute_difference": 1e-07
+  },
+  "note": "Tiny synthetic correctness check, not a production speed benchmark; identical mesh/materials/ROI/objective/tolerances."
+}
