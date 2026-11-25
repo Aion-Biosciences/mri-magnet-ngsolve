@@ -31,3 +31,7 @@ snapshotsは凍結、書き込み実行禁止。新しい別作業フォルダ�
 ## 2026-11-12 の保存結果
 
 - [Magnet Studio 0.4の配列編集・GPU解析・随伴最適化](snapshots/session_20261112_magnet_gui_solver/README.md)：現行コード・仕様・保存プロジェクト・37 runの軽量記録。失敗/中止、反復上限、独立検証未実施を区別して保存しています。
+
+## 2026-11-26 の保存結果
+
+- [Magnet Studio・Fusion 360連携の更新と追加13 run](snapshots/session_20261126_magnet_gui_fusion/README.md)：保存結果の再利用とXZ断面出力。原本の磁場・メッシュは維持し、今回の新規FEM計算は行っていません。

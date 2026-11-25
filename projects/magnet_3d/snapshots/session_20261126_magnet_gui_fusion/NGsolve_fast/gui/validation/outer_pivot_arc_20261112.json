@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-12",
+  "feature": "Outer inner-bottom-edge rotation, circular support rim, fixed or optimized angle settings",
+  "profile": {"workers": 1, "OMP_NUM_THREADS": 1, "OPENBLAS_NUM_THREADS": 1, "MKL_NUM_THREADS": 1},
+  "tests": {
+    "python": {"passed": 163, "subtests_passed": 335, "seconds": 55.63},
+    "javascript": {"passed": 76}
+  },
+  "checks": [
+    "All 18 saved geometry families recognized for pivot-based circular fitting",
+    "Inner bottom edge coincides with the central yoke top boundary, including after resizing",
+    "Circular support radius equals actual magnet support width",
+    "0, 16, 45, 70 and 89 degree pure geometry cases, including explicit support edge identification",
+    "Br rotates rigidly with the magnet; its magnitude, By and material parameters are preserved",
+    "Straight support margin extends outward only in inner-edge mode",
+    "Closed Open CASCADE sector and connected base at thickness greater than radius",
+    "Slit closure and invalid angle/range/margin inputs rejected",
+    "Fixed and optimized settings synchronize with uniquely owned design variables",
+    "Contradictory angle, axis, pivot and optimization settings rejected on import and save",
+    "Legacy bottom-centre recipes retain compatibility; migration needs following yoke when roots differ",
+    "Save, reload, inner-array edits and fixed-mode restoration",
+    "Inner rotation-envelope certificates explicitly exclude optimized outer rotations"
+  ],
+  "browser_example": {
+    "source_case": "opt_3mm6seg_raise_addlower_depth70_roi40_gpu_20261108_v1",
+    "right_pivot_mm": [20, 0, 0],
+    "left_pivot_mm": [-20, 0, 0],
+    "axis": "Y",
+    "radius_mm": 30,
+    "initial_angle_deg": 20,
+    "optimization_bounds_deg": [5, 30],
+    "nominal_residual_at_initial_mm": 7.739396,
+    "analytic_nominal_residual_lower_bound_mm": 3,
+    "current_configuration_cad": "passed",
+    "fixed_mode_35_deg_outside_inactive_bounds": "passed",
+    "saved_demo_project": false,
+    "screenshot": "gui/validation/outer_pivot_arc_20261112.png"
+  },
+  "scope": {
+    "solver_runs": 0,
+    "reference_writes": 0,
+    "source_case_writes": 0,
+    "outer_range_collision_certificate": false,
+    "circular_residual_definition": "Support outer-end elevation minus common base-bottom elevation, matching the original convention; not local minimum rim thickness",
+    "magnetic_results": "Existing saved results only, not recalculated for edited geometry"
+  }
+}

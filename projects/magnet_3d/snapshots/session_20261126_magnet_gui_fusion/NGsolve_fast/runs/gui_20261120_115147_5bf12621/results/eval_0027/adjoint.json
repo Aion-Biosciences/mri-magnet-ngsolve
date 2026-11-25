@@ -1,0 +1,141 @@
+{
+  "complete": false,
+  "method": "two_rhs_shared_adjoint_geometry_sensitivity",
+  "values": {
+    "J": 0.00010770703973862005,
+    "mean_T": 0.03802043384448738
+  },
+  "gradients_per_variable": {
+    "J": [
+      1.1667227725970954e-08,
+      4.887554180680728e-09,
+      0.0003032792052245036,
+      -4.888255148215575e-05,
+      null
+    ],
+    "mean_T": [
+      -0.004825729692671564,
+      -0.01130545623176983,
+      0.026376434419335296,
+      0.02299505465076131,
+      null
+    ]
+  },
+  "requested_columns": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fallback_columns": [
+    {
+      "index": 4,
+      "variable": "outer_angle_outer_ba113810ccf5",
+      "reason": "移動する曲面の厳密な形状感度は未認証です。P1の頂点変位だけでは円弧境界の法線速度を保証できないため、この変数だけ有限差分で評価します: steel"
+    }
+  ],
+  "unrequested_columns": [],
+  "base_nonlinear_residual": 2.5350681673285355e-15,
+  "ROI_vector_max_difference_T": 1.452830911130576e-16,
+  "linear": {
+    "J": {
+      "iterations": 38,
+      "actual_relative_residual": 3.7109237979360247e-13,
+      "cg_s": 0.4067173329999605,
+      "transfer_in_s": 0.001323546999969949,
+      "transfer_out_and_check_s": 0.05124860900002659,
+      "attempts": [
+        {
+          "iterations": 38,
+          "actual_relative_residual": 3.7109237979360247e-13
+        }
+      ],
+      "tolerance": 1e-12
+    },
+    "mean_T": {
+      "iterations": 39,
+      "actual_relative_residual": 7.028520384765177e-13,
+      "cg_s": 0.41697034899993923,
+      "transfer_in_s": 0.0023704650000127003,
+      "transfer_out_and_check_s": 0.046683903000030114,
+      "attempts": [
+        {
+          "iterations": 39,
+          "actual_relative_residual": 7.028520384765177e-13
+        }
+      ],
+      "tolerance": 1e-12
+    }
+  },
+  "linear_solves": 2,
+  "shared_context": true,
+  "ROI_observation_reused": false,
+  "ROI_explicit_shape_term": "zero: motion is fixed on all ROI sample-containing elements",
+  "geometry_diagnostics": {
+    "0": {
+      "status": "available",
+      "variable": "angle_0",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "central_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 1.5072887603364238e-09,
+      "perturbed_FEM_solves": 0
+    },
+    "1": {
+      "status": "available",
+      "variable": "angle_3",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "central_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 1.5072887603364238e-09,
+      "perturbed_FEM_solves": 0
+    },
+    "2": {
+      "status": "available",
+      "variable": "angle_6",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "one_sided_second_order_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 3.7682219008410595e-10,
+      "perturbed_FEM_solves": 0
+    },
+    "3": {
+      "status": "available",
+      "variable": "angle_9",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "one_sided_second_order_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 3.330669073875469e-10,
+      "perturbed_FEM_solves": 0
+    },
+    "4": {
+      "status": "finite_difference_required",
+      "variable": "outer_angle_outer_ba113810ccf5",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "one_sided_second_order_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 7.105427357601001e-10,
+      "perturbed_FEM_solves": 0,
+      "reason": "移動する曲面の厳密な形状感度は未認証です。P1の頂点変位だけでは円弧境界の法線速度を保証できないため、この変数だけ有限差分で評価します: steel",
+      "moving_curved_bodies": [
+        "steel"
+      ]
+    }
+  },
+  "shape_column_wall_s": {
+    "0": 0.7032827309999448,
+    "1": 0.6270411709999735,
+    "2": 0.598992044000056,
+    "3": 0.6060541460000195,
+    "4": 0.06371640099996512
+  },
+  "timing_s": {
+    "observation_s": 0.253575211999987,
+    "converged_tangent_s": 1.6459990659999448,
+    "two_linear_adjoints_s": 0.9435192479999159,
+    "motion_setup_s": 0.20737779499995668
+  },
+  "wall_s": 6.221955968999964,
+  "timing_note": "Diagnostic internal timers; end-to-end comparisons use host wall time."
+}

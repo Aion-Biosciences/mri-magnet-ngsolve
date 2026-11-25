@@ -1,0 +1,115 @@
+{
+  "complete": false,
+  "method": "two_rhs_shared_adjoint_geometry_sensitivity",
+  "values": {
+    "J": 0.0002619006917407294,
+    "mean_T": 0.0419482821659007
+  },
+  "gradients_per_variable": {
+    "J": [
+      null,
+      -0.0001062578217827437,
+      -1.0776584490766222e-08
+    ],
+    "mean_T": [
+      null,
+      0.009024576228432703,
+      0.01107721492264447
+    ]
+  },
+  "requested_columns": [
+    0,
+    1,
+    2
+  ],
+  "fallback_columns": [
+    {
+      "index": 0,
+      "variable": "outer_angle_outer_ba113810ccf5",
+      "reason": "移動する曲面の厳密な形状感度は未認証です。P1の頂点変位だけでは円弧境界の法線速度を保証できないため、この変数だけ有限差分で評価します: steel"
+    }
+  ],
+  "unrequested_columns": [],
+  "base_nonlinear_residual": 4.03594674610584e-15,
+  "ROI_vector_max_difference_T": 1.5482407023093003e-16,
+  "linear": {
+    "J": {
+      "iterations": 40,
+      "actual_relative_residual": 2.521076673554521e-13,
+      "cg_s": 0.43072809399996004,
+      "transfer_in_s": 0.0015098569999736355,
+      "transfer_out_and_check_s": 0.041309984000008626,
+      "attempts": [
+        {
+          "iterations": 40,
+          "actual_relative_residual": 2.521076673554521e-13
+        }
+      ],
+      "tolerance": 1e-12
+    },
+    "mean_T": {
+      "iterations": 40,
+      "actual_relative_residual": 6.633385406713319e-13,
+      "cg_s": 0.4338891099999955,
+      "transfer_in_s": 0.0012930230000165466,
+      "transfer_out_and_check_s": 0.04395683200004896,
+      "attempts": [
+        {
+          "iterations": 40,
+          "actual_relative_residual": 6.633385406713319e-13
+        }
+      ],
+      "tolerance": 1e-12
+    }
+  },
+  "linear_solves": 2,
+  "shared_context": true,
+  "ROI_observation_reused": false,
+  "ROI_explicit_shape_term": "zero: motion is fixed on all ROI sample-containing elements",
+  "geometry_diagnostics": {
+    "0": {
+      "status": "finite_difference_required",
+      "variable": "outer_angle_outer_ba113810ccf5",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "one_sided_second_order_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 3.90798504668055e-09,
+      "perturbed_FEM_solves": 0,
+      "reason": "移動する曲面の厳密な形状感度は未認証です。P1の頂点変位だけでは円弧境界の法線速度を保証できないため、この変数だけ有限差分で評価します: steel",
+      "moving_curved_bodies": [
+        "steel"
+      ]
+    },
+    "1": {
+      "status": "available",
+      "variable": "angle_0",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "one_sided_second_order_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 2.9790409838967274e-10,
+      "perturbed_FEM_solves": 0
+    },
+    "2": {
+      "status": "available",
+      "variable": "angle_3",
+      "method": "semi_analytic_ALE_with_geometry_only_differences",
+      "geometry_stencil": "central_geometry_difference",
+      "geometry_step_rad": 1e-05,
+      "stencil_max_scaled_difference": 1.06581410364015e-09,
+      "perturbed_FEM_solves": 0
+    }
+  },
+  "shape_column_wall_s": {
+    "0": 0.05045086600000559,
+    "1": 0.6786145569999462,
+    "2": 0.637633993999998
+  },
+  "timing_s": {
+    "observation_s": 0.24793630099998154,
+    "converged_tangent_s": 1.422157977999973,
+    "two_linear_adjoints_s": 0.9713306389999161,
+    "motion_setup_s": 0.19610887600003934
+  },
+  "wall_s": 4.731879105999951,
+  "timing_note": "Diagnostic internal timers; end-to-end comparisons use host wall time."
+}

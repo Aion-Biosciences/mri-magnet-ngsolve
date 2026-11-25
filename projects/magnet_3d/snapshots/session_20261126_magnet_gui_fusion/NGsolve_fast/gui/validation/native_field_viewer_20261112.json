@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-12",
+  "feature": "Saved numerical field viewer, provisional",
+  "scope": "Read existing NPZ only. No FEM solve, mesh load, optimization or source-data writes.",
+  "cases": {
+    "registered": 18,
+    "with_numeric_sections": 14,
+    "sections_verified": 53,
+    "without_supported_numeric_sections": 4
+  },
+  "data_validation": {
+    "coordinates_vectors_roi_mask": "exact match to source NPZ for all 53 sections (backend audit)",
+    "source_SHA256_and_mtime": "unchanged before/after reads (backend audit)",
+    "nonfinite_values": "JSON null; never zero",
+    "malformed_npz": "isolated from existing case results"
+  },
+  "tests": {
+    "python_command": "python -B -m pytest tests/test_repository.py tests/test_server.py tests/test_field_data.py -q -p no:cacheprovider",
+    "python_passed": 23,
+    "python_subtests_passed": 54,
+    "javascript_command": "node --test tests/*.test.js",
+    "javascript_passed": 46
+  },
+  "browser_checks": [
+    "Latest 98-magnet full XZ / ROI XY native rendering",
+    "ROI mask",
+    "In-plane streamlines with positive-field arrows",
+    "magnitude and signed Bz component switch",
+    "8 contour levels",
+    "61.1 to 61.8 mT filter visibly excludes inner/outer regions",
+    "invalid reversed range rejected",
+    "auto range reset",
+    "button and mouse-wheel zoom",
+    "drag pan",
+    "fit view",
+    "saved-image switch",
+    "D05 521x376 section",
+    "missing numeric/image case message",
+    "REV 0 and no dirty badge after view operations",
+    "no console warnings/errors in inspected session"
+  ],
+  "center_probe": {
+    "case": "opt_3mm6seg_raise_addlower_depth70_roi40_gpu_20261108_v1",
+    "point_mm": [
+      0,
+      0,
+      40
+    ],
+    "saved_B_mT": [
+      60.98997296083109,
+      -5.650784538503078e-05,
+      -4.870503922029453e-06
+    ],
+    "saved_magnitude_mT": 60.98997296085746,
+    "display_magnitude_mT": 60.989973
+  },
+  "timing_note": "Single Node measurement by independent reviewer; not a browser performance guarantee.",
+  "timing_ms_601x601": {
+    "fetch_and_json_parse": 768,
+    "normalize": 13.6,
+    "scalar_and_display": 10.3,
+    "contours_12": 428,
+    "streamlines": 38.4
+  },
+  "limitations": [
+    "Fixed saved planes only; no arbitrary new plane/3D field sampling",
+    "In-plane projected streamlines are not 3D magnetic field lines",
+    "Sample-grid interpolation does not increase FEM accuracy",
+    "View settings are temporary and do not change project conditions"
+  ],
+  "application_url": "http://127.0.0.1:8768/",
+  "screenshot": "gui/validation/native_field_viewer_20261112.png"
+}

@@ -1,0 +1,153 @@
+GUI最適化高速化の検証記録
+作成日時（UTC）: 2026-11-12T07:32:46.176448+00:00
+既存のGUI随伴法検証・少数ケース全最適化計測の集約。新しい解析は実行していない。
+
+確認した数値精度
+- runs/gui_adjoint_check_cylinder_20261112_v1: failed（検査終了=False）
+  実数: 磁石4 / 有効変数2、CPU 1スレッド、DOF None、非線形残差 未記録
+  保存された表示名: 随伴検証用・4磁石・2角度・円柱
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 未記録 s、随伴・感度 未記録 s。ホスト検証全体 5.85821 s（速度比較には使用しない）
+  エラー: Persisted mesh volume accuracy failed
+  根拠: runs/gui_adjoint_check_cylinder_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_cylinder_20261112_v2: failed（検査終了=False）
+  実数: 磁石4 / 有効変数2、CPU 1スレッド、DOF 19667、非線形残差 6.37485e-13
+  保存された表示名: 随伴検証用・4磁石・2角度・円柱
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 1.56659 s、随伴・感度 未記録 s。ホスト検証全体 7.43348 s（速度比較には使用しない）
+  エラー: Transpose of non-matrix called
+  根拠: runs/gui_adjoint_check_cylinder_20261112_v2/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_cylinder_20261112_v3: passed（検査終了=True）
+  実数: 磁石4 / 有効変数2、CPU 1スレッド、DOF 19667、非線形残差 6.37509e-13
+  保存された表示名: 随伴検証用・4磁石・2角度・円柱
+  随伴解 2右辺、感度2列、FD代替0列
+  残差ALE: 4組、失敗0・判定なし0、最大相対差 7.22396e-12
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 4組、失敗0・判定なし0、最大相対差 1.88629e-07
+  内部工程: 順解析 1.51193 s、随伴・感度 0.187959 s。ホスト検証全体 19.8933 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_cylinder_20261112_v3/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_prism_20261112_v1: failed（検査終了=True）
+  実数: 磁石4 / 有効変数2、CPU 1スレッド、DOF 41559、非線形残差 1.77357e-16
+  保存された表示名: 随伴検証用・4磁石・2角度・角柱
+  随伴解 2右辺、感度2列、FD代替0列
+  残差ALE: 4組、失敗0・判定なし0、最大相対差 6.88284e-09
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 4組、失敗7・判定なし0、最大相対差 1.76337
+  内部工程: 順解析 1.91413 s、随伴・感度 0.356586 s。ホスト検証全体 19.2088 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_prism_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_prism_taylor_20261112_v1: passed（検査終了=True）
+  実数: 磁石4 / 有効変数2、CPU 1スレッド、DOF 41559、非線形残差 1.99654e-16
+  保存された表示名: 随伴検証用・4磁石・2角度・角柱
+  随伴解 2右辺、感度2列、FD代替0列
+  残差ALE: 4組、失敗0・判定なし0、最大相対差 6.88341e-09
+  同一接続メッシュの場/Taylor: 4組、失敗0・判定なし0、最大相対差 2.27386e-07
+  再メッシュFD: 未実施
+  内部工程: 順解析 1.78389 s、随伴・感度 0.349161 s。ホスト検証全体 24.6819 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_prism_taylor_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_user54_20261112_v1: passed（検査終了=True）
+  実数: 磁石54 / 有効変数15、CPU 1スレッド、DOF 1171499、非線形残差 5.20028e-13
+  保存された表示名: 98磁石・27角度 / ROI z=40 mm
+  保存磁場との一致: 判定=True、ポテンシャル相対L2 4.72418e-15、ROI磁場最大差 2.15783e-16 T
+  随伴解 2右辺、感度15列、FD代替0列
+  残差ALE: 4組、失敗0・判定なし0、最大相対差 1.70964e-08
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 51.2156 s、随伴・感度 67.7299 s。ホスト検証全体 146.352 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_user54_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_user54_steps_20261112_v2: passed（検査終了=True）
+  実数: 磁石54 / 有効変数15、CPU 4スレッド、DOF 1171499、非線形残差 5.19985e-13
+  保存された表示名: 98磁石・27角度 / ROI z=40 mm
+  保存磁場との一致: 判定=True、ポテンシャル相対L2 4.85387e-15、ROI磁場最大差 2.293e-16 T
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 2組、失敗0・判定なし0、最大相対差 0.014522
+  内部工程: 順解析 24.1408 s、随伴・感度 6.0002 s。ホスト検証全体 159.122 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_user54_steps_20261112_v2/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_user54_threads1_clean_20261112_v1: passed（検査終了=True）
+  実数: 磁石54 / 有効変数15、CPU 1スレッド、DOF 1171499、非線形残差 5.20004e-13
+  保存された表示名: 98磁石・27角度 / ROI z=40 mm
+  保存磁場との一致: 判定=True、ポテンシャル相対L2 4.85588e-15、ROI磁場最大差 2.4293e-16 T
+  随伴解 2右辺、感度15列、FD代替0列
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 58.0451 s、随伴・感度 67.5837 s。ホスト検証全体 125.074 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_user54_threads1_clean_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_user54_threads2_20261112_v1: passed（検査終了=True）
+  実数: 磁石54 / 有効変数15、CPU 2スレッド、DOF 1171499、非線形残差 5.20007e-13
+  保存された表示名: 98磁石・27角度 / ROI z=40 mm
+  保存磁場との一致: 判定=True、ポテンシャル相対L2 4.83486e-15、ROI磁場最大差 1.79928e-16 T
+  随伴解 2右辺、感度15列、FD代替0列
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 34.9909 s、随伴・感度 37.4533 s。ホスト検証全体 75.8432 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_user54_threads2_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_user54_threads2_clean_20261112_v1: passed（検査終了=True）
+  実数: 磁石54 / 有効変数15、CPU 2スレッド、DOF 1171499、非線形残差 5.20035e-13
+  保存された表示名: 98磁石・27角度 / ROI z=40 mm
+  保存磁場との一致: 判定=True、ポテンシャル相対L2 4.78548e-15、ROI磁場最大差 2.07925e-16 T
+  随伴解 2右辺、感度15列、FD代替0列
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 34.2758 s、随伴・感度 36.989 s。ホスト検証全体 71.2197 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_user54_threads2_clean_20261112_v1/validation/adjoint_numerics/report.json
+- runs/gui_adjoint_check_user54_threads4_clean_20261112_v1: passed（検査終了=True）
+  実数: 磁石54 / 有効変数15、CPU 4スレッド、DOF 1171499、非線形残差 5.20021e-13
+  保存された表示名: 98磁石・27角度 / ROI z=40 mm
+  保存磁場との一致: 判定=True、ポテンシャル相対L2 4.85186e-15、ROI磁場最大差 1.74992e-16 T
+  随伴解 2右辺、感度15列、FD代替0列
+  残差ALE: 未実施
+  同一接続メッシュの場/Taylor: 未実施
+  再メッシュFD: 未実施
+  内部工程: 順解析 24.8474 s、随伴・感度 21.7013 s。ホスト検証全体 47.3333 s（速度比較には使用しない）
+  根拠: runs/gui_adjoint_check_user54_threads4_clean_20261112_v1/validation/adjoint_numerics/report.json
+
+最適化全体の実測（完了・同条件確認済み）
+- gui/validation/adjoint_cylinder_optimization_20261112_v2.json
+  対象: {'kind': 'synthetic_fixture', 'fixture': 'cylinder', 'description': 'Small labelled numerical test; not the original 98-magnet design.'} / 実数 4磁石・2変数。同一入力=True、同一精度・停止条件=True。
+  ホスト実測 FD/随伴 = 2.98092 倍。両方式の最適化収束フラグ=True。
+  finite_difference: 18.9307 s、停止=converged、FEM求解8、評価8、保存場の最大非線形残差 6.37836e-13
+  adjoint: 6.35062 s、停止=converged、FEM求解2、評価2、保存場の最大非線形残差 6.37541e-13
+  終点 J: FD=0.0001694、随伴=0.0001694、相対差=1.92007e-15
+  終点 mean_mT: FD=3.20452、随伴=3.20452、相対差=1.38582e-16
+  終点 total_RMS_ppm: FD=40808.2、随伴=40808.2、相対差=7.13185e-16
+  終点 residual_RMS_ppm: FD=12880.2、随伴=12880.2、相対差=9.88562e-16
+  終点角度の最大差 0 rad。異なる終点の比較であり、磁場計算の数値一致検証とは別です。
+
+速度比較から除外した試行
+- gui/validation/adjoint_cylinder_optimization_20261112_v1.json: finite_difference=cancelled。未完了・キャンセル・失敗、または同一条件/収束/参照不変の検証不足。高速化率には使用しない。
+- gui/validation/adjoint_user54_two_variable_optimization_20261112_v1.json: 結果なし。未完了・キャンセル・失敗、または同一条件/収束/参照不変の検証不足。高速化率には使用しない。
+
+CPUスレッド数と内部工程時間
+- 1 → 2スレッド。メッシュ・数値処理コード一致=False
+  順解析: 58.0451 → 34.9909 s、内部工程倍率 未記録
+  随伴・感度: 67.5837 → 37.4533 s、内部工程倍率 未記録
+  内部の単一工程の実測。ホスト総時間は検証項目数や起動待ちを含むため倍率を算出しない。最適化全体の高速化率ではない。
+  根拠: runs/gui_adjoint_check_user54_threads1_clean_20261112_v1/validation/adjoint_numerics/report.json / runs/gui_adjoint_check_user54_threads2_20261112_v1/validation/adjoint_numerics/report.json
+- 1 → 2スレッド。メッシュ・数値処理コード一致=True
+  順解析: 58.0451 → 34.2758 s、内部工程倍率 1.69347
+  随伴・感度: 67.5837 → 36.989 s、内部工程倍率 1.82713
+  内部の単一工程の実測。ホスト総時間は検証項目数や起動待ちを含むため倍率を算出しない。最適化全体の高速化率ではない。
+  根拠: runs/gui_adjoint_check_user54_threads1_clean_20261112_v1/validation/adjoint_numerics/report.json / runs/gui_adjoint_check_user54_threads2_clean_20261112_v1/validation/adjoint_numerics/report.json
+- 1 → 4スレッド。メッシュ・数値処理コード一致=True
+  順解析: 58.0451 → 24.8474 s、内部工程倍率 2.33606
+  随伴・感度: 67.5837 → 21.7013 s、内部工程倍率 3.11427
+  内部の単一工程の実測。ホスト総時間は検証項目数や起動待ちを含むため倍率を算出しない。最適化全体の高速化率ではない。
+  根拠: runs/gui_adjoint_check_user54_threads1_clean_20261112_v1/validation/adjoint_numerics/report.json / runs/gui_adjoint_check_user54_threads4_clean_20261112_v1/validation/adjoint_numerics/report.json
+
+診断と解釈の範囲
+- gui/validation/slsqp_stride_regression_20261112.json: 診断資料。全最適化の速度比較から除外。
+- 磁場一致は同じ形状・メッシュ・材料・ROI・収束精度で比較した値を評価する。最適化の終点が異なるときの磁場差をGPU計算誤差とは呼ばない。
+- 同一メッシュ接続の変形差分/Taylor検証は離散モデルの随伴微分を検証する。再メッシュ差分はメッシュ生成のばらつきを含む。両者を区別し、不一致を隠さない。
+- 残差ALE検証は離散残差の形状微分の検査であり、全変数の独立FEM有限差分一致を意味しない。
+- 2右辺の随伴解から目的関数と平均磁場制約の勾配を得る。形状生成の差分を用いる半解析的な部分は残る。これは全パラメータについてFEMを差分再計算する方式とは計算回数が異なる。
+- ホスト総時間にはGUI実行準備・解法・勾配・出力・終了処理を含む。WSL内部工程タイマーとは時計と対象範囲が異なるため混ぜない。
+- 全最適化の倍率は、同じ入力・停止条件の少数テストケースにおける実測。停止理由と終点品質を併記し、本番54磁石15変数への倍率を外挿しない。
+- 取消したSLSQP配列配置不具合の試行は診断資料。修正は有限差分と随伴法の両方に共通適用し、不具合修正前の時間を高速化の分母に使わない。
+
