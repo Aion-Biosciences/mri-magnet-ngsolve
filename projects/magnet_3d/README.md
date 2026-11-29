@@ -35,3 +35,7 @@ snapshotsは凍結、書き込み実行禁止。新しい別作業フォルダ�
 ## 2026-11-26 の保存結果
 
 - [Magnet Studio・Fusion 360連携の更新と追加13 run](snapshots/session_20261126_magnet_gui_fusion/README.md)：保存結果の再利用とXZ断面出力。原本の磁場・メッシュは維持し、今回の新規FEM計算は行っていません。
+
+## 2026-11-30 snapshot
+
+- [Magnet Studio NMR / RF stages 1-4](snapshots/20261130_rf/README.md): source, validation and compact RF run records.

@@ -1,0 +1,55 @@
+Magnet Studio 0.3.0 — visual array editing acceptance
+Date: 2026-11-12 JST
+
+Implemented
+  A persistent 3D scene beside a scrollable recipe editor.
+  Clicking an inner magnet selects its source site and highlights all mirrored
+    and depth copies. The clicked body has an additional gold highlight.
+  Inline dimensions, magnetic strength, depth profiles and shared angles.
+  Explicit shared-setting scope and optional dedicated type/depth copies.
+  Selectable empty lattice cells and disabled-site markers.
+  Automatic debounced geometry-only previews through the existing Python generator.
+  Draft display remains separate from CAD-checked candidate and accepted project.
+  Resize handle (pointer and keyboard), project/editor collapse, compact diagnostics.
+  Clipped/hidden surfaces, right-click and drag gestures do not create false selections.
+
+Validation
+  Python: 80 passed, 73 subtests passed, 18.84 s.
+    Local one-worker/one-thread profile; pytest tests -q -p no:cacheprovider.
+  JavaScript: 32 passed; node --test tests/*.test.js.
+  JS syntax checks passed.
+  New API tests verified no CAD/envelope call for /api/array/draft, explicit
+    geometry_only=true/applicable=false, ownership checks, numerical generation
+    consistency including automatic pitch, and reference/source immutability.
+  Race tests covered coalesced requests, cancelled/stale responses and errors.
+  Geometry selection tests include actual Three Raycaster intersections with clipping.
+
+Interactive checks
+  98-magnet source case loaded as 9 right sites, 96 inner magnets, 27 shared angles.
+  3D click selected r2_x0 and opened its site editor; corresponding magnets highlighted.
+  Width 5 -> 4.5 mm automatically updated unchecked geometry while accepted REV 0
+    and Apply-disabled state were retained. Returning to 5 restored accepted display.
+  Dedicated type copy reduced the edit scope from 6 sites to the selected site.
+  Changed width, CAD preview, Apply and Undo worked; selected r2_x0 was retained.
+    The test edits were discarded; no source conditions or saved project were overwritten.
+  Expanded lattice to 3 columns / 4 rows, selected empty cell (column 1 / row 4)
+    in 3D, and added a site. Preview count became 108 total magnets. Discard restored 98.
+  Incomplete numeric input was retained and remained reachable for correction.
+  Project collapse, editor collapse, and keyboard width adjustment worked.
+  Responsive test: effective CSS viewport 1024 x 640 (browser viewport override
+    1280 x 800 at existing zoom). Scene and editor remained simultaneously visible:
+    scene width 453.93 px, editor width 330 px. Viewport override was reset afterward.
+  Final observed browser console errors/warnings: none.
+
+Runtime / scope
+  http://127.0.0.1:8768/ — version 0.3.0, solver_enabled=false.
+  Existing Start_Magnet_GUI.cmd and Python environment reused.
+  No FEM solve, mesh generation, optimization, GPU/package installation or Git action.
+  reference/ and original run folders were not written.
+  Geometry-only previews do not certify clearance and cannot enable Apply.
+  Saved field plots still represent the original solved conditions.
+
+Files
+  studio_3d_edit_20261112.jpg — full-size visual editing screen
+  studio_compact_20261112.jpg — compact viewport check
+  ../README.txt — updated operation guide

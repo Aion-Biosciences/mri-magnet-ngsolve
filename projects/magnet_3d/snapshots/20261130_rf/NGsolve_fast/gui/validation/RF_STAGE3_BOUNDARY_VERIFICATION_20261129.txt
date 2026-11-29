@@ -1,0 +1,66 @@
+RF 第3章: 有限導体に対する境界インピーダンスの独立検証 (2026-11-29)
+
+目的
+  実装した境界インピーダンス(IBC)の電力収支だけでは、離散弱形式に内在する
+  エネルギー恒等式を検査している側面がある。そこで同じコイル・有限導体を、
+  導体内部まで体積メッシュで解く方法と、導体を除去してIBCで解く方法で比較した。
+  損失だけでなくインピーダンスと観測点の複素磁場を比較する。
+
+実装・保存場所
+  gui/magnet_gui/rf_boundary_benchmark.py
+  gui/tests/test_rf_boundary_benchmark.py
+  runs/rf_stage3_boundary_20261129_v1/validation/global_boundary.json
+  runs/rf_stage3_boundary_20261129_v1/validation/global_boundary_refinement.json
+  tools/manage.py prepare --name rf_stage3_boundary_20261129_v1 --profile local で準備。
+  CPU/NGSolve/BLAS各1スレッド、referenceは変更していない。
+
+独立問題
+  半径2mmの有限導体球。平均半径3mm、中心高さ3mm、断面0.4mm×0.4mmの
+  環状一様電流コイルを配置し、1Armsで励振。
+  軸対称Aφ問題をNGSolveの複素H1で解き、a=jωAφとする。
+  curl(a eφ)=(-∂za, ∂ra+a/r)、積分Jacobianは2πr。
+  体積モデルは内部のσとμ'-jμ''を解く。IBCは同じ球を除去し、境界に
+  ∫(a v/Zs)2πr ds を加える。Zs=sqrt(jωμ/σ)。
+  軸対称なので電流は閉じた方位角方向に流れ、電位による電荷保存補正は不要。
+  球とコイル間の結合場を両モデルで改めて解いており、損失値の置換ではない。
+
+数値結果
+  Cu: σ58MS/m、μr=1、1MHz、外部境界50mm。
+    体積: Z=0.0001077394544+j0.0669728868313Ω
+    IBC : Z=0.0001078629374+j0.0669727743656Ω
+    抵抗/球損失の差: 0.11461% (1Armsのため抵抗値とWが数値上一致)。
+    複素磁場の差: 約0.00076% (3観測点のベクトルノルム)。
+  同じCu、4MHz: 抵抗差0.02828%。
+  仮の磁性導体 σ6MS/m、μr=20-j3、1MHz: 抵抗差0.05852%、磁場差0.00229%。
+    この物性は数値検証用であり、SS400の実測値ではない。
+
+メッシュと外部領域
+  Cu1MHzで表面hを減衰長の0.4倍→0.2倍、外部hを0.6mm→0.45mmへ変更。
+  p=3、外部境界22.5mmを固定した体積抵抗の変化は3.65e-8相対。
+  外部境界15→22.5mmでは抵抗が1.48%変わったため、さらに拡大した。
+  22.5→33.75mm: 0.431%、33.75→50mm: 0.125%へ減少。
+  統合量の外部領域変化は1%未満に達している。
+  最大166,858自由度の軸対称スカラー問題、1ケース最長約5.5秒。
+  すべて真の線形残差と独立積分の電力収支のゲートを通過。
+
+別の解析解確認
+  球を取り除いたコイルについて、Biot–Savartによる矩形断面環状コイルの
+  軸上磁場を独立Gauss積分で計算。50mm境界のFEM値との差は0.04852%。
+  2πr、長さ、電流規格化、磁束密度の換算が整合することを確認した。
+
+認定できる範囲
+  有限サイズ・滑らかな曲面・軸対称のコイル/導体について、IBCの全体場への反作用、
+  体積損失との一致、複素磁場を確認した。局所多層の厚み方向は別報告で検証済み。
+  これだけで実機の絶対Qを保証しない。非軸対称の表面電荷、鋭い角、接触界面、
+  絶縁めっき継ぎ目、材料の実測周波数/バイアス依存は別の検証課題として残る。
+  実際のPCB/リッツ配線形状には、個別のメッシュ・外部領域収束が必要。
+
+一次資料
+  Abaqus eddy-current variational formulation:
+    https://docs.software.vt.edu/abaqusv2026/English/SIMACAEANLRefMap/simaanl-c-eddycurrent.htm
+  Axisymmetric magnetic-vector-potential formulation:
+    https://ousar.lib.okayama-u.ac.jp/files/public/3/30283/20160528022218498161/fulltext.pdf
+  Ansys Maxwell 2D impedance boundary (skin depth/source-distance assumptions):
+    https://ansyshelp.ansys.com/public/Views/Secured/Electronics/v251/en/Subsystems/Maxwell/2DImpedanceBoundary.htm
+  Curvature corrections in higher-order surface impedance:
+    https://re.public.polimi.it/handle/11311/1151353

@@ -1,0 +1,86 @@
+RF Chapter 3: postprocessing provenance and GUI verification (2026-11-29)
+
+Browser verification reported by the parent/root agent through CUA:
+  Corrected ROI excitation fraction displayed: approximately 37.5%.
+  Corrected ideal terminal SNR displayed: approximately 0.4413.
+  B amplitude, B component phase, J component phase, and time-average loss
+  controls were exercised without errors.
+  Historical results using the old ROI stopping criterion displayed the
+  explicit legacy-integration/re-evaluation warning.
+  This record distinguishes the parent's browser observation from the
+  circuit/NMR subagent's automated tests below.
+
+Comparison grouping:
+  Original EM-producing runtime provenance remains part of the group key.
+  Effective postprocessing uses postprocessing_runtime_manifest when present,
+  otherwise runtime_manifest, comparing the same numerical module closure:
+    rf_circuit.py, rf_nmr.py, nmr_physics.py,
+    rf_bias_reader.py, native_field_reader.py.
+  Driver filenames alone do not divide equivalent numerical implementations.
+  ROI quadrature policy, sample powers, minimum/maximum count, required
+  consecutive passes, volume tolerance and signal tolerance are also compared.
+  Different stopping policies or postprocessing hashes cannot be presented as
+  a material-only sensitivity range. Incomplete code evidence remains explicit.
+  The RF result catalog now preserves field_origin and the effective
+  postprocessing manifest, so catalog-only comparisons use the same evidence
+  as the complete saved report.
+
+Non-FEM verification by circuit/NMR subagent:
+  Node rf_sensitivity.test.js + rf_device_panel.test.js: 31 passed.
+  Python test_rf_device_storage.py catalog provenance test: 1 passed.
+  Checks cover changed NMR code, changed EM code, changed quadrature policy,
+  equivalent normal/reprocessed numerical code, and catalog propagation.
+
+No new field solves, active snapshot edits, or numerical-core changes were
+performed for this provenance-grouping correction.
+
+Additional parent/root CUA verification, production port 8768:
+  Opened the automatically saved compact PCB .magnetresult through the saved
+  results dialog. Restored Qinternal=4.679, SNR=0.0009753 and ROI=3.825%, with
+  the 65,536-point convergence record. No JavaScript errors.
+  Selected Cu20 result against the baseline: Q change +0.9864%, SNR -0.2349%,
+  coil lower Z 7.02 vs 7.00 mm. The placement-change warning was visible.
+  Selected low-mu against the baseline: Q +0.6166%, SNR -1.168%.
+  The actual material-only range included two cases, Q=4.6792..4.7081 and
+  SNR=0.00096388..0.00097527. The Cu geometry was excluded from that range.
+  These UI checks triggered no FEM solves. Port 8768 health returned version
+  0.9.0, rf_stage=3, rf_solver_enabled=true after the final server restart.
+
+  Final Litz100 GUI check (20:42 JST): selected the completed Litz result in
+  the same comparison view. Qinternal=21.01, source SNR=0.002569 and ROI=3.825%
+  matched the saved report; material-only grouping remained one case. Opened
+  its saved field in the 3D view and selected B1 vector amplitude. The display
+  showed 1.93873 MHz, T/A, and a distinct calculated-snapshot banner while the
+  PCB editor retained its own inputs. No JavaScript errors or new FEM solves.
+  The original user tab/draft was not reloaded; this used the temporary test tab.
+
+Subsequent snapshot/editor distinction correction (after the 20:42 check):
+  A separate review found that the earlier calculated-snapshot banner was
+  insufficient: the 3D coil was Litz while the dimension summary still showed
+  the PCB draft and the draft calculation button remained enabled.
+  rf_panel.js now derives the displayed dimensions, conductor count and
+  placement checks from the calculated geometry while a snapshot is shown.
+  The 3D summary explicitly identifies the calculated coil type; the right
+  editor explicitly identifies its separate draft and the save target.
+  New solve/preparation and 3D editing handles are disabled in this mode,
+  including direct method calls and after editor-tab regeneration.
+  Returning to the editing conditions restores the original draft geometry
+  and eligible calculation controls. Draft saving preserves the snapshot;
+  editing a condition clears the calculated view without modifying the result.
+
+  Targeted non-FEM verification by circuit/NMR subagent:
+    node --test gui/tests/rf_frontend.test.js gui/tests/rf_device_panel.test.js
+    38 passed, 0 failed.
+    New cases cover distinct Litz/PCB identities, correct summary geometry,
+    disabled launch methods, restoration, draft saving, and edit invalidation.
+
+  Additional browser verification reported by parent/root after reloading:
+    With the PCB draft retained, the Litz snapshot showed outer diameter
+    5.4 mm, 5 conductors and the calculated-Litz label. The right editor
+    retained its explicit PCB editing label. The solve button was disabled.
+    Clicking the return-to-editing button restored PCB outer diameter 5 mm,
+    4 conductors and an enabled solve button; the RF field was hidden.
+    JavaScript errors: 0.
+  These observations are subsequent to, and supersede the ambiguity in, the
+  earlier 20:42 snapshot/editor check. No FEM, Python solver changes, or
+  modification of active/saved numerical data was involved in this UI fix.

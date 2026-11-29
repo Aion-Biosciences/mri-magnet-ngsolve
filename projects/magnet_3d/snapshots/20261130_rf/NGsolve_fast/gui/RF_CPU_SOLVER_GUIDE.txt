@@ -1,0 +1,86 @@
+Magnet Studio — 第2章 CPU複素RFソルバーと数値検証
+更新: 2026-11-29 JST / 0.8.0
+
+この章の範囲
+小規模基準モデルの複素RF場をCPUで求解し、解析式・独立FEM・細分化・電力収支で検証します。
+既存の保存静磁場を読み取る材料内部専用readerも追加しています。
+編集した任意のPCB/リッツ配線、SS400ヨーク、磁石、めっき全体を結合してQを求める機能は第3章です。
+第3章の実装・操作と適用範囲は RF_STAGE3_GUIDE.txt を参照してください。本書の基準モデルとは別の計算結果です。
+共振器Q、RF損失からのNMR SNR、コイル最適化、VNA照合はこの章の結果として表示しません。
+
+GUI操作
+保存した静磁場結果を開き、「RF設計」→「数値検証」を選びます。
+「短い基準検証を実行」または「標準検証を実行」を押すと、独立したRF検証ジョブが作成されます。
+実測の線形残差・電力収支・所要時間、各検証項目の合否と詳細を確認できます。
+未取得の値は「—」で表示し、heartbeatは計算の進捗や収束とは扱いません。
+「検証レポートJSONを保存」で条件・誤差・判定・実装ハッシュを取得できます。
+合格した保存レポートは、そのジョブの固定した実装と条件に対する記録です。
+標準検証はGmsh/GetDPの独立照合を含みます。これらが利用できない場合は完全合格にはしません。
+「保存・ジョブ」の従来の準備操作と「数値検証」は別の操作です。
+
+CPU定式化
+磁気準静的近似、exp(+jωt)、RMS複素振幅、SI単位を使用します。
+Aの代わりにa=jωA、電位vの代わりにu=v/代表長さを未知数として数値スケールを揃えます。
+空間はHCurl(a) × H1(u) × P1ゲージです。高次勾配を除き、残るP1勾配核を弱いCoulomb拘束で除きます。
+空気へ人工導電率を加えて収束させる処理はありません。CPU複素UMFPACKで解きます。
+静磁場の実数SPD用CG/GPU前処理は流用していません。
+直線円形導体は電圧端子と同軸戻り境界を明示します。
+円形単一ターンは周方向の分布起電力で駆動する基準モデルであり、実端子・引出線を持つ実用配線ではありません。
+基準モデルのRac、L=Im(Z)/ω、Qcoil=Im(Z)/Re(Z)は保存します。同調後の共振器Qとは区別します。
+
+受入・損失
+自由度上限を確認してから因子分解を行います。
+真の線形残差は、組立行列と得られた解から自由自由度上で再計算します。
+端子の反力から入力電流/電力を取得し、同じ結合解の導体損失と磁気損失を体積積分します。
+RMS規約ではP=Re(V I*)、Rloss=P/|I|²です。ピーク値の1/2係数を混在させません。
+残差・電力収支・電流連続が許容値を満たさない解は受理・保存しません。
+一般の誘電体内のE・容量・誘電損失・放射はMQS基準ソルバーでは未計算です。未計算の誘電損失を0として足しません。
+E/Jの保存場サンプリングは導体内のみ有効で、導体外には明示的なマスクがあります。Bは計算メッシュ内で評価します。
+
+材料とDCバイアス
+rf_material_law.py: 周波数・Hバイアス・温度によるスカラーRF物性の評価と損失密度。
+受動材料はμ=μ′−jμloss、ε=ε′−jεlossです。未知物性をゼロ補完しません。
+範囲外は既定で拒否し、明示したholdだけ警告付きで許可します。
+σによる渦電流と複素μ/εに含まれる損失の二重計上を防ぎます。
+rf_bias_reader.py: 元の保存ポテンシャルと保存した構成則から、空気・鉄・磁石内部のH0/B0を評価します。
+静的dB/dHをRF増分透磁率とみなしません。RF材料の異方性は未検証のため現在は拒否します。
+実際のSS400やNiの物性同定・測定一致は今回の数値検証とは別です。
+詳細と保存結果の照合: RF_STAGE2_MATERIALS.txt
+
+保存・再現・ジョブ管理
+tools/manage.pyのlocal準備経路で固有のruns/rf_*を作り、CPU1/NGSolve1/BLAS1で実行します。
+config/rf_validation_request.jsonにsuiteと参照元、validation/に入力・実装のSHA256を保存します。
+output/rf_validation.jsonがGUIに表示するレポートです。output/benchmarks/に個別検証の入力・結果・場を保存します。
+複素ネイティブ場はmesh.native.json、solution.sol、metadata.json（条件・単位・検証・ファイルハッシュ）です。
+曲面メッシュの丸めを避けるため、固定型のNGSolve/Netgenバイナリアーカイブを格納します。任意Python pickleを読み込みません。
+読込時はNGSolve版、ファイルハッシュ、空間の自由度を照合します。同じNGSolve版での再現を対象とします。
+RF検証と静磁場ジョブは同じ排他制御を使います。RF検証によって元の静磁場・ROI・磁石条件を書き換えません。
+中止は処理境界で反映します。応答がない場合は停止要求から10秒後に子プロセスを停止します。
+ホスト監視の上限は30分です。中止・上限到達・異常終了では未完了場を計算成功として公開しません。
+独立照合用の公式ポータブルGmsh/GetDPはtools/rf_external/に配置し、使用版とハッシュを記録します。
+元のreference/とプロジェクト外のソースは変更しません。
+
+主要ファイル
+gui/magnet_gui/rf_solver.py             3D複素A–v、電力、保存再読込
+gui/magnet_gui/rf_analytic.py           解析式
+gui/magnet_gui/rf_validation_models.py  導体板・軸対称コイル等の独立な縮約基準
+gui/magnet_gui/rf_independent.py        Gmsh/GetDP照合
+gui/magnet_gui/rf_benchmarks.py         標準ベンチマークと判定
+gui/magnet_gui/rf_material_law.py       RF物性・損失
+gui/magnet_gui/rf_bias_reader.py        保存DC場の材料内部評価
+gui/magnet_gui/rf_validation_worker.py  スナップショットからのCPU検証ジョブ
+
+一次資料
+NGSolve Maxwell / HCurl documentation:
+https://docu.ngsolve.org/latest/i-tutorials/unit-2.4-Maxwell/Maxwell.html
+GetDP official reference manual (complex magnetodynamics):
+https://getdp.info/dev/doc/texinfo/getdp.pdf
+解析式の個別出典と使用した数値条件は保存レポートを参照してください。
+
+実施済み検証（2026-11-29）
+標準検証: runs/rf_20261129_164547_86d7debf/output/rf_validation.json
+6項目・51判定が合格。15回の小規模FEM解析、約89秒、CPU 1スレッド。
+数値詳細: gui/validation/RF_STAGE2_NUMERICAL_20261129.txt
+回帰テスト・GUI確認・元データと実行コードのハッシュ照合:
+gui/validation/RF_STAGE2_INTEGRATION_20261129.json
+初回の外部領域収束未達は別ジョブの履歴として残し、基準を緩めず細分化を追加して再検証しました。

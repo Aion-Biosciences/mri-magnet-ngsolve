@@ -1,0 +1,109 @@
+Internal implementation contract — 2026-11-11
+Public recipe schema: inner-array/1.0 (not the old draft example).
+Project property: array_recipe. Original bodies/physics remain unchanged until Apply.
+
+recipe = {
+ schema_version: "inner-array/1.0", id: "inner_array",
+ grid: {columns:2, rows:3, rotation_deg:0, shear_deg:13,
+        pitch_mode:"manual"|"auto", pitch_x_mm:7.6, pitch_z_mm:7.6, pitch_ratio:1,
+        anchor_mode:"manual"|"auto", origin_x_mm:8.3, origin_z_mm:4.55, lower_z_mm:1},
+ clearance: {minimum_mm:0.5, extra_xz_mm:0, extra_center_mm:0,
+             check_mode:"current"|"full_rotation"},
+ types: [{id,name,kind:"rectangle"|"circle",width_mm,height_mm,radius_mm,
+          material_id,mu_r,Br_T}],
+ depth_profiles: [{id,name,mode:"span"|"length",span_mm,count,segment_length_mm,extra_gap_mm}],
+ sites: [{id,name,enabled:true,position_mode:"grid"|"world"|"local",i,j,x_mm,z_mm,
+          type_id,depth_id,angle_group_ids:[group-id-center-outwards],
+          type_id_by_depth_group?:[type-id-center-outwards]}],
+ angle_groups: [{id,name,value_deg,min_deg,max_deg,fixed,mode:"coupled"|"magnetization"|"fixed",
+                 right_shape_sign: -1|0|1, right_shape_offset_deg,
+                 right_magnetization_sign:-1|0|1,right_magnetization_offset_deg}],
+ managed_body_ids: [original-inner-body-ids],
+ body_bindings: {"site-id:L:0":"original-body-id", ...},
+ migration: { ... informational source counts/warnings ... }
+}
+All lengths mm, angles degrees, Br_T is a nonnegative scalar. XZ magnetization only.
+Optional per-depth-group types preserve legacy zero-Br segments without removing material.
+pitch_ratio = px/pz; auto uses px=lambda*ratio,pz=lambda.
+Site right shape/magnetization angle = sign*group.value_deg + offset.
+Left shape is reflected in x=0, left Br=(right Br_x,0,-right Br_z).
+Depth group index = floor(abs(k-(count-1)/2)). Front/back share same group.
+Body role magnet, geometry.kind prism/cylinder, attach array_site_id, array_side,
+array_segment_index,array_depth_id,array_recipe_id. Preserve original body IDs
+using body_bindings; otherwise stable generated IDs. Retain unrelated bodies and variables.
+managed_body_ids refers only to replaced inner magnets; do not replace outer/yoke/physics.
+Generator returns candidate with fresh array_recipe/normalized bindings, revision+1,
+validation invalidated. Materials/ROI/objective/numerics/contact metadata preserved.
+Each generated design variable uses angle group id/value/bounds; body_ids map actual members.
+Grid site transform: origin + R(phi)*(i*px+j*pz*tan(gamma),j*pz).
+local site transform: origin + R(phi)*(x+z*tan(gamma),z).
+world sites bypass grid transforms. Disabled sites do not generate bodies.
+Automatic anchor uses lower_z_mm and required central clearance; manual anchor is fixed.
+Additional pair clearance: same site+side different segments = minimum+profile.extra_gap;
+other sites = minimum+extra_xz; opposite sides = additionally extra_center.
+Unmanaged obstacles retain project.constraints.minimum_gap_mm; the project minimum must
+equal recipe.clearance.minimum_mm on generated projects. Never lower physical constraints silently.
+
+Backend geometry agent owns magnet_gui/array_recipe.py and tests/test_array_recipe.py:
+  validate_recipe(recipe)->list[str]
+  generate_array(project,recipe)-> {project,recipe,summary}
+  required_pair_gap(project,body_a,body_b)->float (handles recipe/nonrecipe)
+  check_recipe_consistency(project)->list[str] (finite structure/binding and regeneration)
+Do not modify geometry.py/server.py/schema.py: root integrates these.
+Summary includes sites,inner_magnets,independent_angles,pitch_x_mm,pitch_z_mm,
+row_shift_mm,depth_profiles derived dimensions, warnings; field names fixed above.
+No FEM/mesh. Geometry imports permitted; avoid circular schema imports.
+
+Data agent owns magnet_gui/array_migration.py and tests/test_array_migration.py:
+  initialize_recipe(project)-> {recipe,summary,warnings}
+Returns existing recipe or lossless migration of supported current cases; ValueError
+with clear explanation for unsupported cases. Infer 98 standard lattice+3 extras;
+more general supported symmetric rectangles/cylinders may use world sites.
+No repository/schema/server edits. Coordinate with geometry agent if necessary.
+
+Root owns server/schema/geometry integration, docs and overall verification.
+POST /api/array/initialize {project} -> {recipe,summary,warnings}
+POST /api/array/preview {project,recipe} -> {project,recipe,summary,validation,envelope}
+POST /api/array/apply same -> same, reject 409 when CAD/required envelope fails/unknown.
+Preview is provisional even when invalid; Apply alone changes UI's accepted project.
+App.validate uses per-pair extra gaps via geometry.required_pair_gap integration.
+Imported/saved recipe projects must pass consistency; obsolete direct edits cannot
+mutate generated bodies without rebuilding recipe.
+Outer sizing extension (2026-11-12): web/outer_editor.js uses a separate transient
+outer-size/1.0 recipe. /api/outer/initialize derives symmetric groups from accepted
+outer bodies; /draft is display-only, /preview and /apply enforce CAD and any
+existing inner full_rotation constraint. Legacy angle-less recipes preserve bottom
+centers/tilt/Br. New initialization adds anchor_mode=inner_bottom_edge and per-group
+angle={mode:fixed|optimize,initial_deg,min_deg,max_deg}. Dimensions grow from the
+yoke central top boundary. Body and Br rotate rigidly about that Y edge.
+Angles are [0,90); optimized bounds strictly increase and contain the initial angle.
+project.outer_layout persists anchor/angle intent, synchronized with supported_rotation
+design_variables, exact body bindings, Y axis and inner_bottom_edge pivot. Fixed
+variables have bounds equal to the initial value; stored search bounds remain in
+outer_layout. Import/save reject incoherent or missing settings.
+Optional recipe.yoke (persisted as project.outer_yoke) enables support/depth follow:
+mode fixed/follow; optional profile=straight|circular; nonnegative support_margin_mm,
+depth_margin_mm, extra_thickness_mm. Modern straight support margin is outer-end only;
+legacy center mode remains both ends. Circular requires margin=0 and radius=magnet
+support width, centered on the inner bottom edge. Fixed preserves accepted yoke;
+follow rebuilds connected straight/arc supports. Arc thickness>=radius uses a closed
+quarter-sector plus a separate central/base union, never a degenerate wire.
+Straight residual is actual vertical union thickness; circular residual retains
+the source convention support-toe elevation minus common base-bottom elevation,
+not local rim thickness. Optimized maximum angle sets an analytic residual bound.
+Current-angle CAD is required; outer rotation ranges remain explicitly unverified
+for collisions/ROI. The inner rotation envelope lists excluded outer variables.
+No solver executes. Source results and physical constraints remain unchanged.
+Accepted dimensions persist in body geometry; no second authoritative saved recipe.
+Inner/outer editor switching resolves pending drafts before changing the base.
+
+Frontend agent owns web/* and optional tests/array_frontend.test.js:
+New recipe panel replaces individual placement/add/duplicate/array/split/gizmo editing.
+Keep result viewer, ROI/objective, persistence, undo/redo, body read-only inspector.
+Auto initialize draft from every loaded project; provide understandable editing of
+grid/types/profiles/site cells+extra sites/angle groups/clearances and preview/apply.
+Dirty recipe drafts protected on navigation/save; explicit pending state, no stale preview apply.
+3D provisional preview must be visibly distinct, cancel restores accepted project.
+UI save/export saves only accepted coherent project or explicitly prompts to Apply draft.
+Minimum gap one UI source: array clearance; avoid old duplicate constraints field.
+Back end revalidates apply; no client certification.

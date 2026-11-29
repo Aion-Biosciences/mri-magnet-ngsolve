@@ -1,0 +1,90 @@
+RF Chapter 4 CPU backend implementation evidence (2026-11-29 JST)
+
+Scope
+  Selectable linear backend, bounded CPU threading, phase timings, and safe
+  reuse of accepted EQS quadrature order / frequency-independent litz template.
+  Large-device speed and accuracy comparisons are recorded separately by the
+  parent benchmark driver. Tiny tests are not a speedup claim.
+
+Installed solver capability
+  Original Windows NGSolve 6.2.2608: USE_MKL=False, USE_PARDISO=False,
+  USE_UMFPACK=True at build time. Its shipped ngsolve/solvers/mkl_pardiso.py
+  nevertheless registers a Python runtime PARDISO adapter when the mkl wheel
+  and DLL are present. It handles complex matrix storage and constrained DOFs.
+  The workspace .venv-rf with mkl2026.2.2 successfully loads that adapter.
+  The external original environment was only read, not installed into or edited.
+
+Implementation
+  rf_linear_backend.py explicitly selects every inverse; no RF solve relies on
+  NGSolve's process-wide default inverse. The original UMFPACK route remains.
+  A TaskManager surrounds solve_device and the official MKL wrapper reads its
+  active thread count. Calling SetNumThreads without a TaskManager is not a
+  sufficient implementation of MKL parallelism in this adapter.
+  MKL uses the requested sparse ordering, default metis, and the same budget as
+  NGSolve. NumPy/OpenBLAS remains separately limited to one thread by the worker.
+  Complex RF matrices are not treated as real SPD; transpose and Hermitian
+  transpose are distinguished by the installed official solver.
+
+  Public solve_device additions:
+    linear_backend=None, worker_threads=None, fallback_backend=None,
+    linear_ordering=None, prepared_context=None.
+  None resolves explicit numerics fields, with legacy UMFPACK / one-thread
+  defaults. Backends: umfpack, pardiso, cudss. Fallback must be explicitly
+  allowed; requested/effective backend, failed attempt and timings are saved.
+  Cancellation and timeout never trigger a CPU fallback.
+
+  report.phase_seconds separates material, CAD/mesh, DC bias, spaces, template,
+  forms, MQS assembly, gauge pins, factorization, RHS, residual/loss and EQS.
+  EQS records setup, stiffness/load assembly, lift, factorization, RHS solves,
+  floating constraints and residual/energy integration for every trial.
+  Factorization metadata counts actual RHS applications, including rejected
+  EQS quadrature trials; nested timings must not simply be summed.
+
+  prepared_context is process-local and bound to native mesh object identity,
+  geometry signature, FE order and sample inclusion. A different/remeshed object
+  clears it. Native FE coefficient objects never enter serialized metadata.
+  The litz unit-current Laplace template is frequency-independent and reused
+  only within this scope, with its accepted residual/normalization metrics.
+  The accepted EQS rule can start the next frequency at that rule. A new solve
+  and independent +4-order energy check still occur, with all original residual,
+  power, charge and quadrature thresholds unchanged. The maximum rule does not
+  expand. Skipped lower rules and actual solved RHS count are explicit.
+  Disabling prepared_context retains the original every-frequency trials.
+
+  GPU bridge receives full complex128 CSR on free DOFs. Its matrix action is
+  independently compared with NGSolve, and any symmetric triangle is expanded
+  using transpose, not conjugate transpose. An inconsistent representation is
+  rejected. GPU budget, thread count and cancellation are forwarded to the
+  adapter; callbacks are excluded from report serialization.
+
+Small regression evidence
+  runs/rf_stage4_cpu_probe_20261129 was prepared by tools/manage.py, local.
+  Initial core smoke: 39 tests, 15 subtests passed, 1.58 seconds.
+    validation/cpu_core_smoke.txt
+  GPU budget/cancel forwarding follow-up: 20 tests passed, 0.65 seconds.
+    validation/gpu_forwarding_smoke.txt
+  Tests include the same constrained complex non-Hermitian FE system solved by
+  UMFPACK and PARDISO (relative solution agreement below 1e-10), two RHS uses,
+  CSR matrix-action agreement, explicit fallback, cancel propagation, and EQS
+  bounded rule reuse. All small solve tests use one numerical worker/thread.
+
+Snapshot note for parent benchmarks
+  The first PCB UMFPACK snapshot rf4_pcb_umf1_20261129_v1 preceded the small GPU
+  forwarding patch. rf_device_solver.py and rf_capacitance.py SHA256 are exactly
+  unchanged. Only rf_linear_backend.py added GPU budget/callback propagation,
+  excluded the callback from reports, and prevented fallback on cancellation.
+  CPU factorization and RHS arithmetic are unchanged. Original snapshot remains
+  frozen; comparison records must retain this source distinction.
+
+Primary references
+  Installed official adapter:
+    .venv-rf/Lib/site-packages/ngsolve/solvers/mkl_pardiso.py
+  Intel PARDISO matrix types distinguish complex symmetric (6) from general
+  complex (13), with separate analysis/factorization and solve phases:
+    https://www.intel.com/content/www/us/en/docs/onemkl/developer-reference-c/2026-2/intel-onemkl-pardiso-parameters-in-tabular-form.html
+  PARDISO ordering and factorization implementation:
+    https://www.intel.com/content/www/us/en/docs/onemkl/developer-reference-c/2026-2/intel-onemkl-pardiso-parallel-direct-sparse-solver-iface.html
+
+No Git operation, reference write, heavy solve, optimization, or independent
+concurrent device benchmark was performed by this subtask. Large solves remain
+under the parent's single numerical-slot scheduling.

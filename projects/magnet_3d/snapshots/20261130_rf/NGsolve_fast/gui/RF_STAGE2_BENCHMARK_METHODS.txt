@@ -1,0 +1,87 @@
+RF Chapter 2: numerical benchmark definitions (2026-11-29)
+
+Scope
+All models use SI units, RMS phasors exp(+j omega t), one CPU worker,
+one NGSolve thread and BLAS1 in the managed job. There are no GPU runs.
+The tests establish small-model numerical correctness. They do not determine
+PCB/Litz/SS400/real plating Q, sample loading, matching or measurement accuracy.
+The benchmark launcher does not run an arbitrary GUI coil as a physical device.
+
+B2-01: round conducting wire
+Copper sigma=58 MS/m, radius=100 um, length=400 um, frequency=2 MHz.
+The outer cylindrical return boundary is at radius=400 um. Ends deliberately
+preserve translation invariance. The external flux is that of a perfect coax
+return; this is not an isolated finite wire with an unspecified return path.
+The exact internal impedance per length is
+  Zint/l = q I0(q a) / [2 pi a sigma I1(q a)], q=sqrt(j omega mu sigma).
+Add j omega mu0/(2 pi) ln(b/a) for the external return flux.
+NGSolve solves the 3D HCurl A-v system. R, total/internal X, Q and the mean tangential B/I
+on a 64-point observation circle are compared. h=120/80 um and p=1/2.
+
+B2-02: circular coil
+The prescribed-current axisymmetric annulus has radii 4.5/5.5 mm and z=2/3 mm.
+L is compared with a four-filament-coordinate Maxwell mutual-inductance
+integral (the two axial coordinates reduce to a triangular-weight difference
+integral). B is compared with the volume average of exact Biot-Savart loop
+fields. Orders 64/96 independently check the reference quadrature.
+The vacuum outer domains 30/50/70 mm use identical h, p=3 and coil mesh controls.
+A separate actual 3D conducting ring (r=1 mm, width/thickness=0.4 mm, 100 Hz)
+exercises the core A-v solver. It is driven by a distributed azimuthal EMF,
+with a closed current return. Its low-frequency current density is 1/r.
+Both analytic L and B use the same 1/r weight. Two 3D meshes verify R/Q/loss/B.
+PCB feed leads and a physical lumped capacitor are not included in this test.
+
+B2-03: coil above a conductor and above two conducting layers
+The same 1-A prescribed-current annulus is placed above z=0. Case A uses a
+copper halfspace. Case B uses a 150-um copper layer on a 1-MS/m nonmagnetic
+conducting halfspace. The FEM domain has radius/air height=50 mm and depth=25 mm.
+The reference is the Dodd-Deeds Hankel reflection integral. Its homogeneous
+reflection factor is (mu_r k-q)/(mu_r k+q), q=sqrt(k^2+j omega mu sigma).
+For a layer, use the exact tanh transmission/admittance recursion. The complex
+impedance increment is compared after subtracting the same vacuum coil with
+the same 50-mm outer domain (not the larger domain used for convergence).
+This fixture uses uniform impressed coil current, not a skin-effect solution
+inside a PCB trace. The analytic halfspace is infinite; the FEM is truncated.
+
+B2-04: independent finite element engine
+Official portable Gmsh 4.15.2 and GetDP 3.5.0 are workspace-scoped dependencies.
+Their source URLs, versions and hashes are in tools/rf_external/provenance.json.
+Each benchmark verifies executable hashes and preserves input, mesh and logs.
+GetDP uses the exact translational scalar-Az reduction of the B2-01 physical
+wire on an independent 3D tetrahedral mesh, while NGSolve uses mixed edge A-v.
+The independent solver is not represented as a second general 3D A-v code.
+Its KSP log residual ratio is saved as solver_reported_relative_residual;
+NGSolve's separately recomputed residual is true_relative_residual. Summary
+linear_residual includes only the latter, with the GetDP metric kept separate.
+Two GetDP meshes (20/15 um) check convergence before cross-engine comparison.
+
+B2-05: convergence and energy
+Compare final R/Q/integrated loss/B changes, polynomial order, outer domain,
+and a 3D conducting slab with exact H(0)=1, H(t)=0 diffusion reference.
+Slab surface impedance is q coth(qt)/sigma; h=50/35/25 um at 2 MHz.
+Port power is independently compared with the integrated Joule loss.
+No local maximum current-density value is used as the convergence criterion.
+
+B2-06: persistence
+Save mesh, complex field coefficients, model/solver/material metadata and
+checksums. Reload the native field and compare complex B/E/J at conductor
+and air observation points. E/J in air are explicitly unavailable in the
+conductor-only MQS potential model. No field is silently extrapolated.
+
+Acceptance
+Final reference/mesh-change targets are 1% for the stated R/Q/B metrics.
+Actual thresholds and measured values are saved per check in validation_report.json.
+Residual and power gates are stricter than 1% (typically 1e-8 and 1e-6/1e-4).
+Missing independent tools, failed numerical solves or failed checks do not pass.
+Smoke runs only the wire and native persistence cases, and are never labeled
+complete reference-suite verification. Successful and failed FEM attempts are
+counted separately. Measurement verification remains explicitly unverified.
+
+Primary references
+https://arxiv.org/abs/1303.5452
+https://web.mit.edu/6.013_book/www/chapter10/10.7.html
+https://dlmf.nist.gov/19.34
+https://doi.org/10.1063/1.1656680
+https://digital.library.unt.edu/ark:/67531/metadc1029822/
+https://getdp.info/doc/texinfo/getdp.html
+https://gmsh.info/doc/texinfo/gmsh.html

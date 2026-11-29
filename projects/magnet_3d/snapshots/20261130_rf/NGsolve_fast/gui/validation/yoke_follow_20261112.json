@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-12",
+  "feature": "Outer magnet dimensions with optional automatic yoke support and depth",
+  "local_profile": {"workers": 1, "OMP_NUM_THREADS": 1, "OPENBLAS_NUM_THREADS": 1, "MKL_NUM_THREADS": 1},
+  "scope": "Pure geometry, Open CASCADE checks, local API and browser GUI. No mesh, FEM solve or optimization.",
+  "supported_saved_cases": 18,
+  "tests": {
+    "full_python_suite_before_final_readout_refinement": {"passed": 140, "subtests_passed": 276, "seconds": 44.53},
+    "final_outer_and_yoke_python_suites": {"passed": 41, "subtests_passed": 78, "seconds": 16.23},
+    "final_javascript_suite": {"passed": 71}
+  },
+  "checks": [
+    "Follow off preserves yoke geometry and rejects insufficient support",
+    "Follow on expands actual full bottom-face contact for width 32 mm and depth 76 mm",
+    "One connected yoke solid, physical constraints, material and magnetization preserved",
+    "Support and depth margins do not accumulate on repeated apply",
+    "Slotted yoke preserves separated support intervals; closing slots is rejected",
+    "Actual remaining thickness is measured across polygon edges and Y intervals",
+    "Forged remaining-thickness metadata cannot attest a thinned yoke",
+    "Fitted geometry is measured even after follow is switched off",
+    "Save, reload, import and inner-array edits retain the fitted geometry and settings",
+    "Browser live preview, verified apply and undo"
+  ],
+  "browser_example": {
+    "source_case": "opt_3mm6seg_raise_addlower_depth70_roi40_gpu_20261108_v1",
+    "outer_magnet_mm": {"width": 32, "height": 20, "depth": 76},
+    "yoke_settings_mm": {"support_margin_each_side": 0.2, "depth_margin_each_end": 1, "extra_thickness": 1},
+    "yoke_readout_mm": {"width": 99.98273, "depth": 78, "height": 12.93065, "remaining": 4, "required": 4},
+    "persisted": false
+  },
+  "limitations": [
+    "Following an arc-support yoke explicitly replaces its rounded outside edges with straight-sided supports",
+    "Central top elevation and width are preserved; the continuous base is lowered only as required",
+    "Remaining thickness denotes vertical steel thickness, not minimum wall-normal thickness",
+    "Original magnetic field results are unchanged and do not represent edited geometry"
+  ]
+}

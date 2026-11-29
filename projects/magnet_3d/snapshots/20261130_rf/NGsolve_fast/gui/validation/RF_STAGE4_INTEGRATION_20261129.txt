@@ -1,0 +1,231 @@
+RF第4章 GUI最適化 統合検証（保存済みデータからの集計）
+作成UTC: 2026-11-29T14:33:41.954140+00:00
+この集計による新規FEM求解: 0 / ネイティブ場の読込: 0
+全対象の終了: 確認済み
+最新のPCB判定（RF次数2）: 精度未認定。受理場と探索結果は保存したが、1%の細分化目標は未達。メッシュ・損失の追加収束検討が必要。
+最新のLITZ判定（RF次数1）: 初期・選択候補の細分化比較に合格。実物との一致保証は別。
+PCBの実行合計: 4ジョブ / 18評価 / 63分47.6秒（3827.564233秒）。
+  うち最終ジョブ: RF次数2 / 4評価 / 24分32.5秒。
+LITZの実行合計: 1ジョブ / 6評価 / 12分30.3秒（750.3003066秒）。
+合計は追加の収束検討を含む各APIジョブの計時区間の和。単一の最適化時間ではなく、ジョブ間の待機・手動調査も含まない。
+
+計時の範囲
+主値はGUIと同じApp.rf.optimize API呼出から、条件準備・CAD/再メッシュ・全候補・初期/最良の細分化・保存・ロック解放までの実測。
+ブラウザの描画・HTTP通信時間は含まない。既存の静磁場を固定して利用し、静磁場の再計算は行わない。
+CPU1で同じ最適化履歴を再実行していないため、最適化全体の高速化倍率は未測定。
+別途測定した同一メッシュでの1候補全RF評価の倍率を、最適化全体の倍率として扱わない。
+
+別測定: 同一メッシュの1候補全RF評価
+保存メッシュの読込後から周波数掃引・回路・NMR・保存を計時。CAD/メッシュ生成とメッシュ読込はこの比較の計時に含まない。
+  litz cudss/8thread / RF次数1: 113.986秒 / CPU1比 6.3825倍
+  litz pardiso/8thread / RF次数1: 103.556秒 / CPU1比 7.02536倍
+  litz umfpack/1thread / RF次数1: 727.517秒 / CPU1比 1倍
+  pcb cudss/8thread / RF次数1: 75.9808秒 / CPU1比 7.30761倍
+  pcb pardiso/8thread / RF次数1: 47.5278秒 / CPU1比 11.6824倍
+  pcb umfpack/1thread / RF次数1: 555.238秒 / CPU1比 1倍
+  この倍率を異なる次数（P2）の最適化や別規模のモデルへそのまま適用しない。
+
+実行: rf4_pcb_optimization_20261129_v1
+状態: completed
+managed job: rf_20261129_221046_8bb6ef25
+GUI全体実測: 570.045秒 / worker探索・検証: 560.188秒
+予算/探索停止理由: 6/6評価、時間上限3600秒、理由=budget_exhausted
+数値精度: 未認定
+実行: pardiso / 8 threads / RF次数 1
+固定DC: gui_20261129_190506_880d313a
+条件固定照合: True
+候補                 内径mm        SNR          Qinternal      R[ohm]       L[H]
+  baseline                  2   0.000975272        4.6792     0.0183241   7.13382e-09
+  best                    2.5    0.00100453       4.88379     0.0202778   8.23506e-09
+  baseline_refined          2   0.000977804       4.76294     0.0182857   7.24501e-09
+  best_refined            2.5    0.00100193       4.94798       0.02029    8.3487e-09
+  selected_final          2.5    0.00100193       4.94798       0.02029    8.3487e-09
+SNR改善: 探索メッシュ 2.99975% / 独立細分化どうし 2.46693%
+最終表示はselected_final。受理済みならrefine_bestの場・条件を保存。探索bestとは区別する。
+  baseline_changes [%]: snr_terminal=0.259701, q_internal=1.78951, resistance_ohm=0.209597, inductance_H=1.55853, terminal_signal_rms_V=0.154575
+  best_changes [%]: snr_terminal=0.258948, q_internal=1.3142, resistance_ohm=0.0601497, inductance_H=1.37998, terminal_signal_rms_V=0.228955
+  順位反転=False / 初期に対する改善が推定離散化差を超える=True
+  1%超過: baseline_changes/q_internal=1.78951%, baseline_changes/inductance_H=1.55853%, best_changes/q_internal=1.3142%, best_changes/inductance_H=1.37998%
+  探索上位2候補のSNR差=0.00487413%。上位候補すべての細分化比較ではなく、僅差の順位は認定しない。
+最終条件/場対応=True / summary対応=True
+保存: RFOPT_UNVERIFIED_20261129_221047_JST_PCB_T1_ID2.5mm_L1_Q4.948_SNR0.0010019_2b56ce662d97.magnetresult
+  archive SHA256: 2d59ec64cb8c873a33b12492ffbc5ffa76d600643b9ba86a2d6d5e8d7e1120ab
+  保存データ監査: passed
+  監査記録: runs/rf4_opt_audit_pcb_20261129_v1/validation/rf_optimization_audit.json
+
+実行: rf4_pcb_optimization_fine_20261129_v1
+状態: completed
+managed job: rf_20261129_222130_b5a6d285
+GUI全体実測: 642.161秒 / worker探索・検証: 631.922秒
+予算/探索停止理由: 4/4評価、時間上限3600秒、理由=budget_exhausted
+数値精度: 未認定
+実行: pardiso / 8 threads / RF次数 1
+固定DC: gui_20261129_190506_880d313a
+条件固定照合: True
+候補                 内径mm        SNR          Qinternal      R[ohm]       L[H]
+  baseline                  2   0.000977804       4.76294     0.0182857   7.24501e-09
+  best                    2.5    0.00100193       4.94798       0.02029    8.3487e-09
+  baseline_refined          2   0.000981985       4.82845     0.0181961   7.30886e-09
+  best_refined            2.5    0.00100842       5.02267     0.0201746   8.42622e-09
+  selected_final          2.5    0.00100842       5.02267     0.0201746   8.42622e-09
+SNR改善: 探索メッシュ 2.46693% / 独立細分化どうし 2.69247%
+最終表示はselected_final。受理済みならrefine_bestの場・条件を保存。探索bestとは区別する。
+  baseline_changes [%]: snr_terminal=0.427582, q_internal=1.37543, resistance_ohm=0.48976, inductance_H=0.881337, terminal_signal_rms_V=0.181352
+  best_changes [%]: snr_terminal=0.648636, q_internal=1.50964, resistance_ohm=0.568927, inductance_H=0.928496, terminal_signal_rms_V=0.361919
+  順位反転=False / 初期に対する改善が推定離散化差を超える=True
+  1%超過: baseline_changes/q_internal=1.37543%, best_changes/q_internal=1.50964%
+  探索上位2候補のSNR差=2.40753%。上位候補すべての細分化比較ではなく、僅差の順位は認定しない。
+最終条件/場対応=True / summary対応=True
+保存: RFOPT_UNVERIFIED_20261129_222131_JST_PCB_T1_ID2.5mm_L1_Q5.0227_SNR0.0010084_b71da564a685.magnetresult
+  archive SHA256: fadb426be352926bbae9a49da6f3c6f7a0c358f4e8e0c7f33bc1312ccc1b21d1
+  保存データ監査: passed
+  監査記録: runs/rf4_opt_audit_pcb_fine_20261129_v1/validation/rf_optimization_audit.json
+
+実行: rf4_litz_optimization_20261129_v1
+状態: completed
+managed job: rf_20261129_223217_408d7c87
+GUI全体実測: 750.3秒 / worker探索・検証: 740.687秒
+予算/探索停止理由: 6/6評価、時間上限3600秒、理由=budget_exhausted
+数値精度: 初期/選択候補の細分化チェックを通過
+実行: pardiso / 8 threads / RF次数 1
+固定DC: gui_20261129_190506_880d313a
+条件固定照合: True
+候補                 内径mm        SNR          Qinternal      R[ohm]       L[H]
+  baseline                  2    0.00256882         21.01    0.00317981   5.49963e-09
+  best                      2    0.00256882         21.01    0.00317981   5.49963e-09
+  baseline_refined          2    0.00256607       21.0578    0.00317767   5.50836e-09
+  best_refined              2    0.00256607       21.0578    0.00317767   5.50836e-09
+  selected_final            2    0.00256607       21.0578    0.00317767   5.50836e-09
+SNR改善: 探索メッシュ 0% / 独立細分化どうし 0%
+最終表示はselected_final。受理済みならrefine_bestの場・条件を保存。探索bestとは区別する。
+探索で初期寸法を維持し、設計改善は得ていない。同じ形状を独立再評価した丸め誤差を改善と解釈しない。
+  baseline_changes [%]: snr_terminal=0.107224, q_internal=0.227604, resistance_ohm=0.0674417, inductance_H=0.15871, terminal_signal_rms_V=0.140888
+  best_changes [%]: snr_terminal=0.107224, q_internal=0.227604, resistance_ohm=0.0674417, inductance_H=0.15871, terminal_signal_rms_V=0.140888
+  順位反転=False / 初期に対する改善が推定離散化差を超える=False
+  探索上位2候補のSNR差=0.228821%。上位候補すべての細分化比較ではなく、僅差の順位は認定しない。
+最終条件/場対応=True / summary対応=True
+保存: RFOPT_20261129_223217_JST_LITZ_T1_ID2mm_N100_Q21.058_SNR0.0025661_8f3a9036ce99.magnetresult
+  archive SHA256: 0f248b5a86fb6532c5d03f8ebf6e34e7de771c9f7d90f37aef54cfc1819d020a
+  保存データ監査: passed
+  監査記録: runs/rf4_opt_audit_litz_20261129_v1/validation/rf_optimization_audit.json
+
+実行: rf4_pcb_optimization_finer_20261129_v1
+状態: completed
+managed job: rf_20261129_224452_945df28b
+GUI全体実測: 1142.82秒 / worker探索・検証: 1131.97秒
+予算/探索停止理由: 4/4評価、時間上限3600秒、理由=budget_exhausted
+数値精度: 未認定
+実行: pardiso / 8 threads / RF次数 1
+固定DC: gui_20261129_190506_880d313a
+条件固定照合: True
+候補                 内径mm        SNR          Qinternal      R[ohm]       L[H]
+  baseline                  2   0.000981509       4.82774      0.018198   7.30871e-09
+  best                    2.5    0.00100774       5.02426     0.0201722   8.42787e-09
+  baseline_refined          2   0.000987459       4.91613      0.018066   7.38588e-09
+  best_refined            2.5    0.00101377        5.1076     0.0200425   8.51036e-09
+  selected_final          2.5    0.00101377        5.1076     0.0200425   8.51036e-09
+SNR改善: 探索メッシュ 2.67259% / 独立細分化どうし 2.66507%
+最終表示はselected_final。受理済みならrefine_bestの場・条件を保存。探索bestとは区別する。
+  baseline_changes [%]: snr_terminal=0.60618, q_internal=1.83078, resistance_ohm=0.725291, inductance_H=1.05586, terminal_signal_rms_V=0.240672
+  best_changes [%]: snr_terminal=0.598806, q_internal=1.65866, resistance_ohm=0.643045, inductance_H=0.97877, terminal_signal_rms_V=0.274837
+  順位反転=False / 初期に対する改善が推定離散化差を超える=True
+  1%超過: baseline_changes/q_internal=1.83078%, baseline_changes/inductance_H=1.05586%, best_changes/q_internal=1.65866%
+  探索上位2候補のSNR差=2.60302%。上位候補すべての細分化比較ではなく、僅差の順位は認定しない。
+最終条件/場対応=True / summary対応=True
+保存: RFOPT_UNVERIFIED_20261129_224452_JST_PCB_T1_ID2.5mm_L1_Q5.1076_SNR0.0010138_10a3dab3a8b4.magnetresult
+  archive SHA256: e675a995f980534ff973432bd0f22a11ae0db97d68550bda68dbdcd67203e01a
+  保存データ監査: passed
+  監査記録: runs/rf4_opt_audit_pcb_finer_20261129_v1/validation/rf_optimization_audit.json
+
+実行: rf4_pcb_optimization_p2_20261129_v1
+状態: completed
+managed job: rf_20261129_230359_545b1f50
+GUI全体実測: 1472.54秒 / worker探索・検証: 1463.92秒
+予算/探索停止理由: 4/4評価、時間上限3600秒、理由=budget_exhausted
+数値精度: 未認定
+実行: pardiso / 8 threads / RF次数 2
+固定DC: gui_20261129_190506_880d313a
+条件固定照合: True
+候補                 内径mm        SNR          Qinternal      R[ohm]       L[H]
+  baseline                  2   0.000989351        5.0541      0.018064   7.59046e-09
+  best                    2.5    0.00101651       5.25059     0.0200276   8.73995e-09
+  baseline_refined          2   0.000994302       5.11634     0.0178927   7.60622e-09
+  best_refined            2.5    0.00102118       5.30848     0.0198552   8.75532e-09
+  selected_final          2.5    0.00102118       5.30848     0.0198552   8.75532e-09
+SNR改善: 探索メッシュ 2.74514% / 独立細分化どうし 2.7031%
+最終表示はselected_final。受理済みならrefine_bestの場・条件を保存。探索bestとは区別する。
+  baseline_changes [%]: snr_terminal=0.500394, q_internal=1.23148, resistance_ohm=0.948614, inductance_H=0.20755, terminal_signal_rms_V=0.0225773
+  best_changes [%]: snr_terminal=0.459274, q_internal=1.1027, resistance_ohm=0.860873, inductance_H=0.175848, terminal_signal_rms_V=0.0259261
+  順位反転=False / 初期に対する改善が推定離散化差を超える=True
+  1%超過: baseline_changes/q_internal=1.23148%, best_changes/q_internal=1.1027%
+  探索上位2候補のSNR差=2.6718%。上位候補すべての細分化比較ではなく、僅差の順位は認定しない。
+最終条件/場対応=True / summary対応=True
+保存: RFOPT_UNVERIFIED_20261129_230359_JST_PCB_T1_ID2.5mm_L1_Q5.3085_SNR0.0010212_21f8a792d322.magnetresult
+  archive SHA256: 8901b4cb24a8bd6fe965f9fcd250a0594a9e561cc2075b1ec541df1fd9232337
+  保存データ監査: passed
+  監査記録: runs/rf4_opt_audit_pcb_p2_20261129_v1/validation/rf_optimization_audit.json
+
+同じ物理設計での次数・メッシュ寸法の評価履歴
+  pcb / {"coil.inner_diameter_m": 0.002}
+    control / role: 次数 / maxh[mm] / DOF / SNR / Q / R[ohm] / L[H]
+    rf4_pcb_optimization_20261129_v1/baseline: 1 / 3 / 68650 / 0.000975272 / 4.6792 / 0.0183241 / 7.13382e-09
+    rf4_pcb_optimization_20261129_v1/baseline_refined: 1 / 2.25 / 96345 / 0.000977804 / 4.76294 / 0.0182857 / 7.24501e-09
+    rf4_pcb_optimization_fine_20261129_v1/baseline: 1 / 2.25 / 96345 / 0.000977804 / 4.76294 / 0.0182857 / 7.24501e-09
+    rf4_pcb_optimization_fine_20261129_v1/baseline_refined: 1 / 1.6875 / 149174 / 0.000981985 / 4.82845 / 0.0181961 / 7.30886e-09
+    rf4_pcb_optimization_finer_20261129_v1/baseline: 1 / 1.6875 / 148947 / 0.000981509 / 4.82774 / 0.018198 / 7.30871e-09
+    rf4_pcb_optimization_finer_20261129_v1/baseline_refined: 1 / 1.26562 / 275126 / 0.000987459 / 4.91613 / 0.018066 / 7.38588e-09
+    rf4_pcb_optimization_p2_20261129_v1/baseline: 2 / 3 / 259312 / 0.000989351 / 5.0541 / 0.018064 / 7.59046e-09
+    rf4_pcb_optimization_p2_20261129_v1/baseline_refined: 2 / 2.25 / 362652 / 0.000994302 / 5.11634 / 0.0178927 / 7.60622e-09
+  pcb / {"coil.inner_diameter_m": 0.0025}
+    control / role: 次数 / maxh[mm] / DOF / SNR / Q / R[ohm] / L[H]
+    rf4_pcb_optimization_20261129_v1/best: 1 / 3 / 71880 / 0.00100453 / 4.88379 / 0.0202778 / 8.23506e-09
+    rf4_pcb_optimization_20261129_v1/best_refined: 1 / 2.25 / 100880 / 0.00100193 / 4.94798 / 0.02029 / 8.3487e-09
+    rf4_pcb_optimization_fine_20261129_v1/best: 1 / 2.25 / 100880 / 0.00100193 / 4.94798 / 0.02029 / 8.3487e-09
+    rf4_pcb_optimization_fine_20261129_v1/best_refined: 1 / 1.6875 / 154245 / 0.00100842 / 5.02267 / 0.0201746 / 8.42622e-09
+    rf4_pcb_optimization_finer_20261129_v1/best: 1 / 1.6875 / 154366 / 0.00100774 / 5.02426 / 0.0201722 / 8.42787e-09
+    rf4_pcb_optimization_finer_20261129_v1/best_refined: 1 / 1.26562 / 283395 / 0.00101377 / 5.1076 / 0.0200425 / 8.51036e-09
+    rf4_pcb_optimization_p2_20261129_v1/best: 2 / 3 / 271816 / 0.00101651 / 5.25059 / 0.0200276 / 8.73995e-09
+    rf4_pcb_optimization_p2_20261129_v1/best_refined: 2 / 2.25 / 380132 / 0.00102118 / 5.30848 / 0.0198552 / 8.75532e-09
+  litz / {"coil.inner_diameter_m": 0.002}
+    control / role: 次数 / maxh[mm] / DOF / SNR / Q / R[ohm] / L[H]
+    rf4_litz_optimization_20261129_v1/baseline: 1 / 3 / 63517 / 0.00256882 / 21.01 / 0.00317981 / 5.49963e-09
+    rf4_litz_optimization_20261129_v1/baseline_refined: 1 / 2.25 / 88849 / 0.00256607 / 21.0578 / 0.00317767 / 5.50836e-09
+    rf4_litz_optimization_20261129_v1/best_refined: 1 / 2.25 / 88849 / 0.00256607 / 21.0578 / 0.00317767 / 5.50836e-09
+  次数とhが両方異なる行の差は、次数変更だけの効果ではない。履歴の差から未完了の細分化判定を推定しない。
+  連続した1回のh細分化での1%判定と、異なる次数・より細かい離散化まで含む厳密な収束保証は異なる。
+
+名目同寸法での独立再メッシュの確認
+  rf4_pcb_optimization_20261129_v1/baseline_refined → rf4_pcb_optimization_fine_20261129_v1/baseline: DOF 96345→96345, SNR差-2.26041e-10%, Q差1.55838e-08%
+    hのビット一致=True / 保存メッシュSHA一致=False
+  rf4_pcb_optimization_20261129_v1/best_refined → rf4_pcb_optimization_fine_20261129_v1/best: DOF 100880→100880, SNR差-8.06155e-10%, Q差1.23246e-08%
+    hのビット一致=True / 保存メッシュSHA一致=False
+  rf4_pcb_optimization_fine_20261129_v1/baseline_refined → rf4_pcb_optimization_finer_20261129_v1/baseline: DOF 149174→148947, SNR差-0.0485132%, Q差-0.0146869%
+    hのビット一致=False / 保存メッシュSHA一致=False
+  rf4_pcb_optimization_fine_20261129_v1/best_refined → rf4_pcb_optimization_finer_20261129_v1/best: DOF 154245→154366, SNR差-0.0678602%, Q差0.0316322%
+    hのビット一致=False / 保存メッシュSHA一致=False
+  名目同じメッシュ寸法の再生成でもメッシュが異なる場合がある。同じ保存メッシュ上でのソルバー数値一致と区別する。
+  浮動小数点末尾の寸法差は記録するが、それだけがメッシュ差の原因とは断定しない。
+
+P2空間の自由度確認（保存メッシュの読込・空間構築のみ）
+  initial_2mm: MQS 259312 / EQS 194044 DOF
+  first_refined_2mm: MQS 362652 / EQS 273327 DOF
+  initial_2p5mm: MQS 271816 / EQS 203308 DOF
+  first_refined_2p5mm: MQS 380132 / EQS 285757 DOF
+  組立・求解・再メッシュ各0。500k DOF制限内でも因子化メモリや数値収束は別途確認が必要。
+
+ソフトウェア検証
+  gui/validation/RF_STAGE4_ALL_FRONTEND_20261129.log: {'passed': 198, 'failed': 0, 'skipped': 0, 'subtests_passed': 0}
+  gui/validation/RF_STAGE4_DC_COMPATIBILITY_20261129.log: 1 failed, 64 passed, 90 subtests passed in 11.59s
+    localhost HTTP 1件はsandboxのWinError 10013。環境を切り分けた同一テスト再実行は合格（上記RETEST記録）。
+  gui/validation/RF_STAGE4_DC_HTTP_RETEST_20261129.log: 1 passed in 1.07s
+  gui/validation/RF_STAGE4_RF_TESTS_FINAL_20261129.log: 258 passed, 3 skipped, 121 subtests passed in 111.24s (0:01:51)
+  実GUI操作・アーカイブ再読込の検証: runs/rf4_gpu_probe_20261129_v1/gui_verification.json
+  重複する部分テストや再実行の件数は合算しない。frontendは最新の全体実行を主記録とする。
+
+適用範囲・限界
+小規模の合成モデルによる動作・数値検証。ユーザーの実機磁石配列の絶対Q/SNR保証ではない。
+評価回数上限で終了した探索は収束や大域最適性を意味しない。
+1%判定は初期と選択候補の離散化差の確認。材料、めっき、製造、実測との誤差は別に残る。
+PCBとリッツ線は銅量・配置・仮定が異なるため、絶対SNR/Q比から製法の優劣を結論しない。
+VNAによる検証・材料同定は未実施。
+保存ファイル全件のSHA監査は別担当のaudit記録を参照。

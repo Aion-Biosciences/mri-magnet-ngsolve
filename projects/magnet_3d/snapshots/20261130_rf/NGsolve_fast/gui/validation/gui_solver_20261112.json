@@ -1,0 +1,32 @@
+{
+  "scope": "Yoke thickness and managed local FEM execution GUI",
+  "date": "2026-11-12",
+  "python_tests": {"passed": 210, "subtests_passed": 436},
+  "javascript_tests": {"passed": 95},
+  "hardware": "NVIDIA GeForce RTX 5090 / WSL Ubuntu-24.04 / existing NGSolve CUDA FP64 environment",
+  "UI_single_job": "gui_20261112_143812_8a0520c9",
+  "UI_optimization_job": "gui_20261112_144002_028278b0",
+  "UI_optimization_scope": "Synthetic p1 case, 1 SLSQP iteration; iteration limit is not optimality certification",
+  "UI_result_view_job": "gui_20261112_143717_fbeb4b9f",
+  "UI_checks": ["Exact yoke thickness preview", "Both execution buttons", "Completed result history", "Field map with streamlines and outlines", "601-point Z-axis graph", "Result geometry becomes editable", "Rapid history selection preserves expansion"],
+  "curved_CPU_GPU_validation": "gui/validation/gpu_curved_smoke_20261112.json",
+  "curved_CPU_GPU_max_B_difference_T": 1.2049637788306612e-16,
+  "saved_curved_field_relative_residual": 4.80805e-16,
+  "original_98_magnet_case_recomputed": false,
+  "reference_writers": 0,
+  "installations": 0,
+  "remote_jobs": 0,
+  "storage": {
+    "native_98_magnets_p4_bytes": 45062546,
+    "native_98_magnets_p5_bytes": 57531125,
+    "native_note": "Measured existing mesh.vol + potential.sol; GUI metadata and viewer samples add overhead.",
+    "default_dense_3d_grid": false,
+    "dense_grid_formula": "Nx * Ny * Nz * 3 * bytes_per_component, excluding coordinates and masks"
+  },
+  "screenshots": [
+    "gui/validation/yoke_thickness_20261112.png",
+    "gui/validation/computed_field_20261112.png",
+    "gui/validation/computed_axis_20261112.png"
+  ],
+  "important_fix": "Canonicalize a new curved mesh through its first native Save/Load before solving. Recheck native nonlinear residual after reloading the selected field. Initial failed diagnostic remains recorded and excluded from completed results."
+}

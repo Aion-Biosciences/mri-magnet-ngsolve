@@ -1,0 +1,65 @@
+RF第2章: 材料係数・保存DCバイアスの利用
+作成日: 2026-11-29
+
+実装範囲
+rf_material_law.py は受動なスカラーRF物性を、周波数 f [Hz]、DCバイアスの大きさ |H0| [A/m]、温度 T [K] で評価する。rf_bias_reader.py は保存済みの収束した静磁場を読み、空気・磁石・ヨーク内部の H0/B0 を元の構成則で復元する。両者は独立したインターフェースであり、SS400/Ni/NdFeB の未知のRF物性を静的B-Hから推定する機能ではない。
+
+物性評価API
+from magnet_gui.rf_material_law import evaluate_material, loss_density
+evaluated = evaluate_material(material, frequency_hz,
+    bias_A_m=0., temperature_K=298.15,
+    required=('conductivity_S_m', 'mu_r_real', 'mu_r_loss'),
+    magnetic_loss_model='unspecified', dielectric_loss_model='unspecified',
+    allow_assumed=False)
+
+規約は RMS 複素振幅、exp(+j omega t)。mu_r = mu_r_real - j mu_r_loss、epsilon_r_complex = epsilon_r - j epsilon_r*loss_tangent。受動媒体の損失係数と導電率は非負とする。返り値の複素数はPython complexであり、JSON保存時は実部・虚部の明示的な変換が必要。
+
+material は第1章のRF材料レコードを受け取る。status が unknown の物性、未指定の必須係数、有限でない値、負の損失、出所のない値は拒否する。assumed は allow_assumed=True が必要。仮定値を受け入れても measured_validation は False のままで、警告を保存する。
+
+samples は frequency_hz / bias_A_m / temperature_K を持つ標本のリスト。各物性について完全な直交格子内の linear または log_frequency 補間を行う。log_frequency は周波数軸だけを対数化する。欠けた標本の間を埋める推測は行わない。interpolation='none' は標本の完全一致のみ。範囲外は既定で拒否し、明示した extrapolation='hold' の場合だけ端点に固定して警告を残す。単一標本の軸も無制限な適用範囲ではない。スカラーで f/H/T の適用条件が未設定の場合は、明示した仮定受入れによってのみ定数として使用できる。
+
+損失の二重計上防止
+磁気損失モデルは intrinsic / effective / unspecified を区別する。sigma>0 と mu_r_loss>0 を同時に使うには intrinsic、すなわちFEMで解く巨視的渦電流を含まない磁気損失であると明示する必要がある。測定から得た等価透磁率に渦電流が含まれるなら、それを同じ導電率と無条件に併用できない。正の磁気損失に unspecified は使えない。
+
+誘電損失も polarization_only / effective / unspecified を区別する。sigma>0 と loss_tangent>0 の併用は polarization_only のときに限る。これらは損失由来の申告と整合性検査であり、物性の出所が正しいことを実測で証明する機能ではない。
+
+loss_density(evaluated, E, H, phasor='rms') は同一解から得た複素 E [V/m] と H [A/m] に対し、sigma|E|^2、omega*mu0*mu_loss|H|^2、omega*epsilon0*epsilon_real*tan(delta)|E|^2 を W/m3 で分けて返す。phasor='peak' では1/2を掛ける。未要求・未知の損失項目は None とし、総和も None とする。MQSで解かない誘電損失を暗黙のゼロにしない。実際のMQSソルバーは解いた損失だけを合計し、解いていない項目を別途明示する。
+
+保存DCバイアスAPI
+from magnet_gui.rf_bias_reader import RfBiasReader
+reader = RfBiasReader(run_directory)
+try:
+    fields = reader.evaluate(points_mm)  # 有限な N x 3 座標、単位 mm
+finally:
+    reader.close()
+
+返り値: B_T [N,3]、H_A_m [N,3]、bias_norm_A_m [N]、direction [N,3]、material、static_dB_dH_H_m [N,3,3]。H=0 の direction はゼロベクトル。点数上限は既存 NativeFieldReader と共通。メッシュ外を外挿せず拒否する。材料界面上の点は所属材料が一意でないため、RF材料への写像には内部の積分点を使う。
+
+既存 NativeFieldReader の完了状態・収束残差・ファイルハッシュ・有限要素空間の照合を通過した結果だけを読む。H0=-grad(phi)、空気はB0=mu0 H0、磁石はB0=mu0 mur H0+Br、steel は保存済み逆構成則のHermite表から復元する。鋼材の |H| 正則化は元コードと同じ sqrt(H.H+1e-16)。保存された ma2015 / vacuum_c1 / 0.05 T 遷移と完全な逆構成則表が必要で、古い・不足した保存データには別の構成則を代入しない。共通の磁石murと保存Brに対応する。結果パッケージ中のPythonコードを実行しない。
+
+static_dB_dH_H_m は元の静的構成則の微分を確認するための診断値。このテンソルをRFの複素増分透磁率と呼ばない。RF evaluator は現段階ではスカラーのみで、異方性・方向依存テンソルの入力を拒否する。readerが返すH0の方向は、今後の検証済みテンソルモデル接続用に保持する。
+
+検証結果
+gui/tests/test_rf_material_law.py と gui/tests/test_rf_bias_reader.py: 11 tests passed。受動符号、RMS/peak電力、損失二重計上拒否、f/H/T補間、外挿拒否/hold、未設定・非有限値・テンソル拒否を確認した。小さな3領域メッシュに製造解ポテンシャルを設定し、空気/鋼材/磁石の復元を元の逆構成則と比較し、静的微分を差分で照合した。これらのテストは新たなFEM求解を行わない。
+
+実保存データ検査: gui/validation/RF_MATERIAL_BIAS_20261129.json。
+元結果 runs/gui_20261129_132523_f5bd074e のROI中心、ヨーク中心、8個の磁石中心を読み取った。空気の既存readerとの差は 0 T。鋼材のB0と元SteelLawの独立な数値逆関数との差は 3.31848e-11 T。静的微分テンソルの最小固有値は 1.25663706e-6 H/m。検査前後で元結果のハッシュは一致。新規FEM求解・再メッシュ・元結果の変更は行っていない。
+
+試験コマンド（PowerShell、ローカル1スレッド）
+$env:PYTHONPATH='C:\dev\NGsolve_fast\gui'
+$env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
+& C:\dev\ngsolve_femm_compare\.venv\Scripts\python.exe -B -m pytest gui/tests/test_rf_material_law.py gui/tests/test_rf_bias_reader.py -q
+
+残る適用限界
+実機の絶対Q精度、SS400/Ni/磁石のRF材料同定、FR4/めっき/リッツの全体結合、回路とNMR-SNRへの統合は本モジュールの検証結果からは認定しない。材料仮定の妥当性と数値ソルバーの正しさを分けて記録する。VNAによる物性・Q検証は第5章の範囲。
+
+参照した一次資料
+COMSOL, Frequency Domain: exp(+j omega t) の規約
+https://doc.comsol.com/6.3/doc/com.comsol.help.comsol/comsol_ref_acdc.26.08.html
+COMSOL, Modeling Losses in the Frequency Domain: 複素物性と損失の記述
+https://doc.comsol.com/6.3/doc/com.comsol.help.acdc/acdc_ug_modeling.06.24.html
+COMSOL, Ampere's Law: 複素透磁率・導電率の扱い
+https://doc.comsol.com/6.3/doc/com.comsol.help.acdc/acdc_ug_magnetic_fields.08.032.html
+COMSOL, Small-Signal Analysis of an Inductor: DC動作点と小信号解析の区別
+https://doc.comsol.com/6.3/doc/com.comsol.help.models.acdc.small_signal_analysis_of_inductor/small_signal_analysis_of_inductor.html
+元の静的構成則: template/code/material_inverse.py、template/inputs_2d/material_law.py、template/code/forward3d.py（参照のみ）。
