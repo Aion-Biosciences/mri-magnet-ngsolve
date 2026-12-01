@@ -14,6 +14,30 @@ function panel(hooks={}) {
   return ui;
 }
 
+test('choosing ideal conducting contact fills zero without changing other physical inputs',()=>{
+  const ui=panel();ui.available=true;ui.design=design();const before=structuredClone(ui.design);
+  const resistance={dataset:{rf:'coatings.contact_resistance_ohm',rfNullable:'true'},type:'number',value:'',checkValidity:()=>true};
+  ui.container={querySelector:()=>resistance,querySelectorAll:()=>[resistance]};
+  ui.input({target:{dataset:{rf:'coatings.contact'},type:'select-one',value:'conductive'}});
+  assert.equal(resistance.value,'0');assert.equal(ui.design.coatings.contact_resistance_ohm,0);
+  before.coatings.contact='conductive';before.coatings.contact_resistance_ohm=0;
+  assert.deepEqual(ui.design,before);assert.equal(ui.inputError,'');ui.dispose();
+  const unknown=panel();unknown.design=design();unknown.input({target:{dataset:{rf:'coil.turns'},type:'number',value:'4',checkValidity:()=>true}});
+  assert.equal(unknown.design.coatings.contact,'unknown');assert.equal(unknown.design.coatings.contact_resistance_ohm,null);unknown.dispose();
+});
+
+test('invalid input cancels preview waiting and a late response cannot clear the newer wait',async()=>{
+  const a=deferred(),b=deferred();let calls=0;const ui=panel({api:()=>++calls===1?a.promise:b.promise});
+  Object.assign(ui,{available:true,design:design(),resultId:'saved'});
+  const first=ui.preview();assert.equal(ui.previewPending,true);
+  ui.input({target:{dataset:{rf:'coil.turns'},type:'number',value:'',checkValidity:()=>false}});
+  assert.equal(ui.previewPending,false);assert.ok(ui.inputError);
+  ui.inputError='';const second=ui.preview();a.resolve({geometry:geometry(),execution_readiness:{ready:true}});await first;
+  assert.equal(ui.previewPending,true);assert.equal(ui.geometry,null);
+  b.resolve({geometry:geometry(),execution_readiness:{ready:true}});await second;
+  assert.equal(ui.previewPending,false);assert.equal(ui.geometry.validation.status,'passed');ui.dispose();
+});
+
 test('RF display input conversions preserve SI, unknown/null and separate nominal and finished thickness',()=>{
   assert.equal(rfInputValue({type:'number',value:'35',dataset:{rfScale:'0.000001'},checkValidity:()=>true}),35e-6);
   assert.equal(rfInputValue({type:'number',value:'25',dataset:{rfOffset:'273.15'},checkValidity:()=>true}),298.15);

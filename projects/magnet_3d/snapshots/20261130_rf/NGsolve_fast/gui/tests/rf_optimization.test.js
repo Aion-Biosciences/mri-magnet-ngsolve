@@ -69,6 +69,15 @@ test('active jobs and unsupported variable sets block a second numerical launch'
   p.jobs=[];p.design.optimization.parameters.push({path:'litz.strands',enabled:true});await p.optimizeDevice();assert.equal(calls,0);assert.match(p.error,/固定/);
 });
 
+test('both numerical start methods reject stale validation and incomplete previews without API requests',async()=>{
+  const states=[{error:'preview failed'},{executionReadiness:null},{geometry:null},{geometry:{validation:{valid:false}}},
+    {previewToken:{generation:0,revision:0,request:0}},{inputError:'入力未完了'}];
+  for(const state of states)for(const method of ['solveDevice','optimizeDevice']){
+    let calls=0;const p=panel({api:async()=>{calls++;}});Object.assign(p,state);
+    await p[method]();assert.equal(calls,0,method+' '+JSON.stringify(state));assert.match(p.error,/入力条件を修正/);p.dispose();
+  }
+});
+
 test('resume posts only the saved job identity, never edited conditions or a larger budget',async()=>{
   const calls=[],p=panel({api:async(path,body)=>{calls.push({path,body});return path.endsWith('/resume')?{job:{id:'resumed',action:'optimize_device',status:'running'}}:summary();}});
   await p.resumeOptimization('original');assert.deepEqual(calls[0],{path:'/api/rf/optimization/resume',body:{job_id:'original'}});assert.equal(p.design.label,'draft');

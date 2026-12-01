@@ -1,6 +1,7 @@
 import {RF_SECTIONS,renderRFEditor,rfStorageEditor,rfMeasurementMarkup,rfDesignKey,rfInputValue,rfSet,rfParameterUnavailable,rfEscape as esc} from './rf_editor.js';
 import {validationMarkup} from './rf_validation_panel.js';
 import {rfOptimizationData,rfOptimizationSnapshot,rfOptimizationResultMarkup} from './rf_optimization.js';
+import {rfExecutionBlockers,rfExecutionWarnings,rfExecutionReadinessMarkup} from './rf_readiness.js';
 const copy=x=>structuredClone(x);
 const fmt=(x,n=3)=>Number.isFinite(x)?x.toLocaleString('ja-JP',{maximumFractionDigits:n}):'—';
 const coilLabel=design=>({pcb:'PCB',litz:'リッツ線'}[design?.coil?.kind]||'RFコイル');
@@ -60,6 +61,7 @@ export class RFPanel {
     this.render();
   }
   dirty(){return Boolean(this.design&&this.savedKey!==rfDesignKey(this.design));}
+  get previewPending(){const token=this.previewToken;return Boolean(token&&token.request===this.request&&token.generation===this.generation&&token.revision===this.revision);}
   hasUnsaved(){return this.dirty()||Boolean(this.optimizationPreviousDraft)||[...this.drafts.values()].some(d=>d.dirty||d.optimizationPreviousDraft);}
   activeJob(){return (this.jobs||[]).find(job=>activeJobStatuses.has(job.status))||null;}
   blockJobStart(){if(!this.fieldSnapshot&&!this.activeJob())return false;this.updateStatus();return true;}
@@ -118,11 +120,16 @@ export class RFPanel {
     this.clearComputedField();this.executionReadiness=null;
     this.error='';this.message='';
     try{rfSet(this.design,path,rfInputValue(target));
+      if(path==='coatings.contact'&&target.value==='conductive'){
+        this.design.coatings.contact_resistance_ohm=0;
+        const resistance=this.container.querySelector('[data-rf="coatings.contact_resistance_ohm"]');
+        if(resistance){resistance.value='0';resistance.setAttribute?.('aria-invalid','false');}
+      }
       if(path==='numerics.linear_backend'){this.design.numerics.backend=target.value==='cudss'?'gpu':'cpu';if(this.design.numerics.fallback_backend===target.value)this.design.numerics.fallback_backend=null;}
       if(path==='numerics.profile'&&target.value==='local')this.design.numerics.worker_threads=1;
-      target.setAttribute?.('aria-invalid','false');this.inputError='';}
-    catch(error){this.inputError=error.message;target.setAttribute?.('aria-invalid','true');}
-    for(const input of this.container.querySelectorAll('[data-rf]'))try{rfInputValue(input);}catch(error){this.inputError=error.message;}
+      target.setAttribute?.('aria-invalid','false');this.inputError='';this.inputErrorPath='';}
+    catch(error){this.inputError=error.message;this.inputErrorPath=path;target.setAttribute?.('aria-invalid','true');}
+    for(const input of this.container.querySelectorAll('[data-rf]'))try{rfInputValue(input);}catch(error){this.inputError=error.message;this.inputErrorPath=input.dataset.rf;}
     ++this.revision;++this.request;clearTimeout(this.timer);this.geometry=null;this.storageEstimate=null;this.updateStatus();this.notify();
     if((['coil.kind','pcb.layers','numerics.linear_backend','numerics.profile'].includes(path)||path.startsWith('optimization.parameters.')&&path.endsWith('.enabled'))&&!this.inputError)this.renderEditor();
     if(!this.inputError)this.timer=setTimeout(()=>this.preview(),350);
@@ -139,13 +146,13 @@ export class RFPanel {
   async preview() {
     if(!this.available||!this.design||this.inputError||this.busy)return;
     const generation=this.generation,revision=this.revision,request=++this.request;
-    this.message='配置を確認中…';this.updateStatus();
+    this.previewToken={generation,revision,request};this.message='配置を確認中…';this.updateStatus();
     try{
       const data=await this.hooks.api('/api/rf/preview',{result_id:this.resultId,design:copy(this.design)});
       if(generation!==this.generation||revision!==this.revision||request!==this.request)return;
       this.accept(data,{saved:false});this.message=this.geometry?.validation?.status==='failed'?'配置条件に問題があります。「配置・未設定項目の確認」を修正してからジョブを準備してください。':'3Dを更新しました。RFのQ・SNRはまだ計算していません。';this.error='';this.notify();
     }catch(error){if(generation===this.generation&&revision===this.revision&&request===this.request){this.error=error.message;this.geometry=null;this.notify();}}
-    finally{if(generation===this.generation&&revision===this.revision&&request===this.request)this.updateStatus();}
+    finally{if(generation===this.generation&&revision===this.revision&&request===this.request){this.previewToken=null;this.updateStatus();}}
   }
   async action(label,callback,{allowInvalid=false}={}) {
     if(!this.available||!this.design||this.busy||this.inputError&&!allowInvalid)return;
@@ -176,7 +183,7 @@ export class RFPanel {
     const result=await this.hooks.api('/api/rf/jobs',{result_id:this.resultId,design:copy(this.design),mode});if(generation!==this.generation)return;
     const job=result.job||result;this.jobRequest=(this.jobRequest||0)+1;this.jobs=[job,...this.jobs.filter(x=>x.id!==job.id)];this.message='準備ジョブを開始しました。RF求解・最適化は実行しません。';this.section='saved';this.startPoll();
   });}
-  async solveDevice(){if(this.blockJobStart())return;if(this.executionReadiness?.ready===false){this.error='RF計算の前に入力条件を修正してください。';this.section='saved';this.render();return;}return this.action('複素RF計算を開始…',async generation=>{
+  async solveDevice(){if(this.blockJobStart())return;const blockers=rfExecutionBlockers(this);if(blockers.length){this.error='RF計算の前に入力条件を修正・再確認してください。 '+blockers[0].message;this.render();return;}return this.action('複素RF計算を開始…',async generation=>{
     const result=await this.hooks.api('/api/rf/solve',{result_id:this.resultId,design:copy(this.design)});if(generation!==this.generation)return;
     const job=result.job||result;this.jobRequest=(this.jobRequest||0)+1;this.jobs=[job,...this.jobs.filter(x=>x.id!==job.id)];this.section='saved';this.message='RF計算を開始しました。計算条件をジョブに固定し、完了後に結果を自動保存します。';this.startPoll();
   });}
@@ -186,7 +193,8 @@ export class RFPanel {
     if(!enabled.length||enabled.some(row=>rfParameterUnavailable(this.design,row))||this.design?.optimization?.objective!=='snr_terminal'){
       this.error='SNR最大化の可変項目を選択し、固定が必要な項目のチェックを外してください。';this.section='optimization';this.render();return;
     }
-    if(this.executionReadiness?.ready!==true){this.error='RF計算の前に入力条件を修正してください。';this.section='saved';this.render();return;}
+    const blockers=rfExecutionBlockers(this);
+    if(blockers.length){this.error='RF計算の前に入力条件を修正・再確認してください。 '+blockers[0].message;this.render();return;}
     return this.action('RFのSNR最適化を開始…',async generation=>{
       const response=await this.hooks.api('/api/rf/optimize',{result_id:this.resultId,design:copy(this.design)});
       if(generation!==this.generation)return;
@@ -271,8 +279,8 @@ export class RFPanel {
   }
   async cancelJob(id){if(!id)return;this.jobRequest=(this.jobRequest||0)+1;try{await this.hooks.api('/api/rf/jobs/cancel',{id});await this.refreshJobs();}catch(error){this.error=error.message;this.updateStatus();}}
   click(event) {
-    const sectionName=event.target.closest('[data-rf-section]')?.dataset.rfSection;
-    if(sectionName){if(this.inputError||this.busy){this.updateStatus();return;}this.section=sectionName;this.renderEditor();if(sectionName==='validation')this.refreshValidation();if(sectionName==='optimization')this.refreshOptimization();const body=this.container.querySelector('[data-rf-editor]');if(body)body.scrollTop=0;return;}
+    const sectionTarget=event.target.closest('[data-rf-section]'),sectionName=sectionTarget?.dataset.rfSection;
+    if(sectionName){if(this.inputError||this.busy){this.updateStatus();if(this.inputError)this.focusInput(this.inputErrorPath);return;}this.section=sectionName;this.renderEditor();if(sectionName==='validation')this.refreshValidation();if(sectionName==='optimization')this.refreshOptimization();const body=this.container.querySelector('[data-rf-editor]');if(body)body.scrollTop=0;this.focusInput(sectionTarget.dataset.rfFocus);return;}
     const target=event.target.closest('[data-rf-action]'),action=target?.dataset.rfAction;if(!action)return;
     if(action==='save')this.save();if(action==='preview')this.preview();if(action==='export')this.exportBundle();if(action==='json')this.exportJSON();
     if(action==='load')this.load(this.container.querySelector('[data-rf-saved-select]')?.value);
@@ -299,6 +307,14 @@ export class RFPanel {
     if(action==='toggle-handles'&&!this.fieldSnapshot){this.handles=this.handles===false;this.hooks.onHandles?.(this.handles);target.setAttribute('aria-pressed',String(this.handles));}
     if(action==='toggle-yoke'){this.transparent=!this.transparent;this.hooks.onYoke?.(this.transparent);target.setAttribute('aria-pressed',String(this.transparent));}
   }
+  focusInput(path){
+    if(!path)return;
+    const fields=[...this.container.querySelectorAll('[data-rf]')];
+    const input=fields.find(node=>node.dataset.rf===path)||fields.find(node=>node.dataset.rf?.startsWith(path+'.'));
+    if(!input)return;
+    for(let parent=input.parentElement;parent&&parent!==this.container;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+    input.scrollIntoView?.({block:'nearest'});input.focus?.({preventScroll:true});
+  }
   renderSaved() {
     const title=this.design?.label||'';
     return `<section class="rf-card"><h3>複素RF解析・最適化</h3><div data-rf-readiness>${rfReadinessMarkup(this.executionReadiness)}</div><p class="rf-note">編集中のコイルと固定した磁石・ROIで、損失、共振Q、理想源端SNRを計算します。未知のRF物性とめっき接触条件は「RF物性」「めっき」で設定してください。最適化する項目と上下限は「最適化」で設定します。</p><div class="rf-actions"><button data-rf-action="solve" class="primary">RFを1回計算</button><button data-rf-action="optimize">RFを最適化</button><button data-rf-action="results">RF計算結果・条件比較</button></div><p class="rf-note">計算資源は「回路・精度」で選択します。計算完了時に条件・静磁場・RF場・評価量を保存します。</p><p data-rf-job-error class="warn-text">${esc(this.jobError||'')}</p><div data-rf-jobs>${rfJobsMarkup(this.jobs)}</div></section>
@@ -321,6 +337,9 @@ export class RFPanel {
   }
   updateStatus(){
     const snapshot=this.fieldSnapshot,shownGeometry=snapshot?snapshot.geometry:this.geometry;
+    const blockers=rfExecutionBlockers(this),blockingText=blockers.map(row=>row.message).join('\n');
+    const execution=this.container.querySelector('[data-rf-execution-readiness]');
+    if(execution){const previous=execution.querySelector?.('section');const scroll=previous?.scrollTop||0;execution.innerHTML=rfExecutionReadinessMarkup(blockers,{warnings:rfExecutionWarnings(this)});const current=execution.querySelector?.('section');if(current)current.scrollTop=scroll;}
     const active=this.activeJob(),notice=this.container.querySelector('[data-rf-active-job]');
     if(notice){notice.textContent=active?'この保存結果には進行中のRFジョブがあります。条件は編集・保存できます。':'';notice.classList.toggle('hidden',!active);}
     const unmet=this.executionReadiness?.ready===false?'RF計算の前に：'+(this.executionReadiness.issues?.[0]?.message||'求解条件を確認してください。'):'';
@@ -342,8 +361,8 @@ export class RFPanel {
     const key=this.container.querySelector('.rf-scene-key');if(key)key.classList.toggle('hidden',Boolean(snapshot));
     for(const button of this.container.querySelectorAll('[data-rf-action="save"],[data-rf-action="export"],[data-rf-action="prepare"],[data-rf-action="solve"]'))button.disabled=Boolean(this.busy||this.inputError||!this.available);
     const prepare=this.container.querySelector('[data-rf-action="prepare"]');if(prepare)prepare.disabled=Boolean(prepare.disabled||snapshot||active||!this.geometry||this.geometry.validation?.status==='failed');
-    for(const button of this.container.querySelectorAll('[data-rf-action="solve"]')){button.disabled=Boolean(button.disabled||snapshot||active||!this.geometry||this.geometry.validation?.status==='failed'||this.executionReadiness?.ready!==true);button.title=snapshot?'「編集中の条件へ戻る」で3Dを確認してから計算できます。':'編集中のRF条件で計算します。';}
-    for(const button of this.container.querySelectorAll('[data-rf-action="optimize"]')){button.disabled=Boolean(this.busy||this.inputError||!this.available||snapshot||active||!this.geometry||this.geometry.validation?.status==='failed'||this.executionReadiness?.ready!==true);button.title='可変項目と探索予算を指定し、磁石・B0・ROI・受信条件を固定してSNRを最大化します。';}
+    for(const button of this.container.querySelectorAll('[data-rf-action="solve"]')){button.disabled=blockers.length>0;button.title=blockingText||'編集中のRF条件で計算します。';}
+    for(const button of this.container.querySelectorAll('[data-rf-action="optimize"]')){button.disabled=blockers.length>0;button.title=blockingText||'可変項目と探索予算を指定し、磁石・B0・ROI・受信条件を固定してSNRを最大化します。';}
     for(const button of this.container.querySelectorAll('[data-rf-action="save"],[data-rf-action="export"]'))button.title='右側の編集中のRF条件を保存します。表示中の計算済み結果は変更しません。';
   }
   render(){
@@ -352,6 +371,7 @@ export class RFPanel {
     const chapter=this.container.querySelector('.rf-heading .pill');if(chapter)chapter.textContent='第4章 · RF解析・SNR最適化';
     const editorColumn=this.container.querySelector('.rf-editor-column');if(editorColumn&&!editorColumn.querySelector('[data-rf-editor-context]'))editorColumn.insertAdjacentHTML('afterbegin','<p class="rf-note" data-rf-editor-context style="padding:10px 12px;margin:0;border-bottom:1px solid #42515e" role="status"></p>');
     const actions=this.container.querySelector('.rf-top-actions');if(actions&&!actions.querySelector('[data-rf-action="optimize"]'))actions.innerHTML='<button data-rf-action="solve" class="primary">RFを1回計算</button><button data-rf-action="optimize">RFを最適化</button><button data-rf-action="results">RF計算結果・条件比較</button><button data-rf-action="save">RF条件を保存</button><button data-rf-action="export">静磁場＋RF条件を保存</button>';
+    if(actions&&!this.container.querySelector('[data-rf-execution-readiness]'))actions.insertAdjacentHTML('afterend','<div data-rf-execution-readiness></div>');
     if(actions&&!this.container.querySelector('[data-rf-active-job]'))actions.insertAdjacentHTML('afterend','<p class="rf-note hidden" data-rf-active-job role="status"></p>');
     const sceneColumn=this.container.querySelector('.rf-scene-column');if(sceneColumn&&!sceneColumn.querySelector('[data-rf-field-status]'))sceneColumn.insertAdjacentHTML('afterbegin','<p class="rf-note" data-rf-field-status></p><div class="rf-view-toolbar hidden" data-rf-field-controls><label title="Jはリッツ線では束内平均です。損失密度はコイル体積内のみで、磁石・ヨークの表面損失は結果の損失内訳を参照してください。">物理量 <select data-rf-field-option="quantity"><option value="B">RF磁場 B1</option><option value="J">電流密度 J（束内平均）</option><option value="loss">時間平均のコイル損失密度</option></select></label><label>表示 <select data-rf-field-option="component"><option value="amplitude">ベクトル振幅</option><option value="phase">選択成分の位相</option><option value="real">選択成分の指定位相の実部</option></select></label><label>成分 <select data-rf-field-option="axis"><option value="z">Z成分</option><option value="x">X成分</option><option value="y">Y成分</option></select></label><label>位相 [deg] <input data-rf-field-option="phase_deg" type="number" min="-360" max="360" step="5" value="0" style="width:75px"></label><button data-rf-action="edit-layout">編集中の配置へ戻る</button></div>');
     const empty=this.container.querySelector('[data-rf-empty]'),content=this.container.querySelector('[data-rf-body]');

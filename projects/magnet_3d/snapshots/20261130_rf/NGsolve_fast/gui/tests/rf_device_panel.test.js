@@ -122,6 +122,7 @@ test('RF jobs show active frequency separately from accepted frequency count and
 test('single solve takes an immutable current design and does not invoke magnet optimizer',async()=>{
   const calls=[];const ui=Object.create(RFPanel.prototype);
   Object.assign(ui,{available:true,design:record().design,resultId:'dc',jobs:[],generation:0,request:0,
+    geometry:{validation:{status:'passed'}},executionReadiness:{ready:true},
     hooks:{api:async(path,body)=>{calls.push([path,body]);return {id:'job',action:'solve_device',status:'queued'};}},
     active:false,render(){},notify(){},container:{querySelector:()=>null,querySelectorAll:()=>[]}});
   await ui.solveDevice();
